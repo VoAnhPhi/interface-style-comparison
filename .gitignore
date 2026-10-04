@@ -57,3 +57,6 @@ scripts/bin/harness-cli
 scripts/bin/harness-cli.exe
 
 # Research specifications are project source-of-truth documents.
+
+# Large vendor archives (the extracted kit is tracked; the archive must never be staged)
+vendor/*.zip

@@ -1,0 +1,34 @@
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+function chunkFor(id: string): string | undefined {
+  const path = id.replace(/\\/g, "/");
+
+  if (/\/node_modules\/(react|react-dom|scheduler|react-router)\//.test(path)) return "react";
+  if (/\/node_modules\/(gsap|@gsap)\//.test(path)) return "gsap";
+  // Normalized research records: shared by every route, versioned apart from UI code.
+  if (path.includes("/src/domain/research/data/")) return "research-data";
+
+  return undefined;
+}
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    watch: {
+      // vendor/ holds the extracted Font Awesome kit (about 62,000 files); watching it
+      // keeps a fresh dev server busy for minutes before it answers a request.
+      ignored: ["**/vendor/**", "**/dist/**", "**/.codebase-memory/**"],
+    },
+  },
+  optimizeDeps: {
+    entries: ["index.html"],
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: chunkFor,
+      },
+    },
+  },
+});
