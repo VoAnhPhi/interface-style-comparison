@@ -45,6 +45,7 @@ import {
   getMethodologyRoute,
   getStyleRoute,
 } from "../../routing/routes";
+import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 import { SITE_NAME, useDocumentTitle } from "../../routing/useDocumentTitle";
 import "../../styles/styleDossierTokens.css";
 import "../../App.css";
@@ -909,16 +910,18 @@ export default function ResearchWorkspace() {
 
     if (!slug) return;
 
-    const navigationEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    // Back/forward and reloads keep the position the browser restores.
-    if (isFirst ? navigationEntry?.type === "reload" || navigationEntry?.type === "back_forward" : navigationType === "POP") {
+    // Back, forward, and reload keep the reading position the app restores.
+    if (isFirst ? isRestoringDocumentLoad() : navigationType === "POP") {
       return;
     }
 
     const singleColumn = window.matchMedia("(max-width: 920px)").matches;
-    if (singleColumn) {
+    const panel = document.querySelector<HTMLElement>(".dossier-panel");
+    if (singleColumn && panel) {
       const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches || isFirst ? "auto" : "smooth";
-      document.querySelector(".dossier-panel")?.scrollIntoView({ behavior, block: "start" });
+      // window.scrollTo, not scrollIntoView: Chromium moves the Tab starting point to an element
+      // scrolled into view, so a direct load would skip the skip links.
+      window.scrollTo({ behavior, top: panel.getBoundingClientRect().top + window.scrollY });
     }
 
     if (!isFirst && !fromCatalog) {

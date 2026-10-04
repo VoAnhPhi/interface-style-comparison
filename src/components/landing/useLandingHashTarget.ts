@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { decodeHashId } from "../../routing/hash";
+import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 
 /** Any of these means the reader has taken over the scroll position. */
 const READER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
@@ -10,18 +11,12 @@ const FONT_WAIT_MS = 1000;
 /** Set by the first landing render in this document. */
 let hasRenderedInDocument = false;
 
-function isBackForwardDocumentLoad(): boolean {
-  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-
-  return entry?.type === "back_forward";
-}
-
 /**
  * The landing is lazy-loaded, so on a direct visit to "/#compare" the browser
  * looks for the fragment before the section exists and stays at the top. On
  * mount this scrolls a fragment that names a landing element into view, for
- * a link (PUSH or REPLACE) and for the document's own load, but not for back
- * and forward, which keep the position the browser restores. The landing nav
+ * a link (PUSH or REPLACE) and for a direct load, but not for back, forward,
+ * or reload, where the app restores the reader's position. The landing nav
  * is not sticky, so no offset applies.
  *
  * While web fonts are still loading it lands once they have: swapping a font
@@ -41,7 +36,7 @@ export function useLandingHashTarget(rootRef: RefObject<HTMLElement | null>) {
 
     hasRenderedInDocument = true;
 
-    if (initialType === "POP" && (renderedBefore || isBackForwardDocumentLoad())) {
+    if (initialType === "POP" && (renderedBefore || isRestoringDocumentLoad())) {
       return undefined;
     }
 

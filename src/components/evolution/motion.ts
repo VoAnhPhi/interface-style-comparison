@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router";
+import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -225,20 +226,30 @@ function readHashId(hash: string): string | null {
   }
 }
 
+/** Set by the first Evolution render in this document. */
+let hasRenderedInDocument = false;
+
 /**
- * Scrolls to `location.hash` on load and on every in-page anchor navigation,
- * moves focus to the target, and flashes it so the reader sees where they
- * landed. Without a hash, a fresh navigation starts at the top.
+ * Scrolls to `location.hash` on a direct load and on every in-page anchor
+ * navigation, moves focus to the target, and flashes it so the reader sees
+ * where they landed. Without a hash, a fresh navigation starts at the top.
+ * Back, forward, and reload return to the reader's saved position instead,
+ * which the app restores (src/routing/scrollRestoration.ts).
  */
 export function useHashTarget() {
   const location = useLocation();
   const navigationType = useNavigationType();
-  // The entry the page was opened on. A key instead of a flag flipped in the
-  // effect keeps StrictMode's repeated effect run a first load as well.
+  // The entry this page instance was opened on. A key instead of a flag flipped
+  // in the effect keeps StrictMode's repeated effect run a first load as well.
   const initialKeyRef = useRef(location.key);
+  // Whether the page rendered earlier in this document: a remount on back or
+  // forward is then not the document's first load.
+  const renderedBeforeRef = useRef(hasRenderedInDocument);
   const previousTargetRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    hasRenderedInDocument = true;
+
     const isInitial = location.key === initialKeyRef.current;
     const id = readHashId(location.hash);
 
@@ -246,6 +257,10 @@ export function useHashTarget() {
       if (navigationType === "PUSH") {
         window.scrollTo({ behavior: "auto", top: 0 });
       }
+      return undefined;
+    }
+
+    if (navigationType === "POP" && (!isInitial || renderedBeforeRef.current || isRestoringDocumentLoad())) {
       return undefined;
     }
 
@@ -281,16 +296,6 @@ export function useHashTarget() {
     previousTargetRef.current = target;
 
     const cleanups: Array<() => void> = [];
-
-    // Back, forward, and reload: the browser applies its own saved scroll
-    // position after popstate, and on small screens that can land well away
-    // from the anchor. Re-align once it has finished.
-    if (navigationType === "POP") {
-      let frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
-      });
-      cleanups.push(() => cancelAnimationFrame(frame));
-    }
 
     // Late web fonts can shift the layout under the target; re-align once
     // unless the reader has already started scrolling. Moving to another

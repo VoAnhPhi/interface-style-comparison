@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { decodeHashId } from "../../routing/hash";
+import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 
 /** Marks an element as a scroll-spy section; its id is the section anchor. */
 export const SECTION_ATTRIBUTE = "data-methodology-section";
@@ -149,7 +150,7 @@ export function useInitialHashScroll(targetId: string | null) {
     const { targetId: id, navigationType: type, renderedBefore } = initialRef.current;
     hasRenderedInDocument = true;
 
-    if (type === "POP" && renderedBefore) {
+    if (type === "POP" && (renderedBefore || isRestoringDocumentLoad())) {
       return undefined;
     }
 
@@ -199,11 +200,12 @@ function isVisibleBelowChrome(element: HTMLElement, topOffset: number) {
 }
 
 /**
- * Current-section scroll spy built on IntersectionObserver. Sections are
- * contiguous, so the topmost section crossing a band just below the sticky
- * chrome is the current one. At the end of the page, where the last short
- * sections can never reach that band, the linked section wins when it is
- * visible, otherwise the last section does.
+ * Current-section scroll spy. Sections are contiguous, so the topmost section
+ * crossing a band just below the sticky chrome is the current one. At the end
+ * of the page, where the last short sections can never reach that band, the
+ * linked section wins when it is visible, otherwise the last section does.
+ * The band is measured on every pass because the sticky chrome is measured and
+ * published after the first layout.
  */
 export function useActiveSection({
   sectionIds,
@@ -224,13 +226,8 @@ export function useActiveSection({
       return undefined;
     }
 
-    const scrollOffset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
-    const bandTop = Math.round(scrollOffset + 8);
-    const viewportHeight = window.innerHeight;
-    const bandHeight = Math.max(48, Math.round((viewportHeight - bandTop) * 0.45));
-    const bandBottom = Math.max(0, viewportHeight - bandTop - bandHeight);
-    const inBand = new Set<string>();
     let atEnd = false;
+    let frame = 0;
 
     const getSectionId = (id: string | null) => {
       const element = id ? document.getElementById(id) : null;
@@ -238,6 +235,10 @@ export function useActiveSection({
     };
 
     const recompute = () => {
+      frame = 0;
+      const scrollOffset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
+      const bandTop = Math.round(scrollOffset + 8);
+      const bandBottom = bandTop + Math.max(48, Math.round((window.innerHeight - bandTop) * 0.45));
       let next: string | null;
 
       if (atEnd) {
@@ -248,7 +249,10 @@ export function useActiveSection({
           ? linkedSectionId
           : sections[sections.length - 1].id;
       } else {
-        next = sections.find(({ id }) => inBand.has(id))?.id ?? null;
+        next = sections.find((section) => {
+          const { top, bottom } = section.getBoundingClientRect();
+          return top < bandBottom && bottom > bandTop;
+        })?.id ?? null;
 
         if (next === null && sections[0].getBoundingClientRect().top <= bandTop) {
           // Past the last section but not at the very end: keep the last answer.
@@ -258,21 +262,14 @@ export function useActiveSection({
 
       setActiveId((current) => (current === next ? current : next));
     };
+    const scheduleRecompute = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(recompute);
+    };
 
     recomputeRef.current = recompute;
-
-    const bandObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          const { id } = entry.target as HTMLElement;
-          if (entry.isIntersecting) inBand.add(id);
-          else inBand.delete(id);
-        });
-        recompute();
-      },
-      { rootMargin: `-${bandTop}px 0px -${bandBottom}px 0px` },
-    );
-    sections.forEach((section) => bandObserver.observe(section));
+    recompute();
+    window.addEventListener("scroll", scheduleRecompute, { passive: true });
+    window.addEventListener("resize", scheduleRecompute);
 
     const end = endRef.current;
     const endObserver = end
@@ -284,7 +281,9 @@ export function useActiveSection({
     if (end) endObserver?.observe(end);
 
     return () => {
-      bandObserver.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleRecompute);
+      window.removeEventListener("resize", scheduleRecompute);
       endObserver?.disconnect();
       recomputeRef.current = () => undefined;
     };

@@ -28,37 +28,31 @@ function useCurrentSection(): string | null {
       return undefined;
     }
 
-    const crossing = new Set<string>();
-    let observer: IntersectionObserver | null = null;
+    let frame = 0;
+    const pick = () => {
+      frame = 0;
+      // `scroll-margin-top` holds the header, the bar, and the gap below them. It is read on
+      // every pick because those heights are measured and published after the first layout.
+      const line = (parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0) + 1;
+      const crossing = sections.find((section) => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= line && bottom > line;
+      });
 
-    const observe = () => {
-      observer?.disconnect();
-      crossing.clear();
-
-      // `scroll-margin-top` already holds the header, the bar, and the gap below them.
-      const line = Math.round(parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0) + 1;
-      const below = Math.max(0, window.innerHeight - line - 1);
-
-      observer = new IntersectionObserver((entries) => {
-        entries.forEach(({ isIntersecting, target }) => {
-          if (isIntersecting) {
-            crossing.add(target.id);
-          } else {
-            crossing.delete(target.id);
-          }
-        });
-        setCurrentId(sections.find(({ id }) => crossing.has(id))?.id ?? null);
-      }, { rootMargin: `-${line}px 0px -${below}px 0px` });
-
-      sections.forEach((section) => observer?.observe(section));
+      setCurrentId(crossing?.id ?? null);
+    };
+    const schedulePick = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(pick);
     };
 
-    observe();
-    window.addEventListener("resize", observe);
+    pick();
+    window.addEventListener("scroll", schedulePick, { passive: true });
+    window.addEventListener("resize", schedulePick);
 
     return () => {
-      window.removeEventListener("resize", observe);
-      observer?.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedulePick);
+      window.removeEventListener("resize", schedulePick);
     };
   }, []);
 

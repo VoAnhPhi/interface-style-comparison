@@ -15,6 +15,7 @@ import {
 import { APP_ROUTES, getCompareRoute, getMethodologyRoute } from "../../routing/routes";
 import { focusInPageTarget } from "../../routing/focusInPageTarget";
 import { decodeHashId } from "../../routing/hash";
+import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { SiteHeader } from "../SiteHeader";
@@ -151,7 +152,7 @@ export default function ComparePage() {
 
     hasRenderedInDocument = true;
 
-    if (initialType === "POP" && renderedBefore) return;
+    if (initialType === "POP" && (renderedBefore || isRestoringDocumentLoad())) return;
 
     const targetId = decodeHashId(hash);
     const target = targetId ? document.getElementById(targetId) : null;
