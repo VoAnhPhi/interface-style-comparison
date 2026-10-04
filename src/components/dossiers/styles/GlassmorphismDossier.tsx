@@ -31,7 +31,7 @@ export function GlassmorphismDossier({ renderTab, style }: DossierRendererProps)
             <span>Material direction</span>
             <strong>Forest glass</strong>
             <p>Depth, clarity, and calm. Glass surfaces preserve the environment while keeping the reading layer grounded.</p>
-            <div className="glass-forest-dots" aria-label="First visual study selected">
+            <div className="glass-forest-dots" role="img" aria-label="First visual study selected">
               <span className="is-active" />
               <span />
               <span />

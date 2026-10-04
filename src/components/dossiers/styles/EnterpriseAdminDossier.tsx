@@ -89,6 +89,7 @@ export function EnterpriseAdminDossier({ renderTab, style }: DossierRendererProp
         <section className="enterprise-admin-toolbar" aria-label="Enterprise Admin filters">
           <label className="enterprise-admin-search">
             <FontAwesomeIcon name="magnifying-glass" size={15} />
+            <span className="visually-hidden">Search records</span>
             <input readOnly tabIndex={-1} value="Search records" />
           </label>
 
@@ -135,9 +136,15 @@ export function EnterpriseAdminDossier({ renderTab, style }: DossierRendererProp
         <div className="enterprise-admin-content">
           <section className="enterprise-admin-table-panel" aria-label="Enterprise review queue sample">
             <div className="enterprise-admin-panel-head">
-              <div className="enterprise-admin-tabs" role="tablist" aria-label="Queue sample tabs">
+              <div className="enterprise-admin-tabs" role="group" aria-label="Queue sample tabs">
                 {["Queue", "Reviews", "Audit log"].map((tab, index) => (
-                  <button className={index === 0 ? "is-active" : ""} key={tab} type="button" tabIndex={-1}>
+                  <button
+                    aria-pressed={index === 0}
+                    className={index === 0 ? "is-active" : ""}
+                    key={tab}
+                    type="button"
+                    tabIndex={-1}
+                  >
                     {tab}
                   </button>
                 ))}

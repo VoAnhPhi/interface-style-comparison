@@ -70,7 +70,7 @@ export function SkeuomorphismDossier({ renderTab, style }: DossierRendererProps)
                 <button className="skeuo-primary-action" type="button">Execute</button>
                 <button className="skeuo-secondary-action" type="button">Clear</button>
                 <button className="skeuo-pressed-action" type="button">Save query</button>
-                <button className="skeuo-priority" type="button">Priority <b>Normal</b>⌄</button>
+                <button className="skeuo-priority" type="button">Priority <b>Normal<span aria-hidden="true"> ⌄</span></b></button>
               </div>
               <p>Context: Project Aurora <i /> Session: Morning analysis</p>
             </section>
@@ -100,7 +100,7 @@ export function SkeuomorphismDossier({ renderTab, style }: DossierRendererProps)
             <section><h3>Components</h3><div className="skeuo-control-samples"><div><i className="skeuo-sample-knob" /><small>Knob</small></div><div><i className="skeuo-sample-toggle" /><small>Toggle</small></div><div><i className="skeuo-sample-button" /><small>Bevel</small></div></div></section>
             <section className="skeuo-status-card"><h3>Status</h3><p><i /> System operational</p><small>Material cues supplement text and color.</small></section>
             <section><h3>Button anatomy</h3><div className="skeuo-anatomy"><button className="skeuo-anatomy-button" type="button" aria-label="Raised button example" /><ul><li>Highlight</li><li>Bevel edge</li><li>Pressed shadow</li></ul></div></section>
-            <section><h3>Material palette</h3><div className="skeuo-material-swatches"><i /><i /><i /><i /></div><div className="skeuo-texture-swatch" aria-label="Generated paper texture swatch" /></section>
+            <section><h3>Material palette</h3><div className="skeuo-material-swatches"><i /><i /><i /><i /></div><div className="skeuo-texture-swatch" role="img" aria-label="Generated paper texture swatch" /></section>
           </aside>
         </div>
       </section>

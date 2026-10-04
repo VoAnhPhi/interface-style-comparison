@@ -51,3 +51,9 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Outline numbers (WCAG 2.2 AA, 4.5:1): slate 500 reads 4.55:1 on the active item's #f8fafc
+   and 4.76:1 on white, where the App.css slate 400 read 2.45 and 2.56:1. */
+.minimal-clean-outline button span {
+	color: #64748b;
+}

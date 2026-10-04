@@ -91,3 +91,18 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Small labels printed on the brushed-metal decks share one engraving ink. On the darker half of the
+   deck gradients the earlier inks measured 2.7-3.5:1 (command context line), 4.0-4.2:1 (control strip
+   labels), 4.25-4.48:1 (control strip values) and 4.12:1 ("Output" dial) on the rendered pixels; this
+   ink measures 5.29:1 or more at 320-1920px (WCAG AA is 4.5:1). The monitor cell keeps its light ink. */
+.skeuo-signal-console {
+	--skeuo-label-ink: #1f1d1a;
+}
+
+.skeuo-command-deck > p,
+.skeuo-dial-group > span,
+.skeuo-control-strip > div:not(.skeuo-monitor),
+.skeuo-control-strip > div:not(.skeuo-monitor) > span {
+	color: var(--skeuo-label-ink);
+}

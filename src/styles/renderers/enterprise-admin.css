@@ -185,3 +185,25 @@
 		justify-content: center;
 	}
 }
+
+/* Text contrast (WCAG 2.2 AA, 4.5:1) on the scene's tinted grounds. */
+
+/* The topbar's generic span rule in App.css outranks the eyebrow's own accent color, which
+   left the muted ink at 4.14:1 on the green pill; the accent reads 5.25:1 there. */
+.enterprise-admin-topbar .enterprise-admin-hero-copy > span {
+	color: var(--dossier-accent);
+}
+
+/* --dossier-muted reads 4.34:1 on the tab track and 4.4:1 on a selected row; one step deeper
+   in the same hue keeps 4.6:1 on both. Unselected rows keep the token (4.95:1 on paper). */
+.enterprise-admin-tabs button,
+.enterprise-admin-row.is-selected > span {
+	color: #646e60;
+}
+
+/* The amber status ink read 4.07:1 on its chip tint and 3.64:1 where that tint sits on a
+   selected row; this deeper amber reads 5.1 and 4.6:1. */
+.enterprise-admin-status.needs-approval,
+.enterprise-admin-status.pending-review {
+	color: #7d5d1d;
+}

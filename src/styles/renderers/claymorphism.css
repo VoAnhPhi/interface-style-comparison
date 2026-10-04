@@ -8,9 +8,11 @@
  */
 
 /* Topic cards: the caption wraps before the 29px arrow chip pinned 11px inside the lower right
-   corner, keeping a 6px gap (the card itself pads 14px). */
+   corner, keeping a 6px gap (the card itself pads 14px). Its ink measured 4.36:1 on the peach card
+   and 4.43:1 on the sage card; #6a5765 measures 4.77:1 or more on all four (WCAG AA is 4.5:1). */
 .clay-topic-card small {
 	margin-right: calc(29px + 11px + 6px - 14px);
+	color: #6a5765;
 }
 
 /* On phones App.css hides the profile label with ".clay-studio-profile span", which also caught the
@@ -108,4 +110,69 @@
 	.clay-study-rail {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+/* The search field had no flex-basis, so each engine sized it from its own default search-input width
+   (189px in Chromium, 196px in WebKit, 242px in Firefox at 1440px) and Firefox wrapped "Find your next
+   spark" at 1440 and 1024px. A set basis gives every engine the same row. Up to 640px App.css stacks
+   the heading row and the field spans it; a basis there would set the field's height. */
+@media not all and (max-width: 640px) {
+	.clay-search-field {
+		flex: 0 1 12rem;
+	}
+}
+
+/* Small text contrast (WCAG 2.2 AA, 4.5:1), measured on the rendered pixels behind each label at
+   320-1920px. --clay-muted-deep is for muted labels on the lavender hero art or inside the dimmed
+   upcoming milestone, where --clay-muted measured 3.3-4.1:1 and 3.5:1. */
+.clay-bloom-studio {
+	--clay-muted-deep: #574656;
+}
+
+/* "Featured path" over the hero art: 5.1:1 or more (3.3-4.1:1 before). */
+.clay-discovery-hero .clay-hero-copy > span {
+	color: var(--clay-muted-deep);
+}
+
+/* Learning pulse hours: #806d7b fell to 4.48:1 on the lower card gradient at 1280px; 5.17:1 now. */
+.clay-pulse-content li b {
+	color: var(--clay-muted);
+}
+
+/* Schedule times and captions: #8a7783 measured 3.85:1 on the #fcf5ed rows; 5.11:1 now. */
+.clay-schedule-card li small {
+	color: var(--clay-muted);
+}
+
+/* The upcoming milestone dims its content, not its surface: at 0.82 opacity the whole card let the
+   path line behind it show through (dashes across its top at 1440px, the line's end cap as a peach
+   smudge beside the "03" badge at 390px). Under that opacity "Upcoming" measured 3.51:1 in
+   --clay-muted and the step mark's "03" 2.9:1 in #6a7a6a; with the deeper inks "Upcoming" renders at
+   about the muted tone of the other milestones (5.03:1) and "03" as a mid sage (5.09:1). */
+.clay-milestone.is-upcoming {
+	opacity: 1;
+}
+
+.clay-milestone.is-upcoming > * {
+	opacity: 0.82;
+}
+
+.clay-milestone.is-upcoming small {
+	color: var(--clay-muted-deep);
+}
+
+.clay-milestone.is-upcoming .clay-milestone-mark {
+	color: #3a4a3b;
+}
+
+/* Example labels: #927b89 measured 3.56:1 on the card gradient. The example board sits outside
+   .clay-bloom-studio and its tokens, so it takes the muted value directly (5.07:1). */
+.clay-example-grid small {
+	color: #766373;
+}
+
+/* The example board and the guidance note sit outside the studio scene but use its ink tokens. */
+.dossier-style-claymorphism {
+	--clay-ink: #382946;
+	--clay-muted: #766373;
 }

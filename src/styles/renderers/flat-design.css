@@ -1,0 +1,42 @@
+/* flat-design renderer: adaptations that load after the base renderer rules in App.css. */
+
+/* Contrast (WCAG 2.2 AA). The accent #087e8b measured 4.47:1 as text on the #f5f7f7 panels, so
+   eyebrows and outline-button labels use the style's accent-text token (#077480, about 5.1:1). */
+.flat-showcase-copy > span,
+.flat-section-heading span,
+.flat-affordance-note > span,
+.flat-state-column .flat-outline-button {
+	color: var(--dossier-accent-text, #077480);
+}
+
+/* The hover and selected fills in App.css match every button in the column, so the outline
+   button was filled while keeping teal text (1.3:1 and 1.6:1). The outline variant gets its own
+   flat states instead: a tint on hover, a deeper tint with a doubled edge when selected. */
+.flat-state-column.is-hover .flat-outline-button {
+	border-color: #056b75;
+	background: #e1f0f1;
+	color: #056b75;
+}
+
+.flat-state-column.is-selected .flat-outline-button {
+	border-color: #007a7a;
+	background: #d4eeee;
+	box-shadow: inset 0 0 0 1px #007a7a;
+	color: #005c63;
+}
+
+/* White on the selected #00a6a6 fill is 2.99:1. Dark ink (about 4.9:1) keeps the brighter
+   selected fill, which is what tells Selected apart from the Default and Hover fills. */
+.flat-state-column.is-selected button:not(.flat-outline-button) {
+	color: var(--dossier-ink, #112b36);
+}
+
+/* The column heading names the state, so it keeps full ink; only the specimens under it are
+   faded (WCAG exempts inactive components, not the label that names their column). */
+.flat-state-column.is-disabled {
+	opacity: 1;
+}
+
+.flat-state-column.is-disabled > :not(h4) {
+	opacity: 0.45;
+}

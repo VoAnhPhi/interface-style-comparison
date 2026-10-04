@@ -192,3 +192,20 @@
 		row-gap: 14px;
 	}
 }
+
+/* Text contrast (WCAG 2.2 AA, 4.5:1). The App.css greys read 2.4-4.3:1 on the white board.
+   Field labels, helper lines and card copy take the Material 3 outline role (4.55:1 on white).
+   The token captions sit 10px below the elevation specimens, whose level 3-6 shadows darken the
+   ground under the caption to about #e5e5e5, so every rail caption shares one deeper shade
+   (4.6:1 on that shadow, 5.8:1 on white). The captions keep their 0.5rem size: at 0.6rem the
+   seven color roles overlap in the 296px rail of the three-column board. */
+.material-field-specimen > span,
+.material-field-specimen small,
+.material-content-card p,
+.material-action-card p {
+	color: #79747e;
+}
+
+.material-token-specimen small {
+	color: #686371;
+}

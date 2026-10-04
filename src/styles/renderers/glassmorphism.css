@@ -1,0 +1,8 @@
+/* glassmorphism renderer: adaptations that load after the base renderer rules in App.css. */
+
+/* Example step labels (01-03) use a lighter amber. With transparency on, --glass-amber (#d2a25f)
+   measured 4.15-4.27:1 on the modal card, the lightest of the three translucent cards; #e0b674
+   measures 5.08:1 or more there at 320-1920px (WCAG AA is 4.5:1). All three labels share it. */
+.glass-example-card > span {
+	color: #e0b674;
+}

@@ -105,6 +105,20 @@
 	}
 }
 
+/* Contrast (WCAG 2.2 AA): emerald-600 "Up" and "Active" labels measured 3.76:1 on the white
+   cards; emerald-700 reads as the same positive green at about 5.5:1. */
+.modern-reference-metrics em.positive,
+.modern-reference-integrations article em {
+	color: #047857;
+}
+
+/* The primary action's indigo-to-cyan gradient ended on #06b6d4, where white 16px text measured
+   3.1:1 over the cyan end. Ending on cyan-700 keeps the indigo-to-cyan sweep and holds every
+   stop above 5:1. */
+.modern-example-card button {
+	background: linear-gradient(135deg, var(--dossier-accent), #0e7490);
+}
+
 /* Example board: cards size their single track to the card, and the four-up row only
    appears where "Start workspace" and the status badge fit inside a card. */
 .modern-example-card {

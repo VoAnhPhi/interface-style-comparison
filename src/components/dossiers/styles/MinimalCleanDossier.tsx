@@ -14,6 +14,7 @@ export function MinimalCleanDossier({ renderTab, style }: DossierRendererProps) 
           </div>
           <label className="minimal-clean-search">
             <FontAwesomeIcon name="magnifying-glass" size={16} />
+            <span className="visually-hidden">Search workspace</span>
             <input readOnly tabIndex={-1} value="Search workspace" />
           </label>
           <div className="minimal-clean-toolbar">

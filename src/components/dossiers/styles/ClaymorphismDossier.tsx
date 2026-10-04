@@ -107,7 +107,7 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
                     <p>Handpicked lessons for building a practice that feels clear, curious, and kind.</p>
                     <button type="button" onClick={() => setActiveBloomTab("progress")}>View learning path <b aria-hidden="true">→</b></button>
                   </div>
-                  <div className="clay-hero-pages" aria-label="Featured path 1 of 3"><i className="is-active" /><i /><i /></div>
+                  <div className="clay-hero-pages" role="img" aria-label="Featured path 1 of 3"><i className="is-active" /><i /><i /></div>
                 </section>
 
                 <section className="clay-topic-section" aria-labelledby="clay-topic-title">
@@ -169,9 +169,9 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
                 <section className="clay-achievement-row" aria-label="Recent achievements">
                   <span>Recent achievements</span>
                   <div>
-                    <b><i>★</i> 7-day streak</b>
-                    <b><i>✦</i> Quiz master</b>
-                    <b><i>⌁</i> Deep focus</b>
+                    <b><i aria-hidden="true">★</i> 7-day streak</b>
+                    <b><i aria-hidden="true">✦</i> Quiz master</b>
+                    <b><i aria-hidden="true">⌁</i> Deep focus</b>
                   </div>
                 </section>
               </section>
@@ -193,7 +193,7 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
                       <li><i /> Wellbeing <b>0.7h</b></li>
                     </ul>
                   </div>
-                  <p><span>✦</span> You are building momentum. Keep the next session small.</p>
+                  <p><span aria-hidden="true">✦</span> You are building momentum. Keep the next session small.</p>
                 </section>
 
                 <section className="clay-schedule-card" aria-labelledby="clay-schedule-title">
