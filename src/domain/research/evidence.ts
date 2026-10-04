@@ -270,11 +270,11 @@ export function validateResearchAttribution(
       });
     }
 
-    if (value.evidenceStrength === "corroborated" && value.sourceIds.length < 2) {
+    if (value.evidenceStrength === "corroborated" && new Set(value.sourceIds).size < 2) {
       issues.push({
         code: "invalid-value",
         path: `${path}.evidenceStrength`,
-        message: "Corroborated evidence requires at least two cited sources; use primary for a single source.",
+        message: "Corroborated evidence requires at least two distinct cited sources; use primary for a single source.",
       });
     }
   }

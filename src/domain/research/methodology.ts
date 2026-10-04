@@ -875,7 +875,7 @@ const SOURCE_TYPE_COPY: Record<ResearchSourceType, TermCopy & { priority: number
   },
   "design-system-documentation": {
     priority: 2,
-    label: "Design-system documentation",
+    label: "Design system documentation",
     meaning:
       "Published guidance from a design system, such as Material, Fluent, or Carbon, covering tokens, components, and behavior.",
   },
