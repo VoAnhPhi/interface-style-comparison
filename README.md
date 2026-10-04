@@ -1,22 +1,33 @@
 # UI Style Comparison Research
 
-A React Vite research project for comparing UI/UX design styles with fast scanning, focused research dossiers, design tokens, and use-case recommendations.
+A React Vite research project for comparing UI/UX design styles with fast
+scanning, focused research dossiers, contextual comparison, interface history,
+and a published research methodology.
 
-The project is built as a visual reference workspace: search or filter styles, inspect one style deeply, compare token and fit signals, and keep the page scalable as more styles are added.
+The project is a visual reference workspace: search or filter styles, inspect
+one style deeply, compare two or three directions for a product context, follow
+how directions evolved, and check how every conclusion was reached.
 
 ## Features
 
-- App-shell research layout with a compact style catalog, dossier, decision rail, and comparison table.
-- Search and tag filtering so the catalog can scale to many more styles.
-- Bookmarkable `/styles/:slug` research dossiers with normalized `Overview`,
-  `Visual DNA`, `Reference implementation`, `Patterns`, and `Same-context`
-  sections, plus preserved `Tokens`, `Patterns`, and `Examples` tabs.
-- Examples tab with real-world references, component anatomy, layout examples,
-  implementation notes, and do/don't guidance.
-- Compact style preview that keeps visual examples scannable without crowding the page.
-- Surface fit matrix for landing pages, dashboards, portfolios, apps, docs, and experimental visuals.
-- Comparison table for density, visual tone, best-fit use cases, and primary risks.
-- Responsive layout for desktop and mobile research flows.
+- Landing page with GSAP motion (entrance timeline, scroll reveals, a scrubbed
+  history line, pointer parallax) that falls back to a static page under
+  reduced motion.
+- `/styles` Explorer with search and facet filters (classification, era,
+  density, visual weight, maturity) kept in the URL.
+- `/styles/:slug` dossiers with nine normalized research sections (Overview,
+  Visual DNA, Reference implementation, Patterns, Same-context specimens,
+  Evaluation, Product fit, Related directions, Sources), a live dashboard
+  specimen, the style-specific visual renderer, and links to Compare,
+  Evolution, and Methodology.
+- `/compare?styles=a,b&context=...` for two or three directions: at-a-glance
+  positioning, the same dashboard rendered in each style, a criteria matrix,
+  Visual DNA, and conditional decision guidance. There is never a winner or a
+  score.
+- `/evolution` with dated movements, transitions, a relationship map, a
+  taxonomy guide, and sources.
+- `/methodology` with the research workflow, the three-layer rule, every
+  controlled vocabulary, comparison rules, limitations, and versioning.
 
 ## Included Styles
 
@@ -34,48 +45,27 @@ The project is built as a visual reference workspace: search or filter styles, i
 - Dark Futuristic / Neon Tech
 - Web 2.0 Gloss / Frutiger Aero
 
+All 13 research records completed a research pass with verified external
+sources on 2026-10-04. They are marked `under-review` until a human reviewer
+approves them.
+
 ## Tech Stack
 
-- React 19
-- Vite 6
-- TypeScript
-- CSS modules through plain `App.css`
+- React 19, React Router 7
+- Vite 6, TypeScript (strict)
+- GSAP 3 with `@gsap/react` for landing motion
+- Vitest for domain tests, ESLint (flat config) for linting
+- Plain CSS: global tokens in `src/styles/base.css`, one stylesheet per route
 
 ## Getting Started
 
-Install dependencies:
-
 ```bash
 npm install
-```
-
-Run the local dev server:
-
-```bash
-npm run dev
-```
-
-By default, Vite serves the app at:
-
-```text
-http://127.0.0.1:5173
-```
-
-Build for production:
-
-```bash
-npm run build
-```
-
-Run the domain and application test suite:
-
-```bash
+npm run dev        # http://127.0.0.1:5173
+npm run typecheck
+npm run lint
 npm test
-```
-
-Preview the production build:
-
-```bash
+npm run build
 npm run preview
 ```
 
@@ -83,53 +73,47 @@ npm run preview
 
 ```text
 src/
-  App.tsx
-  App.css
-  main.tsx
+  App.tsx                     route table; non-landing routes are lazy chunks
+  main.tsx                    entry, global styles
+  components/
+    LandingPage.tsx, landing/ landing page and motion
+    workspace/                Explorer and dossier route
+    dossiers/                 research dossier and the 13 style renderers
+    compare/                  /compare
+    specimens/                same-context dashboard specimen
+    evolution/                /evolution
+    methodology/              /methodology
   domain/research/
-    normalized style records, validation, scenarios, and Explorer selectors
-  data/
-    designStyles.ts
-      legacy compatibility records and renderer/token fallbacks
+    vocabulary.ts, style.ts, evaluation.ts, evidence.ts, relationships.ts
+    comparison.ts, compareInterpretation.ts, evolution.ts, methodology.ts
+    labels.ts                 display labels for every vocabulary
+    data/                     the 13 research records and the evolution dataset
+  data/designStyles.ts        legacy renderer fields behind the adapter
+  routing/                    typed routes and document titles
+  styles/                     base, site, landing, compare, evolution, methodology, specimens
 ```
-
-Key files:
-
-- `src/data/designStyles.ts` stores the research data for each design style.
-- `src/App.tsx` renders the research shell, style catalog, dossier tabs, decision rail, comparison table, and interaction state.
-- `src/App.css` contains the visual system and style-specific preview treatments.
 
 ## Research Data Model
 
-Each design style includes:
-
-- Summary and emotional tone
-- Visual characteristics
-- Common patterns
-- Recommended and avoided use cases
-- Strengths, weaknesses, and accessibility risks
-- Suitability matrix by surface type
-- Token recipe for color, typography, radius, shadow, border, spacing, density, and motion
-
-This makes the project useful both as a visual playground and as a lightweight decision aid for product design direction.
+Each normalized style record (`src/domain/research/style.ts`) holds identity
+and aliases, classifications, era, maturity, production readiness, review
+metadata, definition, principles, distinguishing signals, Visual DNA, six core
+evaluations, product fit for ten product types, sources, claims with claim
+types and evidence strength, and relationships to other styles. Validation
+rejects unknown references, missing contexts, score-like fields, and evidence
+that does not point to a source of the record.
 
 ## Local Artifacts
 
-This repository may contain local harness, agent, build, or indexing artifacts during development. They are intentionally ignored by Git:
-
-- `node_modules/`
-- `dist/`
-- `.agents/`
-- `.codebase-memory/`
-- `harness.db*`
-- `docs/`
-- `scripts/`
-
-Only the React app source and project configuration are intended to be pushed.
+This repository may contain local harness, agent, build, or indexing artifacts.
+They are ignored by Git: `node_modules/`, `dist/`, `.codebase-memory/`,
+`harness.db*`, most of `docs/` (product docs, design notes, and stories are
+tracked), `scripts/` (except `scripts/enable-project-skills.ps1`), and
+`vendor/*.zip`.
 
 ## Status
 
-This remains a client-side research prototype. The current focus is normalized
-research exploration and comparison foundations rather than production data
-persistence or backend integration. The next Spec 3 slice is pure Compare
-selection and query normalization (`S3-CMP-001`).
+Spec 3 is implemented apart from its deferred epics. Next: a human review of
+the research records (`S3-RES-002`). The Finder UI waits for that review and
+for the rules in `docs/product/spec-3/FINDER_RULES.md`; the long-form report
+waits for its source document. See `docs/product/spec-3/CURRENT_STATE.md`.

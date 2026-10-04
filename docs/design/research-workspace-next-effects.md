@@ -8,7 +8,14 @@ This note records future directions for the UI style research page:
 2. Style-aware `ResearchDossier` layouts.
 3. Expanded style taxonomy and copy extraction from `spec.md` and `SPEC2.md`.
 
-These are research and design notes only. They are not implemented yet.
+These began as research and design notes. Status on 2026-10-04:
+
+- Smooth scroll: not adopted. The landing uses GSAP ScrollTrigger reveals
+  (`US-016`); research pages keep native scrolling for usability.
+- Style-aware dossiers: delivered as 13 dedicated renderer components
+  (`US-003`) instead of the `dossierVariant` map sketched below.
+- Taxonomy and copy extraction: the 13-style taxonomy and research records
+  shipped (`US-006`, `US-011`).
 
 ## Smooth Scroll Direction
 

@@ -449,5 +449,13 @@ Implementation note, 2026-07-30:
 - `EvidenceStrength` and `ReviewStatus` landed with `S3-DOM-004`.
 - Risk and Finder-specific vocabularies remain reserved.
 
+Implementation note, 2026-10-04:
+
+- `RiskType`, `RiskSeverity`, `ComparisonContext`, and `RecommendationLevel`
+  landed in `src/domain/research/vocabulary.ts`.
+- Evolution transitions use `EvolutionTransitionKind`: `reaction`,
+  `influence`, `revival`, `parallel`, `convergence` (ADR 0010).
+- Display labels for every vocabulary live in `src/domain/research/labels.ts`.
+
 `UsageContext`, `RiskType`, and `RecommendationLevel` must exist before Finder
 implementation.

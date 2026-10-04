@@ -8,13 +8,13 @@
 | S3.0 | Governance and contracts | Spec 3 has a task system, product contract, and architecture questions | P0 | completed | none |
 | S3.1 | Research domain foundation | Stable taxonomy, context, evaluation, evidence, relationship, and scenario contracts | P0 | completed | F0 disposition |
 | S3.2 | Shared research data | One source of truth with an incremental legacy adapter and validated 13-style migration | P0 | completed | S3.1 |
-| S3.3 | Routing and information architecture | Shareable routes for Explorer, Dossier, Compare, Evolution, and Methodology | P0 | in_progress | S3.1, routing decision |
-| S3.4 | Explorer and dossier | Searchable taxonomy and complete research dossier on stable style URLs | P1 | in_progress | S3.2, S3.3 |
-| S3.5 | Comparison engine | Contextual 2-3 style comparison with same-context specimens and trade-off guidance | P1 | planned | S3.2, S3.3, canonical scenarios |
-| S3.6 | Evolution system | Explain movements, causes, reactions, influences, and taxonomy over time | P2 | planned | S3.2, S3.3 |
-| S3.7 | Methodology | Public research workflow, source standards, limitations, and interpretation rules | P2 | planned | S3.1, S3.3 |
-| S3.8 | Finder | Explainable product-context recommendations | P3 | deferred | S3.4, S3.5, evaluation validation |
-| S3.9 | Full report | Deep research publication | P3 | deferred | normalized research pipeline |
+| S3.3 | Routing and information architecture | Shareable routes for Explorer, Dossier, Compare, Evolution, and Methodology | P0 | completed | S3.1, routing decision |
+| S3.4 | Explorer and dossier | Searchable taxonomy and complete research dossier on stable style URLs | P1 | completed (records await human approval) | S3.2, S3.3 |
+| S3.5 | Comparison engine | Contextual 2-3 style comparison with same-context specimens and trade-off guidance | P1 | completed | S3.2, S3.3, canonical scenarios |
+| S3.6 | Evolution system | Explain movements, causes, reactions, influences, and taxonomy over time | P2 | completed | S3.2, S3.3 |
+| S3.7 | Methodology | Public research workflow, source standards, limitations, and interpretation rules | P2 | completed | S3.1, S3.3 |
+| S3.8 | Finder | Explainable product-context recommendations | P3 | blocked (rules defined, UI waits for human review) | S3.4, S3.5, evaluation validation |
+| S3.9 | Full report | Deep research publication | P3 | blocked (source report missing) | normalized research pipeline |
 
 ## Epic F0: Foundation Closure
 
@@ -165,6 +165,12 @@ approved.
 - Build timeline, transition stories, relationship map, and taxonomy guide.
 - Link events to dossiers and sources.
 
+### Exit criteria
+
+- Every movement and transition carries an attribution; documented facts cite a source.
+- Undated directions are listed as unplaced instead of receiving invented periods.
+- Movement and transition ids are stable deep links.
+
 ## Epic S3.7: Methodology
 
 - Research workflow.
@@ -172,6 +178,11 @@ approved.
 - Evaluation definitions.
 - Source quality and citation rules.
 - Limitations and versioning.
+
+### Exit criteria
+
+- Every controlled value shown in a dossier or comparison links to its definition.
+- The page states its own limitations and the review state of the dataset.
 
 ## Deferred Epics
 

@@ -1,27 +1,31 @@
-# Spec 3 Baseline Audit
+# Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-08-05
+Implementation update: 2026-10-04
 
 ## Executive Status
 
-The visual Foundation, Sprint 01 domain/migration foundation, and reviewed
-13-style normalized dataset migration are complete. Modern SaaS is the first
-complete normalized research record; the remaining twelve records are
-explicitly marked incomplete and not-reviewed while their existing renderer
-content remains available through the compatibility adapter.
+All non-deferred Spec 3 epics are implemented: Explorer, Dossier, Compare,
+Evolution, and Methodology run on normalized research data, and the landing
+page links into each of them. All 13 style records completed a research pass
+with verified external sources; they are `under-review` /
+`research-reviewed`, so human approval (`S3-RES-002`) is the next step before
+any record is published. Finder has a proposed rule set awaiting review and no UI,
+the Report is blocked on its missing source document, and analytics is defined
+without tracking.
 
-| Area | Current state | Spec 3 gap |
+| Area | Current state | Remaining gap |
 | --- | --- | --- |
-| Landing | Implemented at `/` with research framing, featured directions, lenses, comparison teaser, and timeline | CTAs and teasers are not connected to dedicated Compare or Evolution routes |
-| Explorer | Implemented at `/styles` with a header command palette for search, primary classification, tag, era, density, visual weight, and maturity filtering; all filter state is URL-backed and the three-column workspace remains | Compare, Evolution, and Methodology routes remain |
-| Dossier | `/styles/:slug` resolves known catalog styles and exposes normalized Overview, Visual DNA, Reference implementation, Patterns, Same-context specimens, Evaluation, Product fit, Related directions, and Sources before the preserved 13 style-specific renderers; all 13 styles have normalized runtime records | 12 records still need research review; Compare and methodology cross-links remain |
-| Decision guide | Surface fit and recommendation summaries exist | Uses legacy fit values without conditions, evidence, or context-aware reasoning |
-| Comparison | Legacy comparison surface exists but is hidden; landing contains a static teaser | No compare domain, 2-3 selection rule, URL state, shared scenario, context interpretation, or decision summary |
-| Evolution | Landing teaser uses a visual timeline | No evolution entities, transition causes, relationship graph, sources, or route |
-| Methodology | Research ideas appear in dossier copy and docs | No methodology route or public explanation of evidence and interpretation rules |
-| Finder | Not implemented | Correctly deferred until the domain and evaluation foundation exist |
-| Report | `SPEC3.md` describes a future research backend/report flow | No normalized report pipeline or `/report`; not core interaction |
+| Landing | `/` with GSAP motion (entrance timeline, scroll reveals, scrubbed history line, pointer parallax) that respects reduced motion; CTAs reach `/styles/:slug`, `/compare`, `/evolution`, and `/methodology`; the compare teaser shows qualitative levels from the records | None for Spec 3 |
+| Explorer | `/styles` with URL-backed search and facet filters in a command palette; the search input keeps every keystroke; empty state offers recovery | Sorting stays future scope (SPEC3 section 22) |
+| Dossier | `/styles/:slug` with nine normalized sections, a sticky section navigation, quick facts from product fit, cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | Research records await human approval |
+| Decision guide | Reads normalized product fit and relationships; links to context-specific comparisons | None |
+| Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, criteria matrix, Visual DNA, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered |
+| Evolution | `/evolution` with 14 movements, 13 transitions, a relationship map, a taxonomy guide, 19 sources, and a section bar on phones | Dark Futuristic has no dated movement yet |
+| Methodology | `/methodology` publishes the research contract with stable anchors and a live dataset status panel | Several definitions are project-authored and need human review |
+| Finder | `FINDER_RULES.md` defines the matching contract | UI blocked until a human approves the rules and the research |
+| Report | Not started | Blocked on the source report named in SPEC3 section 50 |
+| Analytics | `ANALYTICS_EVENTS.md` defines events and privacy constraints | No tracking by design |
 
 ## Foundation Completion
 
@@ -32,132 +36,76 @@ The active Foundation story is `US-003`.
   historical planned raster asset; the code-native B2 scene is the final
   dossier evidence.
 - P1.10-P1.13: completed.
-- P1.14 final sweep: completed on 2026-07-29. Build plus desktop `1280x720`
-  and mobile `390x844` Browser QA passed for all 13 style selection and
-  `Examples` flows, with no broken images, overflow, or console warnings/errors.
-
-US-003 has current Foundation evidence and is complete.
+- P1.14 final sweep: completed on 2026-07-29.
 
 ## Current Engineering Shape
 
 ### Routing
 
-- React Router owns the client-side route shell.
-- `src/routing/routes.ts` provides typed constants for `/` and `/styles`.
-- `/` and `/styles` preserve their accepted behavior and unknown paths render
-  an explicit Not Found recovery page.
-- Direct access, reload, landing-to-Explorer navigation, back/forward, and
-  desktop/mobile behavior passed Browser QA on 2026-07-30.
-- Dynamic style params are implemented through `/styles/:slug`; Compare query-state parsing remains for later tasks.
+- React Router owns the route shell; `src/routing/routes.ts` provides typed
+  constants and helpers for `/`, `/styles`, `/styles/:slug`, `/compare`,
+  `/evolution`, and `/methodology`.
+- The landing is the eager entry route. The workspace, Compare, Evolution, and
+  Methodology routes are lazy chunks with their own stylesheets.
+- `useDocumentTitle` sets every route title; unknown paths and unknown slugs
+  render the Not Found page.
 
 ### State
 
-Current local application state includes:
-
-- selected style;
-- search query;
-- active tag;
-- display mode.
-
-The selected style and Explorer filter state are shareable through the URL.
-Dossier tab and comparison intent remain future URL-state work.
+- Explorer filters, the selected style, and the Compare selection and context
+  are shareable URL state.
+- Compare writes the canonical URL with `replace` after normalization and
+  pushes history for user changes; the normalization notice travels with the
+  history entry it explains.
+- In-page navigation on the dossier and on Compare scrolls in place and never
+  writes a fragment, so Back restores the reading position. Evolution,
+  Methodology, and landing anchors are shareable fragment URLs; Back to one of
+  them lands on its section, which is how Chromium treats fragment URLs.
+- Route changes reset the scroll position on push and replace only; back and
+  forward keep the position the browser restores.
 
 ### Data
 
-`src/data/designStyles.ts` retains 13 legacy `DesignStyle` records as
-compatibility fallbacks. The runtime catalog now adapts all 13 normalized
-records first; the 12 incomplete migration records intentionally preserve
-legacy token, example, and renderer fields until their research sections are
-reviewed.
-
-It already provides valuable Foundation content:
-
-- identity and summary;
-- feelings and characteristics;
-- token recipes and visual rules;
-- patterns and examples;
-- strengths, weaknesses, and accessibility risks;
-- basic suitability values.
-
-The new `src/domain/research/` layer now models:
-
-- aliases and stable slug contract;
-- taxonomy as interface direction, aesthetic, design language, or historical
-  movement;
-- controlled Visual DNA dimensions;
-- controlled evaluation levels with reasoning, conditions, and evidence;
-- product-fit reasoning and conditions;
-- sources and claim traceability;
-- style relationships;
-- evolution references;
-- research version and content status;
-- canonical same-context specimens;
-- aggregate dataset and compatibility-adapter validation.
-
-The remaining data gap is research review for the other twelve style records.
-The normalized dossier contract is publicly rendered. The remaining data gap
-is research review for the other twelve style records, while the remaining
-product gap is contextual Compare decision support.
+- `src/domain/research/data/modernSaas.ts` and
+  `src/domain/research/data/styles/*.ts` hold the 13 hand-written records,
+  aggregated by `catalog.ts`.
+- `src/domain/research/data/evolution.ts` is the canonical evolution dataset
+  (ADR 0010); per-style `evolution` arrays stay empty.
+- `validateResearchStyle` now also rejects evaluation and product-fit evidence
+  ids that are not sources of the record.
+- `src/data/designStyles.ts` keeps the legacy renderer fields (tokens,
+  examples, patterns) behind the normalized-first adapter.
+- `src/domain/research/labels.ts` holds the display labels for every
+  controlled vocabulary.
 
 ### UI architecture
 
-- Shared catalog and dossier shells are data-driven.
-- Style-specific renderers preserve approved visual scenes.
-- Some research facts live in data while other facts live inside renderer
-  markup.
-- The current `activeMode="compare"` is a display mode, not a comparison
-  engine.
+- `src/App.tsx` only declares routes; the workspace lives in
+  `src/components/workspace/ResearchWorkspace.tsx`.
+- Style-specific dossier renderers remain examples, not canonical
+  definitions; `DashboardSpecimen` is the shared same-context specimen.
+- `src/styles/base.css` holds global tokens and resets; `src/App.css` holds
+  the workspace and renderer styles and loads with the workspace route.
+- `src/styles/renderers/*.css` adapt ten renderer scenes to the dossier width
+  with container queries (`.dossier-panel` is the `dossier` container), so the
+  scenes no longer depend on viewport breakpoints alone.
+- `src/components/usePublishedHeight.ts` publishes measured sticky-chrome
+  heights as CSS variables for Compare and Evolution offsets.
 
 ## What Must Be Preserved
 
 - Accepted landing composition and responsive behavior.
-- Existing `/styles` workspace until replacement routes reach parity.
-- All 13 local image assets and manifest provenance.
+- All 13 style renderers and their local assets (PNG originals stay as
+  provenance; the app serves WebP copies).
 - Font Awesome icon usage.
-- Style-specific dossier renderers.
-- Search behavior during the transition.
-- Keyboard and mobile behavior already validated by US-003.
+- URL contracts: style slugs, Explorer query keys, Compare `styles` and
+  `context`, Evolution and Methodology anchor ids.
 
-## Refactor Targets
+## Open Items
 
-Refactor incrementally:
-
-1. Extract controlled vocabularies and pure domain types.
-2. Add normalized records beside `DesignStyle`.
-3. Create a compatibility adapter for existing components.
-4. Migrate one representative style.
-5. Validate domain rules.
-6. Migrate remaining styles.
-7. Connect routes to the normalized source.
-
-Do not begin by splitting every file or rewriting every renderer.
-
-## Implementation Readiness
-
-Approved on 2026-07-29:
-
-- normalized data becomes source of truth incrementally;
-- Modern SaaS is the first complete normalized vertical slice;
-- the remaining twelve styles have explicit incomplete normalized records;
-- a normalized-first compatibility adapter preserves legacy
-  `DesignStyle` consumers;
-- React Router owns routes and shareable URL state;
-- the canonical vocabulary is
-  `docs/product/spec-3/DOMAIN_VOCABULARY.md`;
-- the canonical proof contract is
-  `docs/product/spec-3/EVALUATION_AND_TESTING_RULES.md`;
-- the dependency-ordered work plan is
-  `docs/product/spec-3/IMPLEMENTATION_PLAN.md`.
-
-ADR 0008 and ADR 0009 are accepted. Sprint 01 and US-004 are complete.
-`S3-ROUTE-001` and `S3-ROUTE-002` are complete through US-005. `S3-DATA-003`
-is complete: all 13 normalized records validate, and the 12 incomplete records
-are explicit about their missing research review. `S3-EXP-001` and `S3-EXP-002`
-are now complete: Explorer search, primary and secondary filters consume
-normalized records, including aliases, characteristics, era, density, visual
-weight, and maturity. The filter UI is presented in a header command palette
-with Font Awesome category/tag icons, keyboard shortcuts, canonical URL state,
-clear state, invalid-value recovery, and responsive layout. The recommended
-next task is pure Compare selection and query normalization through
-`S3-CMP-001`; `S3-DOS-001` and `S3-DOS-002` are complete through `US-009` and
-`US-010`.
+1. `S3-RES-002`: human approval of the 13 research-reviewed records, including
+   the judgment calls flagged in `docs/stories/US-011-spec-3-research-review.md`.
+2. `S3-FND-002`: Finder UI after the rules and research are approved.
+3. `S3-RPT-001`: needs the source report.
+4. The extracted Font Awesome Pro kit under `vendor/` is tracked in a public
+   repository; removing it (and from history) is an owner decision.

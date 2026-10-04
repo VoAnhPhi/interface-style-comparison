@@ -91,8 +91,9 @@ workspace
   decision guide
 ```
 
-Future style-specific layout work should happen inside `ResearchDossier` through
-`style.id -> dossierVariant`, not through eight unrelated page layouts.
+Style-specific layout lives inside `ResearchDossier` through one renderer
+component per style id (`src/components/dossiers/styles/`), not through separate
+page layouts. Research facts stay in the normalized records.
 
 ## Out Of Scope
 

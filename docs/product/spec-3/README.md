@@ -2,9 +2,11 @@
 
 ## Status
 
-Planning complete. Sprint 01, the reviewed 13-style data migration, and the
-complete normalized dossier contract are implemented; contextual comparison
-and broader decision-support UI remain future work.
+All non-deferred Spec 3 epics are implemented: Explorer, Dossier, Compare,
+Evolution, and Methodology run on normalized research data, and the landing
+links into each of them. The 13 research-reviewed records await human
+approval (`S3-RES-002`). Finder has rules but no UI, and the Report is blocked
+on its missing source document.
 
 ## Source
 
@@ -56,7 +58,15 @@ Spec 3
   S3-EXP-002 complete
   S3-DOS-001 normalized dossier sections complete
   S3-DOS-002 dossier evaluation, fit, relationships, and sources complete
-  next task: pure Compare selection and query normalization (`S3-CMP-001`)
+
+Spec 3 completion pass (2026-10-04)
+  S3-RES-001 research review of all 13 records complete
+  S3-CMP-001 to S3-CMP-004 Compare complete
+  S3-EVO-001, S3-EVO-002 Evolution complete
+  S3-MET-001, S3-MET-002 Methodology complete
+  S3-INT-001, S3-LND-001, S3-PERF-001, S3-ENG-001 complete
+  S3-FND-001, S3-ANL-001 defined as documents
+  next task: human approval of the research records (`S3-RES-002`)
 ```
 
 ## Documents
@@ -68,20 +78,25 @@ Spec 3
 - [Domain vocabulary](./DOMAIN_VOCABULARY.md)
 - [Evaluation and testing rules](./EVALUATION_AND_TESTING_RULES.md)
 - [Detailed implementation plan](./IMPLEMENTATION_PLAN.md)
+- [Finder rules](./FINDER_RULES.md)
+- [Analytics events](./ANALYTICS_EVENTS.md)
+- [Proposed tests](./PROPOSED_TESTS.md)
 - [Product contract](../spec-3-research-platform.md)
-- [Active story](../../stories/US-004-spec-3-research-platform-foundation.md)
+- [Foundation story](../../stories/US-004-spec-3-research-platform-foundation.md)
+- [Completion pass gates](../../stories/US-017-workspace-integration-hygiene.md)
 
 ## Accepted Architecture
 
 - Normalized Spec 3 records become the source of truth incrementally.
 - A compatibility adapter keeps existing `DesignStyle` consumers and dossier
   renderers working during migration.
-- Modern SaaS is the first complete normalized record; the other twelve styles
-  now have explicit incomplete normalized migration records.
+- All 13 styles have hand-written normalized records with verified external
+  sources; they are `research-reviewed`, not yet published.
 - React Router owns paths and shareable query state.
-- See ADR 0008 and ADR 0009 under `docs/decisions/`.
+- `src/domain/research/data/evolution.ts` is the canonical evolution dataset.
+- See ADR 0008, ADR 0009, and ADR 0010 under `docs/decisions/`.
 
-## Phase 15 — Dossier Evaluation And Evidence
+## Phase 15 - Dossier Evaluation And Evidence
 
 Task: `S3-DOS-002`.
 

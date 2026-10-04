@@ -544,12 +544,18 @@ Proof:
    by `S3-EXP-001`.**
 3. Add shareable secondary filters. **Completed by `S3-EXP-002`.**
 4. Complete normalized slug dossier sections. **Completed by `S3-DOS-001`.**
-5. Implement pure Compare selection/query/context logic.
-6. Build `/compare` and same-context dashboard specimens.
-7. Normalize Evolution data and build `/evolution`.
-8. Publish research contract and build `/methodology`.
-9. Define Finder rules only after Compare reasoning is reviewed.
+5. Implement pure Compare selection/query/context logic. **Completed by
+   `S3-CMP-001`.**
+6. Build `/compare` and same-context dashboard specimens. **Completed by
+   `S3-CMP-002` to `S3-CMP-004`.**
+7. Normalize Evolution data and build `/evolution`. **Completed by
+   `S3-EVO-001` and `S3-EVO-002`.**
+8. Publish research contract and build `/methodology`. **Completed by
+   `S3-MET-001` and `S3-MET-002`.**
+9. Define Finder rules only after Compare reasoning is reviewed. **Rules
+   written in `FINDER_RULES.md`; UI blocked on human review.**
 10. Defer report, analytics, persistence, authentication, and collaboration.
+    **Analytics events defined in `ANALYTICS_EVENTS.md`; nothing tracked.**
 
 ## Phase 12 — Normalized Explorer Search
 
@@ -639,6 +645,59 @@ Proof:
 - Browser QA at `1280x800` and `390x844`: section presence, reviewed and
   incomplete record states, related CTA navigation, no horizontal overflow,
   and no console warnings/errors.
+
+## Phase 16 - Spec 3 Completion Pass
+
+Tasks: `S3-RES-001`, `S3-CMP-001` to `S3-CMP-004`, `S3-EVO-001`,
+`S3-EVO-002`, `S3-MET-001`, `S3-MET-002`, `S3-INT-001`, `S3-LND-001`,
+`S3-PERF-001`, `S3-ENG-001`, `S3-FND-001`, `S3-ANL-001`.
+
+Status: completed on 2026-10-04 (research approval pending).
+
+### WP16.1 Research review
+
+- Each of the 12 migrated records became a hand-written file in
+  `src/domain/research/data/styles/`; Modern SaaS was upgraded in place.
+- Every record cites 3-6 external sources whose URLs, titles, authors, and
+  dates were checked on 2026-10-04, plus one local renderer source used only
+  by implementation-choice claims.
+- Records carry `under-review` / `research-reviewed` metadata; none is
+  published or approved.
+- `validateResearchStyle` rejects evidence ids that are not sources of the
+  record; `dataset.test.ts` pins the honest review state.
+
+### WP16.2 Compare
+
+- `comparison.ts`: `parseCompareQuery`, `serializeCompareQuery`,
+  `toggleCompareStyle`, `COMPARE_MIN_STYLES`, `COMPARE_MAX_STYLES`.
+- `compareInterpretation.ts`: `CONTEXT_FOCUS` and `buildComparison` with
+  conditional guidance, trade-offs, missing data, and notices.
+- `/compare` UI and `DashboardSpecimen` (13 treatments of one frozen
+  scenario).
+
+### WP16.3 Evolution and Methodology
+
+- `evolution.ts` and `data/evolution.ts` (ADR 0010): movements,
+  transitions, sources, validation at load; `/evolution` page.
+- `methodology.ts`: the research contract with stable anchors;
+  `/methodology` page; dossier labels link to definitions.
+
+### WP16.4 Integration, landing, and performance
+
+- Workspace moved to `src/components/workspace/ResearchWorkspace.tsx`;
+  `App.tsx` only declares lazy routes.
+- Normalized decision rail, dossier cross-links, skip links, route titles,
+  search input that keeps every keystroke, dialog focus trap.
+- Landing GSAP motion with reduced-motion handling; numeric scores removed.
+- Vendor, research-data, and route chunks; global CSS split into
+  `base.css`, `not-found.css`, and the workspace `App.css`; referenced
+  assets served as WebP.
+- ESLint flat config and `lint` / `typecheck` scripts.
+
+### Proof
+
+Recorded in the story packets `US-011` to `US-018` and in the Harness
+matrix.
 
 ## Sprint 01 Exit Checklist
 

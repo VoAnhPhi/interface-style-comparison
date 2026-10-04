@@ -2,8 +2,9 @@
 
 ## Status
 
-Partially implemented. The research data and component architecture are in
-place, but the original visual goal is not complete yet.
+changed. The text and data scope below shipped. The remaining visual goal was
+re-planned as `US-003` (Phase 1 visual dossiers), which closed on 2026-07-29
+with all 13 style renderers. Durable matrix status recorded on 2026-10-04.
 
 ## Goal
 

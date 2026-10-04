@@ -14,18 +14,23 @@
 ## Current Position
 
 ```text
-Current sprint: Sprint 01 completed
-Active phase: Post-Sprint routing and incremental data migration
+Current sprint: Spec 3 completion pass (2026-10-04)
+Active phase: Human research approval
 Foundation closure: completed
-Architecture decisions: completed
-Controlled vocabulary: completed
-Product context and evaluation contracts: completed
-Evidence, relationships, and canonical scenarios: completed
+Architecture decisions: completed (ADR 0010 adds the canonical evolution dataset)
+Controlled vocabulary: completed (risk, comparison context, recommendation vocabularies landed)
 Normalized research model and compatibility adapter: completed
-Modern SaaS vertical slice and invariant suite: completed
-Typed routing shell: completed
-13-style normalized dataset migration: completed
-Next implementation task: S3-CMP-001
+13-style research review pass: completed (research-reviewed, human approval pending)
+Typed routing shell: completed (/, /styles, /styles/:slug, /compare, /evolution, /methodology)
+Explorer and dossier: completed
+Comparison engine: completed
+Evolution: completed
+Methodology: completed
+Landing motion and route wiring: completed
+Finder: rules defined; UI blocked on human review
+Report: blocked on the missing source report
+Analytics: event taxonomy defined; no tracking added
+Next task: S3-RES-002 (human approval of the research records)
 ```
 
 ## Ledger
@@ -55,18 +60,24 @@ Next implementation task: S3-CMP-001
 | S3-EXP-002 | UX | `/styles` | Add secondary era, density, visual weight, and maturity filters with URL state | P1 | S3-EXP-001 | completed | Era, density, visual weight, maturity, search, classification, and tag filters combine; canonical URL state restores on refresh/share; invalid values recover safely; 65 tests, build, and desktop/mobile Browser QA passed on 2026-08-03 |
 | S3-DOS-001 | UX | `/styles/:slug` | Render normalized Overview, Visual DNA, implementation, patterns, and same-context sections | P1 | S3-ROUTE-002, S3-DATA-002 | completed | `US-009` adds five normalized sections before the preserved renderer; desktop/mobile Browser QA, 65 tests, and build passed on 2026-08-05 |
 | S3-DOS-002 | UX | `/styles/:slug` | Add evaluation, product fit, related directions, and sources | P1 | S3-DOM-003, S3-DOM-004, S3-DOM-005, S3-DOS-001 | completed | `US-010` renders six evaluations, ten product-fit contexts, evidence-backed relationship CTAs, and source/claim provenance; Browser QA, 65 tests, and build passed on 2026-08-05 |
-| S3-CMP-001 | Product | Compare domain | Implement pure 2-3 style selection and query parser | P1 | S3-DATA-003, S3-ROUTE-001, S3-DATA-004 | ready | Invalid, duplicate, fewer-than-two, and over-limit selections have defined outcomes |
-| S3-CMP-002 | Product | Compare domain | Implement context-aware criteria and trade-off summary | P1 | S3-CMP-001, S3-DOM-002, S3-DOM-003 | planned | Output explains when to choose each direction and never returns a universal winner |
-| S3-CMP-003 | UX | `/compare` | Build selector, URL state, at-a-glance, matrix, and decision summary | P1 | S3-CMP-002, S3-ADR-002 | planned | Shared URL restores 2-3 styles and context |
-| S3-CMP-004 | UX | `/compare` | Add same-context Dashboard specimen comparison | P1 | S3-CMP-003, S3-SCN-001 | planned | Content, tasks, data, and hierarchy are identical across visual implementations |
-| S3-EVO-001 | Research | Evolution data | Normalize initial movements, transitions, drivers, relationships, and sources | P2 | S3-DATA-003, S3-DOM-005 | planned | Initial timeline has evidence-backed cause and influence data |
-| S3-EVO-002 | UX | `/evolution` | Build timeline, transition stories, taxonomy, and dossier links | P2 | S3-EVO-001, S3-ROUTE-001 | planned | User can understand what changed, why, and what influenced it |
-| S3-MET-001 | Research | Methodology contract | Publish workflow, evaluation definitions, source standards, limitations, and versioning | P2 | S3-DOM-003, S3-DOM-004 | planned | Methodology distinguishes principle, demo, and interpretation |
-| S3-MET-002 | UX | `/methodology` | Build accessible methodology page and cross-links | P2 | S3-MET-001, S3-ROUTE-001 | planned | Dossier source/evaluation labels link to their definitions |
-| S3-FND-001 | Product | Finder engine | Define matching inputs, weights, penalties, explanation, and alternative rules | P3 | S3-CMP-002, product-context validation | deferred | No implementation before earlier decision-support logic is reviewed |
-| S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001 | deferred | Recommendations explain fit, risks, trade-offs, and alternatives |
-| S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | deferred | Report remains separate from core interactive flows |
-| S3-ANL-001 | Product | Analytics | Define product events and privacy constraints | Future | mature core journeys | deferred | No tracking is added during core architecture work |
+| S3-CMP-001 | Product | Compare domain | Implement pure 2-3 style selection and query parser | P1 | S3-DATA-003, S3-ROUTE-001, S3-DATA-004 | completed | `parseCompareQuery` and `serializeCompareQuery` define outcomes for invalid, duplicate, fewer-than-two, over-limit, case, whitespace, repeated params, and invalid context (falls back to `general`); `normalizeCompareSelection` keeps its pinned behavior; browser QA on 2026-10-04 |
+| S3-CMP-002 | Product | Compare domain | Implement context-aware criteria and trade-off summary | P1 | S3-CMP-001, S3-DOM-002, S3-DOM-003 | completed | `buildComparison` returns per-criterion rows, Visual DNA rows, context product fit, conditional guidance, trade-offs, missing data, and notices with no winner, score, or percentage; `CONTEXT_FOCUS` covers all 10 product types as project inference |
+| S3-CMP-003 | UX | `/compare` | Build selector, URL state, at-a-glance, matrix, and decision summary | P1 | S3-CMP-002, S3-ADR-002 | completed | `/compare` restores 2-3 styles and context from the URL, normalizes invalid input with a dismissible notice, pushes history for user changes, disables a 4th style with an explanation, and renders at-a-glance, matrix (table and mobile cards), Visual DNA, and decision summary |
+| S3-CMP-004 | UX | `/compare` | Add same-context Dashboard specimen comparison | P1 | S3-CMP-003, S3-SCN-001 | completed | `DashboardSpecimen` renders the frozen dashboard scenario with identical KPIs, rows, and actions in 13 visual treatments; Compare renders it per selected style; dossiers lazy-load it in Same-context |
+| S3-EVO-001 | Research | Evolution data | Normalize initial movements, transitions, drivers, relationships, and sources | P2 | S3-DATA-003, S3-DOM-005 | completed | `data/evolution.ts` holds 14 movements, 13 transitions, and 19 verified sources, validated at load by `validateEvolutionDataset`; undated directions stay unplaced |
+| S3-EVO-002 | UX | `/evolution` | Build timeline, transition stories, taxonomy, and dossier links | P2 | S3-EVO-001, S3-ROUTE-001 | completed | `/evolution` shows the timeline, transition stories, relationship map with a text alternative, taxonomy guide, and sources; deep links land on movements and transitions |
+| S3-MET-001 | Research | Methodology contract | Publish workflow, evaluation definitions, source standards, limitations, and versioning | P2 | S3-DOM-003, S3-DOM-004 | completed | `methodology.ts` publishes the workflow, three-layer rule, criteria, levels, contexts, claim and source types, evidence strength, statuses, comparison and specimen rules, limitations, and versioning with stable anchors |
+| S3-MET-002 | UX | `/methodology` | Build accessible methodology page and cross-links | P2 | S3-MET-001, S3-ROUTE-001 | completed | `/methodology` renders every definition anchor; dossier criteria, levels, product contexts, claim types, source types, statuses, and version labels link to their definitions |
+| S3-RES-001 | Research | 13-style dataset | Research review of all 13 normalized records | P1 | S3-DATA-003 | completed | Each record has 3-6 verified external sources, labelled claims, six evaluations, ten product fits with strengths, risks, and conditions, and outgoing relationships; status is `under-review` / `research-reviewed`, never published |
+| S3-RES-002 | Research | 13-style dataset | Human approval review of the research-reviewed records | P1 | S3-RES-001 | ready | A human reviewer confirms sources, levels, and flagged judgment calls, then moves records to `published` with `approved` review metadata |
+| S3-INT-001 | UX | `/styles`, `/styles/:slug` | Integrate the workspace with Spec 3 routes and normalized data | P1 | S3-CMP-003, S3-EVO-002, S3-MET-002 | completed | Normalized decision rail, dossier cross-links to Compare, Evolution, and Methodology, a sticky dossier section navigation that writes no fragment, header navigation, skip links, route titles, search input keeps every keystroke, dialog focus trap, empty-state recovery; renderer scenes adapt to the dossier width through container queries in `src/styles/renderers/` |
+| S3-LND-001 | UX | `/` | Landing GSAP motion and Spec 3 wiring | P1 | S3-ROUTE-001 | completed | GSAP entrance, scroll reveals, scrubbed timeline, and pointer parallax with reduced-motion and cleanup; numeric scores replaced by qualitative levels; CTAs reach real routes |
+| S3-PERF-001 | Engineering | All routes | Route code splitting, CSS split, and image optimization | P1 | S3-ROUTE-001 | completed | Lazy workspace, Compare, Evolution, and Methodology routes; vendor and research-data chunks; no chunk above 500 kB; referenced style assets served as WebP |
+| S3-ENG-001 | Engineering | Tooling | Lint and typecheck scripts | P1 | none | completed | ESLint flat config with TypeScript and React hooks rules, `npm run lint` and `npm run typecheck`, Vite config with the React plugin and a watcher that ignores `vendor/` |
+| S3-FND-001 | Product | Finder engine | Define matching inputs, weights, penalties, explanation, and alternative rules | P3 | S3-CMP-002, product-context validation | completed | `FINDER_RULES.md` defines inputs, internal ordinal mapping, weights, risk penalties, recommendation levels, output contract, acceptance scenario, and open questions; nothing is implemented |
+| S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001 | blocked | Waits for human approval of `FINDER_RULES.md`, the Compare reasoning, and the research-reviewed records (ROADMAP Finder rule) |
+| S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | blocked | The source report named in SPEC3 section 50 is not in the repository; the report pipeline cannot start without it |
+| S3-ANL-001 | Product | Analytics | Define product events and privacy constraints | Future | mature core journeys | completed | `ANALYTICS_EVENTS.md` defines the event taxonomy and privacy constraints; no tracking code is added |
 
 ## Dependency Spine
 
