@@ -164,7 +164,8 @@
       "source": "User-provided generated raster image from Codex clipboard.",
       "localPath": "public/style-assets/modern-saas/modern-saas-product-gradient-frame.png",
       "dimensions": "1586x992",
-      "retrievalDate": "2026-07-07"
+      "retrievalDate": "2026-07-07",
+      "servedCopy": "modern-saas-product-gradient-frame.webp is cropped to 1346x992 so the decision panel with its numeric fit score is not shown; Spec 3 presents no numeric scores. The PNG stays uncropped as the original."
     },
     {
       "id": "minimal-clean-paper-desk",
