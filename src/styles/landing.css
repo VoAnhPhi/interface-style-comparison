@@ -1,0 +1,1522 @@
+/* Root landing page (route "/"). Moved from App.css; imported by LandingPage.tsx. */
+.landing-page {
+  --landing-accent: #135df5;
+  --landing-accent-dark: #0b48cf;
+  --landing-ink: #071735;
+  --landing-muted: #53627a;
+  --landing-line: #dce4f0;
+  --landing-soft: #f3f7fc;
+  --landing-canvas: #fbfdff;
+  --landing-radius: 18px;
+  /* Level tones keep at least 4.5:1 against the canvas; the shape carries the meaning too. */
+  --landing-tone-strong: var(--landing-accent);
+  --landing-tone-moderate: #34445e;
+  --landing-tone-caution: color-mix(in srgb, var(--orange) 62%, #000);
+  --landing-tone-weak: color-mix(in srgb, var(--red) 82%, #000);
+  --landing-tone-neutral: #34445e;
+  --landing-tone-missing: var(--landing-muted);
+  width: 100%;
+  overflow: clip;
+  background: var(--landing-canvas);
+  color: var(--landing-ink);
+  font-family: var(--font-space-grotesk), sans-serif;
+}
+
+/* Base rules use :where() so component classes on links (buttons, text actions) always win. */
+:where(.landing-page) *,
+:where(.landing-page) *::before,
+:where(.landing-page) *::after {
+  box-sizing: border-box;
+}
+
+:where(.landing-page) :is(button, a) {
+  font: inherit;
+}
+
+:where(.landing-page) button {
+  cursor: pointer;
+}
+
+:where(.landing-page) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.landing-page button:focus-visible,
+.landing-page a:focus-visible {
+  outline: 2px solid var(--landing-accent);
+  outline-offset: 3px;
+}
+
+.landing-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.landing-nav {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) auto minmax(150px, 1fr);
+  align-items: center;
+  gap: 28px;
+  width: min(100% - 64px, 1440px);
+  min-height: 72px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--landing-line);
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--landing-ink);
+  text-align: left;
+}
+
+a.landing-brand {
+  justify-self: start;
+  min-height: 44px;
+}
+
+.landing-brand > span {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--landing-ink);
+  color: #f9fbff;
+  font-size: .88rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.landing-brand strong {
+  overflow: hidden;
+  font-size: .96rem;
+  font-weight: 670;
+  letter-spacing: -.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.landing-nav nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.1vw, 34px);
+  white-space: nowrap;
+}
+
+.landing-nav nav a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  color: #263650;
+  font-size: .78rem;
+  font-weight: 580;
+  transition: color 160ms ease;
+}
+
+.landing-nav nav a:hover {
+  color: var(--landing-accent);
+}
+
+.landing-button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid var(--landing-accent);
+  border-radius: 9px;
+  background: var(--landing-accent);
+  box-shadow: 0 10px 24px rgba(19, 93, 245, .15);
+  color: #f8fbff;
+  padding: 0 21px;
+  font-size: .86rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  /* Hover lifts use the `translate` property so they compose with GSAP's inline transform. */
+  transition: background 160ms ease, border-color 160ms ease, translate 160ms ease;
+}
+
+.landing-button:hover {
+  border-color: var(--landing-accent-dark);
+  background: var(--landing-accent-dark);
+  translate: 0 -2px;
+}
+
+.landing-button:active {
+  translate: 0 0;
+}
+
+.landing-button.is-compact {
+  min-height: 38px;
+  justify-self: end;
+  padding: 0 17px;
+  font-size: .75rem;
+}
+
+.landing-button.is-secondary {
+  border-color: #a9bff3;
+  background: transparent;
+  box-shadow: none;
+  color: var(--landing-accent);
+}
+
+.landing-button.is-secondary:hover {
+  border-color: var(--landing-accent);
+  background: #edf3ff;
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(520px, 1.08fr);
+  align-items: center;
+  gap: clamp(48px, 6.5vw, 104px);
+  width: min(100% - 96px, 1376px);
+  margin: 0 auto;
+  padding: clamp(78px, 8vw, 124px) 0 84px;
+}
+
+.landing-hero-copy {
+  max-width: 680px;
+  /* The headline sizes itself to this column (cqi), so it never overflows into the specimens. */
+  container-type: inline-size;
+}
+
+.landing-eyebrow {
+  margin: 0 0 18px;
+  color: var(--landing-accent);
+  font-size: .73rem;
+  font-weight: 720;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.landing-hero h1 {
+  /* Flex items do not collapse margins, so each line mask nets to zero offset. */
+  display: flex;
+  flex-direction: column;
+  max-width: 700px;
+  margin: 0;
+  color: var(--landing-ink);
+  /* "Understand. Compare." is 9.42em wide; 10.4cqi keeps it inside the column with about 2% to spare. */
+  font-size: min(clamp(3.2rem, 4.05vw, 4.5rem), 10.4cqi);
+  font-weight: 670;
+  letter-spacing: -.068em;
+  line-height: .98;
+}
+
+/* Each headline line is a vertical mask for the entrance; the padding keeps ascenders and descenders unclipped. */
+.landing-title-line {
+  display: block;
+  margin-block: -.16em;
+  padding-block: .16em;
+  overflow-x: visible;
+  overflow-y: clip;
+  color: var(--landing-accent);
+}
+
+.landing-title-line.is-ink {
+  color: var(--landing-ink);
+  white-space: nowrap;
+}
+
+.landing-title-text {
+  display: block;
+}
+
+.landing-hero-intro {
+  max-width: 640px;
+  margin: 28px 0 0;
+  color: var(--landing-muted);
+  font-size: clamp(1rem, 1.14vw, 1.15rem);
+  line-height: 1.67;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+.landing-hero-specimens {
+  position: relative;
+  min-height: 530px;
+}
+
+.landing-hero-blob {
+  position: absolute;
+  inset: 3% 3% 6% 8%;
+  border-radius: 40% 46% 35% 52%;
+  background: #edf3ff;
+  transform: rotate(-5deg);
+}
+
+.landing-hero-specimens figure {
+  position: absolute;
+  margin: 0;
+}
+
+.landing-hero-specimens img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-specimen-main {
+  top: 0;
+  right: 7%;
+  width: 72%;
+  border: 1px solid #cbd8eb;
+  border-radius: var(--landing-radius);
+  background: #f9fbff;
+  box-shadow: 0 30px 70px rgba(24, 48, 88, .17);
+  overflow: hidden;
+  transform: rotate(1.4deg);
+}
+
+.landing-specimen-main img {
+  aspect-ratio: 1.42;
+  object-position: center top;
+}
+
+/* The caption sits on top as a window bar; at the bottom the side cards covered it. */
+.landing-specimen-main figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e1e8f2;
+  padding: 12px 16px;
+  background: rgba(251, 253, 255, .98);
+}
+
+.landing-specimen-main figcaption span {
+  font-size: .84rem;
+  font-weight: 680;
+}
+
+.landing-specimen-main figcaption small {
+  color: var(--landing-muted);
+  font-size: .68rem;
+}
+
+.landing-specimen-side {
+  z-index: 1;
+  width: 35%;
+  border: 5px solid var(--landing-canvas);
+  border-radius: 15px;
+  background: var(--landing-canvas);
+  box-shadow: 0 20px 46px rgba(24, 48, 88, .16);
+  overflow: hidden;
+}
+
+.landing-specimen-side img {
+  aspect-ratio: 1.22;
+}
+
+.landing-specimen-side figcaption {
+  padding: 10px 11px;
+  color: #253650;
+  font-size: .7rem;
+  font-weight: 650;
+}
+
+.landing-specimen-side.is-glass {
+  bottom: 3%;
+  left: 0;
+  transform: rotate(-3.5deg);
+}
+
+.landing-specimen-side.is-brutal {
+  right: 0;
+  bottom: 0;
+  transform: rotate(4deg);
+}
+
+.landing-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, .55fr)) minmax(320px, 1.35fr);
+  align-items: center;
+  width: min(100% - 96px, 1376px);
+  margin: 0 auto 28px;
+  border-top: 1px solid var(--landing-line);
+  border-bottom: 1px solid var(--landing-line);
+}
+
+.landing-index > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 104px;
+  border-right: 1px solid var(--landing-line);
+  padding: 20px 24px;
+}
+
+.landing-index > div:first-child {
+  padding-left: 0;
+}
+
+/* The final value reserves the width; the aria-hidden twin draws the count-up digits on top. */
+.landing-count {
+  display: inline-grid;
+  color: var(--landing-accent);
+  font-size: 2.8rem;
+  font-weight: 650;
+  letter-spacing: -.07em;
+}
+
+.landing-count > span {
+  grid-area: 1 / 1;
+}
+
+.landing-index-label {
+  color: #34445e;
+  font-size: .83rem;
+}
+
+.landing-index > p {
+  margin: 0;
+  color: var(--landing-muted);
+  font-size: .86rem;
+  line-height: 1.65;
+  padding-left: 38px;
+}
+
+.landing-section {
+  width: min(100% - 96px, 1376px);
+  margin: 0 auto;
+  padding: 118px 0;
+}
+
+.landing-section-heading {
+  max-width: 850px;
+  margin-bottom: 54px;
+}
+
+.landing-section-heading h2,
+.landing-closing h2 {
+  margin: 0;
+  font-size: clamp(2.35rem, 3.7vw, 4.25rem);
+  font-weight: 630;
+  letter-spacing: -.06em;
+  line-height: 1.04;
+}
+
+.landing-section-heading > p:last-child {
+  max-width: 650px;
+  margin: 22px 0 0;
+  color: var(--landing-muted);
+  font-size: 1rem;
+  line-height: 1.68;
+}
+
+.landing-direction-grid {
+  display: grid;
+  grid-template-columns: 1.34fr .86fr .86fr;
+  grid-template-rows: repeat(2, minmax(320px, auto));
+  gap: 18px;
+}
+
+/* The image row keeps the image's height and the text row takes the rest, so cards
+   sharing a bento row start their text at the same height and no band opens under the image. */
+.landing-direction-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--landing-line);
+  border-radius: var(--landing-radius);
+  background: #f9fbff;
+  overflow: hidden;
+  transition: border-color 160ms ease, translate 160ms ease;
+}
+
+.landing-direction-card:hover {
+  border-color: #aac1ef;
+  translate: 0 -3px;
+}
+
+.landing-direction-card.is-modern-saas {
+  grid-row: span 2;
+}
+
+.landing-direction-card.is-web20-gloss {
+  grid-column: 1 / -1;
+  grid-template-columns: 1.35fr .65fr;
+  grid-template-rows: 1fr;
+  min-height: 330px;
+}
+
+.landing-direction-card img {
+  display: block;
+  width: 100%;
+  height: 196px;
+  object-fit: cover;
+  object-position: center top;
+  border-bottom: 1px solid var(--landing-line);
+}
+
+.landing-direction-card.is-modern-saas img {
+  height: 410px;
+}
+
+.landing-direction-card.is-web20-gloss img {
+  height: 100%;
+  border-right: 1px solid var(--landing-line);
+  border-bottom: 0;
+}
+
+.landing-direction-card > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 23px 24px 24px;
+}
+
+.landing-direction-card small {
+  color: var(--landing-accent);
+  font-size: .67rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.landing-direction-card h3 {
+  margin: 9px 0 0;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.landing-direction-card p {
+  margin: 9px 0 19px;
+  color: var(--landing-muted);
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.landing-card-link,
+.landing-text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--landing-accent);
+  padding: 0;
+  font-size: .78rem;
+  font-weight: 680;
+}
+
+.landing-card-link {
+  margin-top: auto;
+}
+
+/* The whole card is the hit area; the link keeps its own accessible name. */
+.landing-card-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.landing-text-action {
+  min-height: 40px;
+  margin-top: 34px;
+  font-size: .86rem;
+}
+
+.landing-card-link:hover,
+.landing-text-action:hover {
+  color: var(--landing-accent-dark);
+}
+
+@supports selector(:has(*)) {
+  .landing-page .landing-card-link:focus-visible,
+  .landing-page .landing-criterion-link:focus-visible {
+    outline: none;
+  }
+
+  .landing-direction-card:has(.landing-card-link:focus-visible),
+  .landing-criterion:has(.landing-criterion-link:focus-visible) {
+    outline: 2px solid var(--landing-accent);
+    outline-offset: 3px;
+  }
+}
+
+.landing-method {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  background: #eef4fc;
+  padding-right: max(48px, calc((100% - 1376px) / 2));
+  padding-left: max(48px, calc((100% - 1376px) / 2));
+}
+
+.landing-method .landing-section-heading {
+  max-width: 900px;
+}
+
+.landing-criteria-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-criterion {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-column: span 3;
+  min-height: 250px;
+  border: 1px solid #cedbeb;
+  border-radius: var(--landing-radius);
+  background: rgba(251, 253, 255, .82);
+  padding: 28px;
+  transition: border-color 160ms ease, background-color 160ms ease, translate 160ms ease;
+}
+
+.landing-criterion:nth-child(-n + 2) {
+  grid-column: span 6;
+  min-height: 230px;
+}
+
+.landing-criterion:hover {
+  border-color: #aac1ef;
+  background: #fbfdff;
+  translate: 0 -3px;
+}
+
+.landing-criterion-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--landing-accent);
+}
+
+.landing-criterion-meta > span:first-child {
+  color: var(--landing-muted);
+  font-family: var(--font-ibm-mono);
+  font-size: .74rem;
+}
+
+.landing-criterion h3 {
+  margin: 52px 0 11px;
+  font-size: 1.18rem;
+  font-weight: 650;
+  letter-spacing: -.03em;
+}
+
+.landing-criterion:nth-child(-n + 2) h3 {
+  margin-top: 35px;
+}
+
+.landing-criterion-link::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.landing-criterion p {
+  max-width: 340px;
+  margin: 0;
+  color: var(--landing-muted);
+  font-size: .84rem;
+  line-height: 1.62;
+}
+
+.landing-criterion-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 20px;
+  color: var(--landing-accent);
+  font-size: .74rem;
+  font-weight: 680;
+}
+
+.landing-criteria-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: 16px;
+  border: 1px solid #bfd1f3;
+  border-radius: var(--landing-radius);
+  background: var(--accent-soft);
+  padding: 24px 28px;
+}
+
+.landing-page .landing-criteria-note > .fa-icon {
+  color: var(--landing-accent);
+}
+
+.landing-criteria-note h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+.landing-criteria-note p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--landing-muted);
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+.landing-criteria-note .landing-text-action {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.landing-compare-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(440px, .92fr);
+  gap: 58px;
+  align-items: start;
+}
+
+.landing-compare-subjects {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.landing-compare-subjects figure {
+  margin: 0;
+}
+
+.landing-compare-subjects img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.05;
+  border: 1px solid var(--landing-line);
+  border-radius: var(--landing-radius);
+  object-fit: cover;
+  object-position: center top;
+}
+
+.landing-compare-subjects figcaption {
+  display: grid;
+  gap: 5px;
+  padding-top: 15px;
+}
+
+.landing-compare-subjects figcaption strong {
+  font-size: 1rem;
+  font-weight: 660;
+}
+
+.landing-compare-subjects figcaption span {
+  color: var(--landing-muted);
+  font-size: .76rem;
+}
+
+.landing-versus {
+  position: absolute;
+  z-index: 1;
+  top: 42%;
+  left: 50%;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--landing-line);
+  border-radius: 50%;
+  background: var(--landing-canvas);
+  color: var(--landing-accent);
+  font-size: .75rem;
+  font-weight: 720;
+  /* `translate` (not transform) leaves the transform free for the entrance pop. */
+  translate: -50% -50%;
+}
+
+.landing-level-matrix {
+  border-top: 2px solid var(--landing-ink);
+}
+
+.landing-level-head,
+.landing-level-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) minmax(128px, .8fr) minmax(128px, .8fr);
+  align-items: center;
+  column-gap: 22px;
+}
+
+.landing-level-head {
+  min-height: 62px;
+  color: #607087;
+  font-size: .7rem;
+}
+
+.landing-level-head > span + span {
+  color: var(--landing-ink);
+  font-size: .72rem;
+  font-weight: 650;
+}
+
+.landing-level-row {
+  min-height: 72px;
+  border-top: 1px solid var(--landing-line);
+  padding: 12px 0;
+}
+
+.landing-level-criterion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.landing-page .landing-level-criterion > .fa-icon {
+  color: var(--landing-accent);
+}
+
+.landing-level-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.landing-level-owner {
+  display: none;
+}
+
+.landing-level {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 7%, var(--landing-canvas));
+  padding: 4px 11px 4px 8px;
+  font-size: .74rem;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.landing-level.is-strong {
+  color: var(--landing-tone-strong);
+}
+
+.landing-level.is-moderate {
+  color: var(--landing-tone-moderate);
+}
+
+.landing-level.is-caution {
+  color: var(--landing-tone-caution);
+}
+
+.landing-level.is-weak {
+  color: var(--landing-tone-weak);
+}
+
+.landing-level.is-neutral {
+  color: var(--landing-tone-neutral);
+}
+
+.landing-level.is-missing {
+  color: var(--landing-tone-missing);
+}
+
+/* Missing research is drawn as an open, dashed outline so it never reads as a low level. */
+.landing-level[data-shape="pending"] {
+  border-style: dashed;
+  background: transparent;
+}
+
+.landing-level-glyph {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+}
+
+.landing-level-note {
+  max-width: 520px;
+  margin: 18px 0 0;
+  color: var(--landing-muted);
+  font-size: .76rem;
+  line-height: 1.6;
+}
+
+.landing-level-matrix .landing-text-action {
+  margin-top: 14px;
+}
+
+.landing-history {
+  width: 100%;
+  max-width: none;
+  border-top: 1px solid var(--landing-line);
+  background: #f6f9fd;
+  padding-right: max(48px, calc((100% - 1376px) / 2));
+  padding-left: max(48px, calc((100% - 1376px) / 2));
+}
+
+/*
+ * The rail and the scrubbed progress line run from the first circle's center
+ * to the last one's. Sizes are container-relative, so they follow any count.
+ */
+.landing-timeline {
+  --timeline-gap: 25px;
+  --timeline-col: calc((100cqw - (var(--timeline-count, 5) - 1) * var(--timeline-gap)) / var(--timeline-count, 5));
+  --timeline-media: min(180px, var(--timeline-col));
+  position: relative;
+  container-type: inline-size;
+}
+
+.landing-timeline-rail,
+.landing-timeline-progress {
+  position: absolute;
+  right: calc(var(--timeline-col) / 2);
+  left: calc(var(--timeline-col) / 2);
+}
+
+.landing-timeline-rail {
+  top: calc(var(--timeline-media) / 2 - .5px);
+  height: 1px;
+  background: #a8b8cf;
+}
+
+.landing-timeline-progress {
+  top: calc(var(--timeline-media) / 2 - 1px);
+  height: 2px;
+  background: var(--landing-accent);
+  transform-origin: left center;
+}
+
+.landing-timeline-list {
+  display: grid;
+  grid-template-columns: repeat(var(--timeline-count, 5), minmax(0, 1fr));
+  gap: var(--timeline-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-timeline-list > li {
+  display: grid;
+  min-width: 0;
+}
+
+.landing-timeline-link {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.landing-timeline-media {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--timeline-media);
+  aspect-ratio: 1;
+  margin: 0 0 22px;
+  place-items: center;
+  border: 7px solid #f6f9fd;
+  border-radius: 50%;
+  background: #e8eff9;
+  box-shadow: 0 0 0 1px #bdcce0;
+  color: var(--landing-accent);
+  overflow: hidden;
+  transition: box-shadow 160ms ease;
+}
+
+.landing-timeline-link:hover .landing-timeline-media {
+  box-shadow: 0 0 0 2px var(--landing-accent);
+}
+
+.landing-timeline-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Movements without a catalog style get a quiet placeholder instead of a borrowed image. */
+.landing-timeline-media:not(:has(img)) {
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #e4ecf8 62%, #d6e2f4 100%);
+}
+
+.landing-timeline-link small {
+  color: var(--landing-accent);
+  font-family: var(--font-ibm-mono);
+  font-size: .68rem;
+}
+
+.landing-timeline-link strong {
+  margin-top: 6px;
+  font-size: .83rem;
+  font-weight: 650;
+}
+
+.landing-closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100% - 96px, 1120px);
+  margin: 0 auto;
+  padding: 130px 0 138px;
+  text-align: center;
+}
+
+.landing-page .landing-closing > .fa-icon {
+  margin-bottom: 28px;
+  color: var(--landing-accent);
+}
+
+.landing-closing h2 {
+  max-width: 780px;
+}
+
+.landing-closing p {
+  max-width: 610px;
+  margin: 24px 0 31px;
+  color: var(--landing-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.landing-footer {
+  display: grid;
+  grid-template-columns: minmax(260px, .8fr) 1fr auto;
+  align-items: center;
+  gap: 32px;
+  width: min(100% - 64px, 1440px);
+  min-height: 112px;
+  margin: 0 auto;
+  border-top: 1px solid var(--landing-line);
+}
+
+.landing-footer .landing-brand {
+  cursor: default;
+}
+
+.landing-footer p {
+  margin: 0;
+  color: var(--landing-muted);
+  font-size: .75rem;
+}
+
+.landing-footer nav {
+  display: flex;
+  gap: 4px 24px;
+  white-space: nowrap;
+}
+
+.landing-footer nav a {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  color: #34445e;
+  font-size: .72rem;
+  font-weight: 580;
+}
+
+.landing-footer nav a:hover {
+  color: var(--landing-accent);
+}
+
+/* Motion hints only where something animates continuously. The hero specimens get none:
+   GSAP promotes them only while the parallax moves them, so their captions stay crisp at rest. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 801px) {
+  .landing-timeline-progress {
+    will-change: transform;
+  }
+}
+
+@media (max-width: 1120px) {
+  .landing-nav {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 24px;
+  }
+
+  .landing-hero {
+    grid-template-columns: minmax(0, .96fr) minmax(430px, 1.04fr);
+    gap: 36px;
+  }
+
+  .landing-hero-specimens {
+    min-height: 460px;
+  }
+
+  .landing-index {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .landing-index > div:nth-child(3) {
+    border-right: 0;
+  }
+
+  .landing-index > p {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--landing-line);
+    padding: 22px 0;
+  }
+
+  .landing-direction-grid {
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  .landing-direction-card.is-modern-saas {
+    grid-row: span 2;
+  }
+
+  .landing-direction-card:last-child {
+    grid-column: span 2;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .landing-direction-card:last-child img {
+    height: 100%;
+    border-right: 1px solid var(--landing-line);
+    border-bottom: 0;
+  }
+
+  .landing-criterion,
+  .landing-criterion:nth-child(-n + 2) {
+    grid-column: span 6;
+    min-height: 230px;
+  }
+
+  .landing-criterion h3,
+  .landing-criterion:nth-child(-n + 2) h3 {
+    margin-top: 35px;
+  }
+
+  .landing-compare-layout {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  .landing-compare-subjects img {
+    aspect-ratio: 1.45;
+  }
+
+  .landing-footer {
+    grid-template-columns: 1fr auto;
+  }
+
+  .landing-footer > p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-bottom: 24px;
+  }
+}
+
+/* Below this width the primary links move to their own row instead of disappearing,
+   and the hero stacks so the headline keeps a full-size column. */
+@media (max-width: 960px) {
+  /* Two rows leave no free height to center the brand in; the top padding keeps its focus ring on screen. */
+  .landing-nav {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0;
+    padding-top: 10px;
+  }
+
+  .landing-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-hero-specimens {
+    width: 100%;
+    max-width: 720px;
+    min-height: 440px;
+  }
+
+  .landing-nav nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    padding-bottom: 6px;
+  }
+}
+
+@media (max-width: 800px) {
+  .landing-nav {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100% - 40px, 720px);
+    min-height: 64px;
+  }
+
+  .landing-brand strong {
+    font-size: .84rem;
+  }
+
+  .landing-button.is-compact {
+    display: none;
+  }
+
+  .landing-hero {
+    grid-template-columns: 1fr;
+    width: min(100% - 40px, 720px);
+    padding: 64px 0 46px;
+  }
+
+  .landing-hero h1 {
+    font-size: min(clamp(2.8rem, 12vw, 4.2rem), 10.4cqi);
+  }
+
+  .landing-hero-specimens {
+    min-height: 440px;
+    margin-top: 12px;
+  }
+
+  .landing-index,
+  .landing-section,
+  .landing-closing {
+    width: min(100% - 40px, 720px);
+  }
+
+  .landing-index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 0;
+  }
+
+  .landing-index > div {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    min-height: 104px;
+    border-right: 1px solid var(--landing-line);
+    border-bottom: 0;
+    padding: 14px 16px;
+  }
+
+  .landing-index > div:first-child {
+    padding-left: 0;
+  }
+
+  .landing-index > div:nth-child(3) {
+    border-right: 0;
+  }
+
+  .landing-index > p {
+    grid-column: 1 / -1;
+    padding: 20px 0;
+  }
+
+  .landing-index-label {
+    font-size: .74rem;
+    line-height: 1.35;
+  }
+
+  .landing-section {
+    padding: 84px 0;
+  }
+
+  .landing-section-heading {
+    margin-bottom: 40px;
+  }
+
+  .landing-direction-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+
+  .landing-direction-card,
+  .landing-direction-card.is-modern-saas,
+  .landing-direction-card:last-child {
+    grid-column: auto;
+    grid-row: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .landing-direction-card img,
+  .landing-direction-card.is-modern-saas img,
+  .landing-direction-card:last-child img {
+    height: auto;
+    aspect-ratio: 1.65;
+    border-right: 0;
+    border-bottom: 1px solid var(--landing-line);
+  }
+
+  .landing-method,
+  .landing-history {
+    width: 100%;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .landing-criterion,
+  .landing-criterion:nth-child(-n + 2) {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .landing-criterion h3,
+  .landing-criterion:nth-child(-n + 2) h3 {
+    margin-top: 32px;
+  }
+
+  .landing-criteria-note {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .landing-criteria-note .landing-text-action {
+    grid-column: 1 / -1;
+  }
+
+  .landing-compare-subjects {
+    grid-template-columns: 1fr;
+  }
+
+  /* Stacked subjects: the badge becomes a divider between them instead of covering a caption. */
+  .landing-versus {
+    position: static;
+    order: 1;
+    justify-self: center;
+    margin: -2px 0;
+    translate: none;
+  }
+
+  .landing-compare-subjects figure:last-of-type {
+    order: 2;
+  }
+
+  .landing-timeline-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 42px 20px;
+  }
+
+  .landing-timeline-rail,
+  .landing-timeline-progress {
+    display: none;
+  }
+
+  .landing-timeline-list > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .landing-timeline-media {
+    width: min(180px, 100%);
+  }
+
+  .landing-footer {
+    grid-template-columns: 1fr;
+    width: min(100% - 40px, 720px);
+    padding: 34px 0;
+  }
+
+  .landing-footer > p {
+    grid-column: auto;
+    grid-row: auto;
+    padding: 0;
+  }
+
+  .landing-footer nav {
+    flex-wrap: wrap;
+  }
+}
+
+/* Narrow screens stack each criterion above its two levels; the column headers stay readable to assistive technology. */
+@media (max-width: 560px) {
+  .landing-level-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .landing-level-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  [role="rowgroup"] > .landing-level-row:first-child {
+    border-top: 0;
+  }
+
+  .landing-level-criterion {
+    grid-column: 1 / -1;
+  }
+
+  .landing-level-owner {
+    display: block;
+    color: var(--landing-muted);
+    font-size: .68rem;
+    font-weight: 600;
+  }
+
+  .landing-level {
+    white-space: normal;
+  }
+}
+
+/* Phones share one 16px side gutter: nav, sections, and footer. */
+@media (max-width: 480px) {
+  .landing-nav,
+  .landing-footer {
+    width: calc(100% - 32px);
+  }
+
+  .landing-nav nav {
+    gap: 0 18px;
+  }
+
+  .landing-brand > span {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .landing-hero {
+    width: calc(100% - 32px);
+    padding-top: 52px;
+  }
+
+  .landing-hero h1 {
+    font-size: clamp(2.45rem, 12.2vw, 3.35rem);
+    line-height: 1;
+  }
+
+  .landing-title-line.is-ink {
+    white-space: normal;
+  }
+
+  .landing-hero-intro {
+    font-size: .94rem;
+  }
+
+  .landing-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .landing-button {
+    width: 100%;
+  }
+
+  .landing-hero-specimens {
+    min-height: 365px;
+  }
+
+  .landing-specimen-main {
+    right: 1%;
+    width: 88%;
+  }
+
+  .landing-specimen-main figcaption small {
+    display: none;
+  }
+
+  .landing-specimen-side {
+    width: 42%;
+  }
+
+  .landing-index,
+  .landing-section,
+  .landing-closing {
+    width: calc(100% - 32px);
+  }
+
+  .landing-count {
+    font-size: 2.15rem;
+  }
+
+  .landing-section {
+    padding: 72px 0;
+  }
+
+  .landing-section-heading h2,
+  .landing-closing h2 {
+    font-size: 2.35rem;
+  }
+
+  .landing-method,
+  .landing-history {
+    width: 100%;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .landing-direction-card > div,
+  .landing-criterion {
+    padding: 22px;
+  }
+
+  .landing-criteria-note {
+    grid-template-columns: 1fr;
+    padding: 22px;
+  }
+
+  .landing-compare-subjects img {
+    aspect-ratio: 1.3;
+  }
+
+  .landing-timeline-media {
+    width: min(135px, 100%);
+  }
+
+  .landing-closing {
+    padding: 90px 0 98px;
+  }
+}
+
+/* The four links keep one row down to 320px: they spread across the row instead of fixed gaps. */
+@media (max-width: 380px) {
+  .landing-nav nav {
+    justify-content: space-between;
+    gap: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page *,
+  .landing-page *::before,
+  .landing-page *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Print: GSAP leaves not-yet-revealed elements at inline opacity 0, so print shows every final state. */
+@media print {
+	.landing-page *,
+	.landing-page *::before,
+	.landing-page *::after {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	.landing-page .landing-count-live {
+		display: none !important;
+	}
+}
