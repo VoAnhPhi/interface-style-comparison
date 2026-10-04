@@ -96,6 +96,10 @@ const researchSections = [
 
 type SectionLink = { id: string; label: string };
 
+const researchStyleNames: ReadonlyMap<string, string> = new Map(
+  normalizedResearchStyles.map(({ id, name }) => [id, name]),
+);
+
 function getSectionLinks(styleId: string, hasResearch: boolean): SectionLink[] {
   return [
     ...(hasResearch
@@ -229,10 +233,12 @@ function DossierSectionNav({ links }: { links: SectionLink[] }) {
 
     event.preventDefault();
     clickedIdRef.current = id;
+    // The settle timer starts with the first scroll event, which a busy browser can
+    // deliver well after the click; this only covers a click that scrolls nowhere.
     window.clearTimeout(releaseTimerRef.current);
     releaseTimerRef.current = window.setTimeout(() => {
       clickedIdRef.current = null;
-    }, 150);
+    }, 1000);
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({
@@ -675,11 +681,14 @@ function NormalizedRelationships({ researchStyle }: { researchStyle: ResearchSty
 function NormalizedSourceCard({
   source,
   claims,
+  relationships,
 }: {
   source: ResearchSource;
   claims: ResearchStyle["claims"];
+  relationships: ResearchStyle["relationships"];
 }) {
   const sourceClaims = claims.filter(({ sourceIds }) => sourceIds.includes(source.id));
+  const sourceRelationships = relationships.filter(({ sourceIds }) => sourceIds.includes(source.id));
 
   return (
     <article className="normalized-card normalized-source-card">
@@ -719,6 +728,19 @@ function NormalizedSourceCard({
           </ul>
         </div>
       ) : null}
+      {sourceRelationships.length > 0 ? (
+        <div className="normalized-source-claims">
+          <strong>Relationships using this source</strong>
+          <ul className="normalized-list">
+            {sourceRelationships.map((relationship) => (
+              <li key={relationship.id}>
+                {RELATIONSHIP_TYPE_LABELS[relationship.type]}{" "}
+                {researchStyleNames.get(relationship.targetStyleId) ?? relationship.targetStyleId}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -732,7 +754,12 @@ function NormalizedSources({ researchStyle }: { researchStyle: ResearchStyle }) 
       </p>
       <div className="normalized-sources-grid">
         {researchStyle.sources.map((source) => (
-          <NormalizedSourceCard claims={researchStyle.claims} key={source.id} source={source} />
+          <NormalizedSourceCard
+            claims={researchStyle.claims}
+            key={source.id}
+            relationships={researchStyle.relationships}
+            source={source}
+          />
         ))}
       </div>
     </>
@@ -1045,7 +1072,7 @@ function TokensTab({ style }: { style: DesignStyle }) {
       <section className="token-group">
         <h3>Color roles</h3>
         {style.colorTokens?.length ? (
-          <div className="color-token-list">
+          <div aria-label="Color roles" className="color-token-list" role="region" tabIndex={0}>
             {style.colorTokens.map((token) => (
               <article className="color-token-item" key={token.name}>
                 <span aria-hidden="true" className="color-token-swatch" style={{ background: token.value }} />
