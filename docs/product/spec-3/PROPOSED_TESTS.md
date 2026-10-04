@@ -1,13 +1,26 @@
-# Spec 3 Proposed Tests
+# Spec 3 Tests
 
-Status: proposed, none written. Collected during the 2026-10-04 completion pass
-from the implementation, content-review, and QA-fix work. The project rule is
-to add tests only once a feature is stable and the owner picks them; each
-group below can be accepted or dropped on its own.
+Status: groups A-K written on 2026-10-04 after the owner picked all three
+layers (unit, component, end-to-end). The list below is the contract each
+group pins; "Further proposals" at the end are not written yet. The project
+rule is to add tests only once a feature is stable and the owner picks them.
 
-The existing suites (`src/domain/research/*.test.ts`,
-`src/routing/routes.test.ts`) stay as they are. Browser items assume the repo
-adopts Playwright; today those checks exist only as scratch scripts.
+| Group | Files |
+| --- | --- |
+| A, B | `src/domain/research/researchContract.test.ts`, `explorerSearch.test.ts` |
+| C | `src/domain/research/comparison.test.ts`, `compareInterpretation.test.ts`, `src/components/compare/compareLabels.test.ts` |
+| D | `src/components/compare/ComparePage.test.tsx` |
+| E, F | `src/components/specimens/DashboardSpecimen.test.tsx`, `src/domain/research/evolution.test.ts`, `src/components/evolution/relationshipMapLayout.test.ts` |
+| G, H | `src/domain/research/methodology.test.ts`, `src/routing/hash.test.ts`, `src/components/landing/landingData.test.ts`, `useLandingMotion.test.tsx`, `useLandingHashTarget.test.tsx` |
+| I, K4 | `src/routing/useDocumentTitle.test.tsx`, `src/components/RouteErrorBoundary.test.tsx`, `src/components/workspace/ResearchWorkspace.test.tsx`, `src/components/dossiers/styles/ClaymorphismDossier.test.tsx` |
+| J, K | `e2e/*.spec.ts` with `playwright.config.ts` (`npm run test:e2e`: Chromium runs every spec, Firefox and WebKit the `@smoke` set) |
+
+Contracts changed on purpose while the tests were written: A3 accepts a
+relationship as the citing record (source cards now list relationships too),
+A4 asks for at least three sources instead of three to six, A8 keeps only its
+implementation-choice half (methodology layer A allows documented facts behind
+a level), A12 counts distinct sources, and B1 expects neumorphism next to
+skeuomorphism for "skeuomorph".
 
 ## A. Research data contract (Vitest, `src/domain/research`)
 
@@ -16,13 +29,13 @@ adopts Playwright; today those checks exist only as scratch scripts.
 2. A local production-reference source (a `localReference`, no URL) is cited
    only by `implementation-choice` claims, never by evaluation, product-fit,
    or relationship evidence.
-3. Every source is cited by at least one claim, so source cards always list
-   their claims.
+3. Every source is cited by at least one claim or relationship, and its
+   source card lists both.
 4. Research-reviewed records carry `under-review` / `research-reviewed`,
    `reviewedBy`, and `reviewedAt` on the record, every source, and every claim;
    nothing is `published` or `approved` without human review. Each record has
-   3-6 external https sources and one local renderer reference whose path
-   exists.
+   at least three external https sources and one local renderer reference
+   whose path exists.
 5. No core evaluation or product fit is `not-evaluated` without a reason that
    names the missing evidence, and `moderate` always has a reason.
 6. All ten product types appear exactly once in `productFit`; strengths,
@@ -32,7 +45,7 @@ adopts Playwright; today those checks exist only as scratch scripts.
    ids; `related-to` edges carry an interpretation note and no
    `evolutionEventId`; causal edges cite a source; causation is stored once
    (flat-design `reacted-against` skeuomorphism, the reverse is `related-to`).
-8. Visual DNA claims are never `documented-fact` or `implementation-choice`.
+8. Visual DNA levels are never backed by an `implementation-choice` claim.
 9. Content hygiene: no record string contains U+2014, and no evaluation or
    product-fit text contains a percentage or a decimal rating.
 10. Deliberate level changes stay pinned: `density=medium` includes
@@ -42,13 +55,14 @@ adopts Playwright; today those checks exist only as scratch scripts.
     density low + weight high + emerging.
 11. web20-gloss identity fields stay pinned (id, slug, classification,
     maturity, readiness, aliases, legacy renderer).
-12. `corroborated` evidence with fewer than two sources is rejected.
+12. `corroborated` evidence with fewer than two distinct sources is rejected.
 
 ## B. Explorer search (Vitest)
 
 1. Alias searches: `neubrutalism`, `magazine-layout`, `back-office`,
-   `material-design`, `soft-ui`, `metro`, and `skeuomorph` each return exactly
-   their style.
+   `material-design`, `soft-ui`, and `metro` each return exactly their style;
+   `skeuomorph` returns skeuomorphism and neumorphism, whose definition names
+   "skeuomorphic depth".
 2. `frosted-glass` and `backdrop blur` match only glassmorphism across all
    searchable text.
 3. A multi-word query matches only records that contain every word.
@@ -183,3 +197,15 @@ adopts Playwright; today those checks exist only as scratch scripts.
 5. The Modern SaaS navigation buttons keep their accessible names in the icon
    rail (1280) and the phone top bar (390).
 6. The Web 2.0 search placeholder fits at 360 and 390.
+
+## Further proposals (not written)
+
+1. Browser: back, forward, and reload return to the reader's saved position on
+   every route, fragment URLs included, in Chromium, Firefox, and WebKit
+   (today a scratch script checks 26 cases across the three engines).
+2. Unit: `src/routing/scrollRestoration.ts` keys positions per history entry,
+   waits for a tall enough page before restoring, and stops when the reader
+   scrolls.
+3. Browser: an axe-core audit (WCAG 2.2 AA) of every route, as a regression
+   guard for the renderer contrast and ARIA fixes.
+4. Browser: catalog thumbnails never cut their label from 360px to 1440px.

@@ -58,11 +58,13 @@ The active Foundation story is `US-003`.
   pushes history for user changes; the normalization notice travels with the
   history entry it explains.
 - In-page navigation on the dossier and on Compare scrolls in place and never
-  writes a fragment, so Back restores the reading position. Evolution,
-  Methodology, and landing anchors are shareable fragment URLs; Back to one of
-  them lands on its section, which is how Chromium treats fragment URLs.
-- Route changes reset the scroll position on push and replace only; back and
-  forward keep the position the browser restores.
+  writes a fragment. Evolution, Methodology, and landing anchors are shareable
+  fragment URLs.
+- The app restores scroll positions itself (`src/routing/scrollRestoration.ts`):
+  back, forward, and reload return to the reader's saved position after the
+  route renders, fragment URLs included, in Chromium, Firefox, and WebKit. A
+  link to a new page starts at its top, and a link or direct load with a
+  fragment lands on that section.
 
 ### Data
 

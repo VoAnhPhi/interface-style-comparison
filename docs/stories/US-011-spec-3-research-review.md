@@ -25,9 +25,10 @@ automated research pass is not a publication gate.
 
 ## Acceptance Criteria
 
-- Each record cites 3-6 external sources whose URL, title, author, and date
-  were checked, plus one local renderer source used only by
-  implementation-choice claims.
+- Each record cites at least three external sources whose URL, title, author,
+  and date were checked, plus one local renderer source used only by
+  implementation-choice claims. Every source is cited by a claim or a
+  relationship, and its dossier card lists both.
 - Every claim carries a claim type; documented facts cite a source that states
   them; other claims carry an interpretation note.
 - All six core evaluations and all ten product fits have levels, reasons,
@@ -77,6 +78,14 @@ automated research pass is not a publication gate.
   rule from the reviewer.
 - Sources a human should open in a browser: the UX Collective claymorphism
   article and the Microsoft Metro blog (bot-protected for automated clients).
+- Visual DNA levels: 60 of 104 level signals in ten records cite
+  documented-fact claims. Methodology layer A names documented fact as the
+  usual claim type for style-principle statements, so the tests allow it; the
+  reviewer should confirm that a level backed by a documented principle may
+  show "Claim type: Documented fact".
+- Source counts: material-fluent cites eight external sources and neumorphism
+  seven, after the content passes added evidence. The contract is now "at
+  least three" with no upper limit.
 
 ## Validation
 

@@ -658,9 +658,10 @@ Status: completed on 2026-10-04 (research approval pending).
 
 - Each of the 12 migrated records became a hand-written file in
   `src/domain/research/data/styles/`; Modern SaaS was upgraded in place.
-- Every record cites 3-6 external sources whose URLs, titles, authors, and
-  dates were checked on 2026-10-04, plus one local renderer source used only
-  by implementation-choice claims.
+- Every record cites at least three external sources whose URLs, titles,
+  authors, and dates were checked on 2026-10-04 (the content passes took
+  material-fluent to eight and neumorphism to seven), plus one local renderer
+  source used only by implementation-choice claims.
 - Records carry `under-review` / `research-reviewed` metadata; none is
   published or approved.
 - `validateResearchStyle` rejects evidence ids that are not sources of the

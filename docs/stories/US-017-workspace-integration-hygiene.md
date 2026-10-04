@@ -35,8 +35,10 @@ lint-clean tree. This story also holds the shared gate results of the
   every style theme.
 - Layout: no horizontal page overflow from 320px to 1920px on any route; the
   shared navigation fits one row at 320px.
-- Back and forward keep the reading position: in-page navigation never writes
-  a fragment, and route changes reset scroll only on push or replace.
+- Back, forward, and reload return to the reader's saved position after the
+  route renders, fragment URLs included, in Chromium, Firefox, and WebKit; a
+  link to a new page starts at its top; in-page navigation on the dossier and
+  Compare never writes a fragment.
 - Performance: lazy routes, `react`, `gsap`, and `research-data` chunks, no
   chunk above 500 kB, WebP style assets.
 - Resilience: a route error boundary reloads once on a chunk-load failure; a
@@ -104,3 +106,27 @@ Known behavior kept on purpose:
   that section, which is how Chromium treats fragment URLs.
 - The Material surface image is cropped by its frame by design, and the token
   swatch strip scrolls sideways by design.
+
+Test round on the evening of 2026-10-04 (the owner picked unit, component,
+and end-to-end tests):
+
+- `npm test`: 28 files, 380 tests passed (was 10 files, 64 tests).
+- Negative controls: 17 of 17 source mutations, one per new suite, turned
+  their suite red; every file was restored afterwards.
+- `npm run typecheck` and `npm run lint`: exit 0. `npm run build`: passed;
+  the entry chunk is 14.43 kB after icons moved to their own 41.62 kB chunk,
+  and `research-data` stays the largest at 427.33 kB.
+- Playwright (`npm run test:e2e`): the first full run, on the tree before the
+  fixes, gave 213 passed, 4 failed, 10 skipped (WebKit keeps links out of the
+  Tab order) across 227 runs; all four failures were product bugs, now fixed.
+  The run on the final tree was stopped by the host's low-memory guard after
+  23 passes, so the final-tree result is still open.
+- Cross-engine checks on the dev server: 26 of 26 scroll-restoration cases
+  (Compare Back through Methodology, Back after a removal, Back to an
+  Evolution fragment URL, reload, fresh deep link, landing Back, first Tab at
+  390px, no sideways scroll at 320px) pass in Chromium, Firefox, and WebKit,
+  three runs in a row.
+- An axe-core and rendered-pixel audit found 20 cross-engine and
+  accessibility defects; all 20 were reproduced and fixed. axe now reports no
+  WCAG 2.2 AA violation on the renderer routes except disabled-state
+  specimens, which WCAG exempts.
