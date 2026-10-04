@@ -281,7 +281,7 @@ export const legacyDesignStyles: DesignStyle[] = [
     implementationNotes: [
       "Let whitespace, contrast, and type scale carry hierarchy before adding effects.",
       "Use slightly stronger focus and active states than the visual style might initially suggest.",
-      "This is the best baseline to compare other styles against because the component anatomy stays visible.",
+      "A useful neutral baseline when comparing other styles, because the component anatomy stays visible.",
     ],
     doDont: {
       do: ["Use clear borders for controls", "Keep text contrast high", "Make empty space intentional and aligned"],
@@ -820,7 +820,7 @@ export const legacyDesignStyles: DesignStyle[] = [
     distinguishingSignals: [
       "Light and shadow imply whether a surface is raised, inset, or resting; they should never be the only state signal.",
       "A single quiet canvas creates the tactile illusion, while labels and focus rings add the clarity that pure neumorphism lacks.",
-      "The most credible use is a small, low-density control cluster—not a dense form, data table, or full product shell.",
+      "The most credible use is a small, low-density control cluster, not a dense form, data table, or full product shell.",
       "Accessibility-aware neumorphism deliberately breaks the visual purity with contrast, borders, and explicit keyboard focus.",
     ],
     colorTokens: [

@@ -1,0 +1,127 @@
+/* Global tokens, resets, and focus styles shared by every route. */
+:root {
+	--font-sans: var(--font-inter);
+	--bg: #f7f9fc;
+	--surface: #ffffff;
+	--surface-soft: #f3f6fb;
+	--surface-tint: #eef4ff;
+	--line: #dbe2ec;
+	--line-soft: #e8edf5;
+	--text: #101828;
+	--muted: #5b6b82;
+	--soft: #94a3b8;
+	--accent: #255fe8;
+	--accent-soft: #e8f0ff;
+	--green: #15935b;
+	--yellow: #e4ad00;
+	--orange: #f97316;
+	--red: #dc2626;
+	--radius: 8px;
+	--shadow: 0 16px 50px rgba(15, 23, 42, 0.07);
+	color: var(--text);
+	font-family: var(--font-sans);
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scrollbar-color: rgba(100, 116, 139, 0.42) transparent;
+	scrollbar-gutter: stable;
+	scrollbar-width: thin;
+}
+
+* {
+	scrollbar-color: rgba(100, 116, 139, 0.36) transparent;
+	scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: 999px;
+	background: rgba(100, 116, 139, 0.34);
+	background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+	background: rgba(37, 95, 232, 0.5);
+	background-clip: padding-box;
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+	background: var(--bg);
+	color: var(--text);
+}
+
+button,
+input {
+	font: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+.fa-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	line-height: 0;
+	vertical-align: middle;
+}
+
+.fa-icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+/* Default focus ring: a solid accent outline (about 5:1 on white) so focus meets non-text contrast. */
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+	}
+}
+
+/* Text for assistive technology only. */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

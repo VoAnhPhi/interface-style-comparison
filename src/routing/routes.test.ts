@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_ROUTES, getStyleRoute, getStyleSlug, isAppRoutePath } from "./routes";
+import { APP_ROUTES, getStyleRoute } from "./routes";
 
 describe("typed application routes", () => {
   it("keeps the accepted landing and Explorer paths stable", () => {
@@ -7,22 +7,14 @@ describe("typed application routes", () => {
       landing: "/",
       explorer: "/styles",
       styleDetail: "/styles/:slug",
+      compare: "/compare",
+      evolution: "/evolution",
+      methodology: "/methodology",
     });
   });
 
-  it("recognizes static routes and style detail paths", () => {
-    expect(isAppRoutePath("/")).toBe(true);
-    expect(isAppRoutePath("/styles")).toBe(true);
-    expect(isAppRoutePath("/styles/modern-saas")).toBe(true);
-    expect(isAppRoutePath("/styles/modern-saas/")).toBe(true);
-    expect(isAppRoutePath("/unknown")).toBe(false);
-  });
-
-  it("builds bookmarkable style URLs and resolves their slugs", () => {
+  it("builds bookmarkable style URLs", () => {
     expect(getStyleRoute("modern-saas")).toBe("/styles/modern-saas");
     expect(getStyleRoute("style with space")).toBe("/styles/style%20with%20space");
-    expect(getStyleSlug("/styles/modern-saas")).toBe("modern-saas");
-    expect(getStyleSlug("/styles/style%20with%20space/")).toBe("style with space");
-    expect(getStyleSlug("/styles/modern-saas/extra")).toBeNull();
   });
 });

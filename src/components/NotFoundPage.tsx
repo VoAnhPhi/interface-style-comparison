@@ -1,15 +1,20 @@
 import { Link, useLocation } from "react-router";
 import { APP_ROUTES } from "../routing/routes";
+import { useDocumentTitle } from "../routing/useDocumentTitle";
 import { FontAwesomeIcon } from "./icons/FontAwesomeIcon";
+import { SkipLink } from "./SiteHeader";
+import "../styles/not-found.css";
 
 export function NotFoundPage() {
   const location = useLocation();
+  useDocumentTitle("Not found");
   const requestedPath = `${location.pathname}${location.search}`;
 
   return (
-    <main className="not-found-page">
+    <div className="not-found-page">
       <div className="not-found-workspace">
         <header className="not-found-topbar">
+          <SkipLink />
           <Link className="not-found-brand" to={APP_ROUTES.landing}>
             <span aria-hidden="true">UI</span>
             <strong>Interface Style Research</strong>
@@ -20,6 +25,7 @@ export function NotFoundPage() {
           </p>
         </header>
 
+        <main id="main">
         <section className="not-found-main-grid" aria-labelledby="not-found-title">
           <div className="not-found-copy">
             <p className="not-found-route-label">
@@ -41,8 +47,8 @@ export function NotFoundPage() {
 
             <div className="not-found-actions">
               <Link className="not-found-primary-action" to={APP_ROUTES.landing}>
-                <FontAwesomeIcon name="arrow-up-right-from-square" size={14} />
-                Return to workspace
+                <FontAwesomeIcon name="arrow-left" size={14} />
+                Return home
               </Link>
               <Link className="not-found-secondary-action" to={APP_ROUTES.explorer}>
                 <FontAwesomeIcon name="magnifying-glass" size={14} />
@@ -65,8 +71,11 @@ export function NotFoundPage() {
             </div>
             <div className="not-found-route-graph" aria-hidden="true">
               <span className="not-found-graph-line is-vertical" />
-              <span className="not-found-graph-line is-branch-one" />
-              <span className="not-found-graph-line is-branch-two" />
+              <span className="not-found-graph-line is-bar" />
+              <span className="not-found-graph-line is-drop is-drop-1" />
+              <span className="not-found-graph-line is-drop is-drop-2" />
+              <span className="not-found-graph-line is-drop is-drop-3" />
+              <span className="not-found-graph-line is-drop is-drop-4" />
               <span className="not-found-graph-line is-branch-unknown" />
               <span className="not-found-route-node is-root">
                 <span className="not-found-route-dot">
@@ -74,17 +83,21 @@ export function NotFoundPage() {
                 </span>
                 <b>Research home</b>
               </span>
-              <span className="not-found-route-node is-foundation">
+              <span className="not-found-route-node is-section is-section-1">
                 <span className="not-found-route-dot" />
-                <b>Foundations</b>
+                <b>Styles</b>
               </span>
-              <span className="not-found-route-node is-patterns">
+              <span className="not-found-route-node is-section is-section-2">
                 <span className="not-found-route-dot" />
-                <b>Patterns</b>
+                <b>Compare</b>
               </span>
-              <span className="not-found-route-node is-components">
+              <span className="not-found-route-node is-section is-section-3">
                 <span className="not-found-route-dot" />
-                <b>Components</b>
+                <b>Evolution</b>
+              </span>
+              <span className="not-found-route-node is-section is-section-4">
+                <span className="not-found-route-dot" />
+                <b>Methodology</b>
               </span>
               <span className="not-found-route-node is-unknown">
                 <span className="not-found-route-dot">
@@ -109,10 +122,11 @@ export function NotFoundPage() {
             <p>Browse the catalog to continue your research.</p>
           </div>
           <Link to={APP_ROUTES.explorer}>
-            Open catalog <FontAwesomeIcon name="arrow-up-right-from-square" size={12} />
+            Open catalog <FontAwesomeIcon name="arrow-right" size={12} />
           </Link>
         </aside>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }

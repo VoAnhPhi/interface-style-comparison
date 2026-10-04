@@ -6,7 +6,6 @@ export type DossierTab = "overview" | "tokens" | "patterns" | "examples";
 export type DossierRendererProps = {
   renderTab: (className?: string) => ReactElement;
   style: DesignStyle;
-  visibleTab: DossierTab;
 };
 
 export type DossierRenderer = (props: DossierRendererProps) => ReactElement;

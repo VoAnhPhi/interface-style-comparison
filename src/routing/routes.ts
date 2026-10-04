@@ -2,31 +2,35 @@ export const APP_ROUTES = {
   landing: "/",
   explorer: "/styles",
   styleDetail: "/styles/:slug",
+  compare: "/compare",
+  evolution: "/evolution",
+  methodology: "/methodology",
 } as const;
 
 export type StyleRoutePath = `/styles/${string}`;
-export type AppRoutePath = (typeof APP_ROUTES)["landing"] | (typeof APP_ROUTES)["explorer"] | StyleRoutePath;
-
-const appRoutePaths = [APP_ROUTES.landing, APP_ROUTES.explorer] as const;
 
 export function getStyleRoute(slug: string): StyleRoutePath {
   return `${APP_ROUTES.explorer}/${encodeURIComponent(slug)}`;
 }
 
-export function getStyleSlug(pathname: string): string | null {
-  const match = pathname.match(/^\/styles\/([^/]+)\/?$/);
-
-  if (!match) {
-    return null;
-  }
-
-  try {
-    return decodeURIComponent(match[1]);
-  } catch {
-    return null;
-  }
+/**
+ * Builds a Compare URL. Selection and context are serialized by the Compare
+ * domain (`serializeCompareQuery`) so the URL has one canonical shape.
+ */
+export function getCompareRoute(search = ""): string {
+  return `${APP_ROUTES.compare}${search}`;
 }
 
-export function isAppRoutePath(pathname: string): pathname is AppRoutePath {
-  return appRoutePaths.includes(pathname as (typeof appRoutePaths)[number]) || getStyleSlug(pathname) !== null;
+/** Links to an Evolution anchor such as a movement or transition id. */
+export function getEvolutionRoute(anchorId?: string): string {
+  return anchorId
+    ? `${APP_ROUTES.evolution}#${encodeURIComponent(anchorId)}`
+    : APP_ROUTES.evolution;
+}
+
+/** Links to a Methodology definition anchor such as `criterion-usability`. */
+export function getMethodologyRoute(anchorId?: string): string {
+  return anchorId
+    ? `${APP_ROUTES.methodology}#${encodeURIComponent(anchorId)}`
+    : APP_ROUTES.methodology;
 }

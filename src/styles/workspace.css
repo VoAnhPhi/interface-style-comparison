@@ -1,0 +1,507 @@
+/* Research workspace additions: primary navigation, normalized decision rail, empty-state recovery.
+   Renderer adaptations load last so they win over the base renderer rules in App.css. */
+@import "./renderers/editorial-portfolio.css";
+@import "./renderers/minimal-clean.css";
+@import "./renderers/enterprise-admin.css";
+@import "./renderers/material-fluent.css";
+@import "./renderers/web20-gloss.css";
+@import "./renderers/dark-futuristic.css";
+@import "./renderers/modern-saas.css";
+@import "./renderers/neumorphism.css";
+@import "./renderers/claymorphism.css";
+@import "./renderers/skeuomorphism.css";
+
+.app-header {
+	grid-template-columns: auto minmax(0, 1fr) minmax(260px, 360px);
+}
+
+.app-header .brand-lockup {
+	color: inherit;
+	text-decoration: none;
+	border-radius: 8px;
+}
+
+.app-header .brand-lockup:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+.app-header-nav {
+	justify-self: start;
+}
+
+.rail-fit-list,
+.rail-compare-list {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.rail-fit-list li {
+	display: grid;
+	gap: 6px;
+	border: 1px solid var(--line-soft);
+	border-radius: var(--radius);
+	background: var(--surface-soft);
+	padding: 12px;
+}
+
+.rail-fit-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 10px;
+}
+
+.rail-fit-head strong {
+	color: var(--text);
+	font-size: 0.84rem;
+	line-height: 1.3;
+}
+
+.rail-fit-list p,
+.rail-note {
+	color: var(--muted);
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+.rail-fit-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	padding: 3px 9px;
+	font-size: 0.7rem;
+	font-weight: 800;
+	line-height: 1.35;
+	white-space: nowrap;
+}
+
+/* Shape markers keep fit levels distinguishable without color. */
+.rail-fit-badge::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	flex: 0 0 auto;
+	background: currentColor;
+}
+
+.rail-fit-badge.is-strong {
+	border-color: #a7dcc2;
+	background: #e9f8f0;
+	color: #0d6b41;
+}
+
+.rail-fit-badge.is-strong::before {
+	border-radius: 50%;
+}
+
+.rail-fit-badge.is-neutral {
+	border-color: #c9d6ee;
+	background: #eef3fc;
+	color: #2c4a86;
+}
+
+.rail-fit-badge.is-neutral::before {
+	width: 8px;
+	height: 3px;
+}
+
+.rail-fit-badge.is-caution {
+	border-color: #f3cf9c;
+	background: #fff4e5;
+	color: #8a4b00;
+}
+
+.rail-fit-badge.is-caution::before {
+	clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.rail-fit-badge.is-avoid {
+	border-color: #f2b8b8;
+	background: #fdecec;
+	color: #9b1c1c;
+}
+
+.rail-fit-badge.is-avoid::before {
+	clip-path: polygon(15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%, 0 15%);
+}
+
+.rail-fit-badge.is-unknown {
+	border-color: var(--line);
+	background: var(--surface);
+	color: var(--muted);
+}
+
+.rail-fit-badge.is-unknown::before {
+	border: 1.5px solid currentColor;
+	border-radius: 50%;
+	background: transparent;
+}
+
+.rail-link {
+	width: fit-content;
+	color: var(--accent);
+	font-size: 0.78rem;
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.rail-link:hover {
+	text-decoration: underline;
+}
+
+.rail-compare-list a {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	min-height: 40px;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--surface);
+	color: var(--text);
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 1.35;
+	padding: 8px 12px;
+	text-decoration: none;
+	transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.rail-compare-list a:hover {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+.rail-link:focus-visible,
+.rail-compare-list a:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.rail-status {
+	display: inline-block;
+	border-radius: 999px;
+	background: var(--surface-tint);
+	color: var(--accent);
+	font-size: 0.7rem;
+	font-weight: 800;
+	padding: 2px 8px;
+	text-transform: capitalize;
+}
+
+@media (max-width: 1260px) {
+	.app-header {
+		grid-template-columns: auto minmax(0, 1fr) minmax(240px, 340px);
+	}
+}
+
+/* Down to 921px the header stays one 74px row (the dossier tabs stick below it):
+   the brand and the four links keep their width and the search takes the rest. */
+@media (min-width: 921px) and (max-width: 1100px) {
+	.app-header {
+		grid-template-columns: auto auto minmax(0, 1fr);
+	}
+
+	.app-header-nav a {
+		padding: 0 11px;
+	}
+
+	.search-trigger kbd {
+		display: none;
+	}
+}
+
+@media (max-width: 920px) {
+	/* The header wraps to two or three rows here; keeping it sticky would cover the sticky dossier tabs. */
+	.app-header {
+		position: relative;
+		grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+		row-gap: 8px;
+	}
+
+	.dossier-tabs {
+		top: 0;
+	}
+
+	.dossier-section,
+	.normalized-section {
+		scroll-margin-top: var(--dossier-tabs-offset, 72px);
+	}
+
+	.app-header-nav {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+}
+
+@media (max-width: 640px) {
+	.app-header {
+		grid-template-columns: 1fr;
+	}
+
+	.app-header-nav {
+		grid-row: auto;
+		justify-self: stretch;
+		justify-content: space-between;
+	}
+}
+
+@media (max-width: 380px) {
+	.brand-lockup .brand-name {
+		font-size: 1.05rem;
+	}
+}
+
+/* Dossier cross-links to Compare, Evolution, and Methodology. They use the per-style dossier tokens. */
+.dossier-header-side {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 18px;
+}
+
+.dossier-header-side .style-tags {
+	justify-content: flex-start;
+	max-width: none;
+}
+
+.dossier-header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.dossier-action {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	border: 1px solid color-mix(in srgb, var(--dossier-ink, var(--text)) 22%, transparent);
+	border-radius: 999px;
+	background: var(--dossier-surface, var(--surface));
+	color: var(--dossier-ink, var(--text));
+	font-size: 0.78rem;
+	font-weight: 750;
+	line-height: 1.2;
+	padding: 0 15px;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.dossier-action:hover {
+	border-color: var(--dossier-ink, var(--text));
+}
+
+.dossier-action.is-primary {
+	border-color: var(--dossier-ink, var(--text));
+	background: var(--dossier-ink, var(--text));
+	color: var(--dossier-surface, var(--surface));
+}
+
+.dossier-action:focus-visible,
+.normalized-method-link:focus-visible,
+.normalized-status-list a:focus-visible,
+.dossier-panel a:focus-visible,
+.dossier-panel button:focus-visible {
+	outline: 2px solid var(--dossier-accent-text, var(--dossier-ink, var(--accent)));
+	outline-offset: 2px;
+}
+
+.normalized-method-link {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-underline-offset: 3px;
+}
+
+.normalized-method-link:hover {
+	text-decoration-color: currentColor;
+}
+
+.normalized-status-list a {
+	border: 1px solid color-mix(in srgb, var(--dossier-accent, var(--accent)) 24%, var(--line-soft));
+	border-radius: 999px;
+	background: var(--dossier-surface, #ffffff);
+	color: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
+	padding: 6px 9px;
+	font-size: 0.67rem;
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.normalized-claim-note {
+	display: block;
+	margin-top: 10px;
+	color: var(--dossier-muted, var(--muted));
+	font-size: 0.68rem;
+}
+
+.normalized-related-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 18px;
+}
+
+.normalized-section-cta {
+	margin-top: 16px;
+}
+
+.normalized-live-specimen {
+	display: grid;
+	gap: 12px;
+	margin: 18px 0 0;
+}
+
+.normalized-live-specimen figcaption {
+	display: grid;
+	gap: 4px;
+	color: var(--dossier-muted, var(--muted));
+	font-size: 0.78rem;
+	line-height: 1.5;
+}
+
+.normalized-live-specimen-loading {
+	display: grid;
+	min-height: 240px;
+	place-items: center;
+	border: 1px dashed var(--line);
+	border-radius: var(--dossier-radius, var(--radius));
+	color: var(--dossier-muted, var(--muted));
+	font-size: 0.8rem;
+}
+
+/* Glassmorphism is the only dossier with a translucent surface token; text on the light ink needs a solid dark color. */
+.dossier-style-glassmorphism .dossier-action.is-primary {
+	color: #132a23;
+}
+
+/* Skip link target: below the sticky header on wide layouts. */
+@media (min-width: 921px) {
+	.workspace-grid {
+		scroll-margin-top: 74px;
+	}
+}
+
+/* 921-1260px: the rail sits under the dossier, out of the sticky catalog's column. */
+@media (min-width: 921px) and (max-width: 1260px) {
+	.decision-panel {
+		grid-column: 2;
+	}
+}
+
+/* Catalog rows: the focus ring sits inside the scrolling list so it is never clipped. */
+.style-row:focus-visible {
+	outline-offset: -3px;
+}
+
+/* Touch layouts: 40px targets and no keyboard shortcut hint. */
+@media (pointer: coarse) {
+	.search-trigger kbd {
+		display: none;
+	}
+
+	.app-header .brand-lockup,
+	.rail-link,
+	.command-clear {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+	}
+
+	.command-filter-option,
+	.command-tag {
+		min-height: 40px;
+	}
+
+	.command-close {
+		width: 40px;
+		height: 40px;
+	}
+}
+
+/* Catalog thumbnails: the style label takes the whole head row (the decorative bar
+   is dropped), so the longest names fit the 104px frame instead of being cut. */
+.style-row .preview-head span {
+	display: none;
+}
+
+.style-row .preview-body {
+	padding-inline: 8px 6px;
+}
+
+.style-row .preview-head strong {
+	font-size: 0.53rem;
+}
+
+/* The stacked catalog (one or two columns) keeps the full 104px thumbnail. */
+@media (max-width: 920px) {
+	.style-row {
+		grid-template-columns: 104px minmax(0, 1fr);
+	}
+}
+
+/* Glass sits on a gradient: pills and badges get a dark fill so the amber text keeps its contrast. */
+.dossier-style-glassmorphism .normalized-status-list :is(span, a),
+.dossier-style-glassmorphism .normalized-implementation-meta span,
+.dossier-style-glassmorphism .normalized-source-review {
+	background: rgba(10, 29, 23, 0.78);
+}
+
+/* Dark Futuristic header tags use the theme instead of white pills. */
+.dossier-style-dark-futuristic .style-tags span {
+	border-color: rgba(148, 163, 184, 0.3);
+	background: #111827;
+	color: #e5e7eb;
+}
+
+/* Neumorphism cards read as cards: the theme's own soft shadow on top of the hairline. */
+.dossier-style-neumorphism :is(.normalized-card, .normalized-dna-card, .normalized-scenario-card) {
+	box-shadow: 4px 4px 10px rgba(163, 177, 198, 0.45), -4px -4px 10px rgba(255, 255, 255, 0.7);
+}
+
+.dossier-header h1,
+.normalized-dossier-intro > p {
+	text-wrap: balance;
+}
+
+.dossier-reference-intro {
+	margin-top: 36px;
+}
+
+.normalized-inline-button {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 750;
+	text-decoration: underline;
+}
+
+.nowrap {
+	white-space: nowrap;
+}
+
+.normalized-source-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+@media (max-width: 640px) {
+	.dossier-tabs {
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent);
+		mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent);
+	}
+
+	.dossier-tabs ol {
+		gap: 16px;
+	}
+}

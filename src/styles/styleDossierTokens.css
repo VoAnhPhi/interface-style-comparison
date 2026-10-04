@@ -67,6 +67,8 @@
   --dossier-ink: #f2f6f3;
   --dossier-muted: rgba(242, 246, 243, 0.72);
   --dossier-accent: #d2a25f;
+  --dossier-line: rgba(242, 246, 243, 0.16);
+  --dossier-accent-text: #e9c58f;
   --dossier-secondary: #4f806f;
   --dossier-radius: 24px;
   --dossier-shadow: 0 24px 70px rgba(10, 29, 23, 0.32);
@@ -82,6 +84,7 @@
 	--dossier-ink: #111111;
 	--dossier-muted: #292524;
 	--dossier-accent: #facc15;
+	--dossier-accent-text: #111111;
 	--dossier-secondary: #60a5fa;
 	--dossier-radius: 4px;
   --dossier-shadow: 6px 6px 0 #111111;
@@ -110,8 +113,9 @@
   --dossier-bg: #e9eef5;
   --dossier-surface: #e9eef5;
   --dossier-ink: #1f2937;
-  --dossier-muted: #64748b;
+  --dossier-muted: #546274;
   --dossier-accent: #475569;
+  --dossier-line: #cbd3df;
   --dossier-secondary: #c8d1df;
   --dossier-radius: 24px;
   --dossier-shadow: 8px 8px 16px #cfd6de, -8px -8px 16px #ffffff;
@@ -127,6 +131,7 @@
   --dossier-ink: #112b36;
   --dossier-muted: #526b75;
   --dossier-accent: #087e8b;
+  --dossier-accent-text: #077480;
   --dossier-secondary: #b8c9d1;
   --dossier-radius: 4px;
   --dossier-shadow: none;
@@ -142,6 +147,7 @@
   --dossier-ink: #2f2418;
   --dossier-muted: #6f5b43;
   --dossier-accent: #9a6a32;
+  --dossier-accent-text: #80562a;
   --dossier-secondary: #b79f79;
   --dossier-radius: 14px;
   --dossier-shadow: inset 0 1px 0 #ffffff, 0 8px 22px rgba(47, 36, 24, 0.18);
@@ -157,6 +163,7 @@
   --dossier-ink: #382946;
   --dossier-muted: #766373;
   --dossier-accent: #f4ab86;
+  --dossier-accent-text: #a8431c;
   --dossier-secondary: #c7b9e9;
   --dossier-radius: 30px;
   --dossier-shadow: 9px 10px 22px rgba(103, 78, 98, 0.13), -7px -7px 17px rgba(255, 255, 255, 0.84);
@@ -172,6 +179,7 @@
   --dossier-ink: #e5e7eb;
   --dossier-muted: #94a3b8;
   --dossier-accent: #22d3ee;
+  --dossier-line: rgba(148, 163, 184, 0.22);
   --dossier-secondary: #a78bfa;
   --dossier-radius: 16px;
   --dossier-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 32px rgba(34, 211, 238, 0.12);
@@ -187,6 +195,7 @@
   --dossier-ink: #1e3a8a;
   --dossier-muted: #2563a8;
   --dossier-accent: #00aeef;
+  --dossier-accent-text: #0071a4;
   --dossier-secondary: #6ee7b7;
   --dossier-radius: 24px;
   --dossier-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 24px rgba(0, 174, 239, 0.22);

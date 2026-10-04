@@ -1,20 +1,56 @@
-import { useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { DesignStyle } from "../../data/designStyles";
 import {
   CANONICAL_SCENARIOS,
+  CLAIM_TYPE_LABELS,
+  CLASSIFICATION_LABELS,
+  COMPLEXITY_LEVEL_LABELS,
+  CONTENT_STATUS_LABELS,
   CORE_EVALUATION_CRITERIA,
+  CRITERION_LABELS,
+  DIMENSION_LEVEL_LABELS,
+  EVALUATION_LEVEL_LABELS,
+  evolutionDataset,
+  getClaimTypeAnchorId,
+  getComplexityLevelAnchorId,
+  getContentStatusAnchorId,
+  getCriterionAnchorId,
+  getEvaluationLevelAnchorId,
+  getMovementsForStyle,
+  getProductContextAnchorId,
+  getProductFitLevelAnchorId,
+  getResearchLayerAnchorId,
+  getSourceTypeAnchorId,
+  getVersionFieldAnchorId,
+  MATURITY_LABELS,
   normalizedResearchStyles,
+  PRODUCT_FIT_LEVEL_LABELS,
+  PRODUCT_TYPE_LABELS,
+  PRODUCTION_READINESS_LABELS,
+  RELATIONSHIP_TYPE_LABELS,
+  REVIEW_STATUS_LABELS,
+  serializeCompareQuery,
+  SOURCE_TYPE_LABELS,
+  VISUAL_DNA_DIMENSIONS,
+  VISUAL_DNA_LABELS,
+  type ClaimType,
+  type ComparisonContext,
   type CoreEvaluationCriterion,
   type ProductFit,
-  type ProductType,
+  type ProductFitLevel,
   type ResearchSource,
   type ResearchStyle,
   type ScenarioId,
   type SharedScenario,
-  type VisualDNADimension,
 } from "../../domain/research";
-import { getStyleRoute } from "../../routing/routes";
+import { focusInPageTarget } from "../../routing/focusInPageTarget";
+import {
+  getCompareRoute,
+  getEvolutionRoute,
+  getMethodologyRoute,
+  getStyleRoute,
+} from "../../routing/routes";
 import { ClaymorphismDossier } from "./styles/ClaymorphismDossier";
 import { DefaultDossier } from "./styles/DefaultDossier";
 import { DarkFuturisticDossier } from "./styles/DarkFuturisticDossier";
@@ -29,14 +65,224 @@ import { NeoBrutalismDossier } from "./styles/NeoBrutalismDossier";
 import { NeumorphismDossier } from "./styles/NeumorphismDossier";
 import { SkeuomorphismDossier } from "./styles/SkeuomorphismDossier";
 import { Web20GlossDossier } from "./styles/Web20GlossDossier";
+import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { formatClassification, type DossierRenderer, type DossierTab } from "./types";
 
-const tabs: Array<{ id: DossierTab; label: string }> = [
-  { id: "overview", label: "Overview" },
-  { id: "tokens", label: "Tokens" },
-  { id: "patterns", label: "Patterns" },
-  { id: "examples", label: "Examples" },
+// The live specimen carries its own stylesheet; load it only when a dossier renders it.
+const DashboardSpecimen = lazy(() =>
+  import("../specimens/DashboardSpecimen").then((module) => ({ default: module.DashboardSpecimen })),
+);
+
+/** Renderer reference sections, named apart from the research sections of the same topic. */
+const referenceSections: Array<{ id: DossierTab; label: string; navLabel: string }> = [
+  { id: "overview", label: "Strengths and risks", navLabel: "Strengths" },
+  { id: "tokens", label: "Tokens", navLabel: "Tokens" },
+  { id: "patterns", label: "Anatomy and patterns", navLabel: "Anatomy" },
+  { id: "examples", label: "Examples", navLabel: "Examples" },
 ];
+
+/** The nine normalized research sections, in page order (ids are `normalized-<style>-<key>`). */
+const researchSections = [
+  { key: "overview", label: "Overview" },
+  { key: "visual-dna", label: "Visual DNA" },
+  { key: "implementation", label: "Implementation" },
+  { key: "patterns", label: "Patterns" },
+  { key: "same-context", label: "Specimens" },
+  { key: "evaluation", label: "Evaluation" },
+  { key: "product-fit", label: "Product fit" },
+  { key: "related", label: "Related" },
+  { key: "sources", label: "Sources" },
+] as const;
+
+type SectionLink = { id: string; label: string };
+
+function getSectionLinks(styleId: string, hasResearch: boolean): SectionLink[] {
+  return [
+    ...(hasResearch
+      ? researchSections.map(({ key, label }) => ({ id: `normalized-${styleId}-${key}`, label }))
+      : []),
+    { id: `dossier-${styleId}-reference`, label: "Visual reference" },
+    ...referenceSections.map(({ id, navLabel }) => ({ id: `dossier-${styleId}-${id}`, label: navLabel })),
+  ];
+}
+
+const SCROLL_KEYS: ReadonlySet<string> = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
+
+/** Height of everything pinned above a section: the sticky header (wide layouts) and the section nav. */
+function getPinnedOffset() {
+  return Array.from(document.querySelectorAll<HTMLElement>(".app-header, .dossier-tabs"))
+    .filter((element) => getComputedStyle(element).position === "sticky")
+    .reduce((total, element) => total + element.getBoundingClientRect().height, 0);
+}
+
+/**
+ * In-page navigation for the dossier: every section, with the one in view
+ * marked by aria-current. Links scroll in place and never write a fragment,
+ * so back and forward keep the reading position. Focus follows to the
+ * section's heading, as it would after a native fragment link.
+ */
+function DossierSectionNav({ links }: { links: SectionLink[] }) {
+  const [activeId, setActiveId] = useState(links[0]?.id ?? "");
+  const navRef = useRef<HTMLElement>(null);
+  // A clicked section stays marked while the page scrolls to it, even where the
+  // page ends before that section can reach the top.
+  const clickedIdRef = useRef<string | null>(null);
+  const releaseTimerRef = useRef(0);
+
+  useEffect(() => {
+    const sections = links
+      .map(({ id }) => document.getElementById(id))
+      .filter((element): element is HTMLElement => element !== null);
+
+    if (sections.length === 0) return undefined;
+
+    let frame = 0;
+    const pick = () => {
+      frame = 0;
+      const band = getPinnedOffset() + 24;
+      let current = sections[0];
+
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top - band <= 0) current = section;
+      }
+
+      setActiveId(current.id);
+    };
+    const schedulePick = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(pick);
+    };
+    const handleScroll = () => {
+      if (clickedIdRef.current === null) {
+        schedulePick();
+        return;
+      }
+
+      // Release the clicked section once its scroll has settled.
+      window.clearTimeout(releaseTimerRef.current);
+      releaseTimerRef.current = window.setTimeout(() => {
+        clickedIdRef.current = null;
+      }, 150);
+    };
+    // Wheel, touch, and scrolling keys take over from a scroll the nav started.
+    const handleUserScroll = () => {
+      if (clickedIdRef.current === null) return;
+      clickedIdRef.current = null;
+      schedulePick();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (SCROLL_KEYS.has(event.key)) handleUserScroll();
+    };
+
+    pick();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", schedulePick);
+    window.addEventListener("wheel", handleUserScroll, { passive: true });
+    window.addEventListener("touchstart", handleUserScroll, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(releaseTimerRef.current);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", schedulePick);
+      window.removeEventListener("wheel", handleUserScroll);
+      window.removeEventListener("touchstart", handleUserScroll);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [links]);
+
+  // Keep the marked link visible inside the nav's own horizontal scroller. Only
+  // the nav scrolls: the page position and the keyboard focus start stay put.
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!nav || !active) return;
+
+    const edgeFade = 28;
+    const navBox = nav.getBoundingClientRect();
+    const linkBox = active.getBoundingClientRect();
+    let delta = 0;
+
+    if (linkBox.left < navBox.left + edgeFade) {
+      delta = linkBox.left - navBox.left - edgeFade;
+    } else if (linkBox.right > navBox.right - edgeFade) {
+      delta = linkBox.right - navBox.right + edgeFade;
+    }
+
+    if (delta !== 0) {
+      // Within the padding of either end, go all the way, so the first and last
+      // links rest where they started instead of a few pixels short.
+      const maxScroll = nav.scrollWidth - nav.clientWidth;
+      const inset = parseFloat(getComputedStyle(nav).paddingLeft) || 0;
+      let left = nav.scrollLeft + delta;
+      if (left <= inset) left = 0;
+      else if (left >= maxScroll - inset) left = maxScroll;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      nav.scrollTo({ behavior: reduceMotion ? "auto" : "smooth", left });
+    }
+  }, [activeId]);
+
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    event.preventDefault();
+    clickedIdRef.current = id;
+    window.clearTimeout(releaseTimerRef.current);
+    releaseTimerRef.current = window.setTimeout(() => {
+      clickedIdRef.current = null;
+    }, 150);
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      behavior: reduceMotion ? "auto" : "smooth",
+      top: target.getBoundingClientRect().top + window.scrollY - getPinnedOffset() - 12,
+    });
+    focusInPageTarget(target);
+    setActiveId(id);
+  };
+
+  return (
+    <nav aria-label="Dossier sections" className="dossier-tabs" ref={navRef}>
+      <ol>
+        {links.map((link) => (
+          <li key={link.id}>
+            <a
+              aria-current={activeId === link.id ? "true" : undefined}
+              href={`#${link.id}`}
+              onClick={(event) => handleClick(event, link.id)}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/** A specimen that fails to load must not take the dossier down with it. */
+class SpecimenBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+
+    return (
+      <div className="normalized-live-specimen-loading" role="status">
+        The specimen could not load.{" "}
+        <button className="normalized-inline-button" onClick={() => this.setState({ failed: false })} type="button">
+          Try again
+        </button>
+      </div>
+    );
+  }
+}
 
 const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
   "modern-saas": ModernSaaSDossier,
@@ -54,44 +300,31 @@ const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
   "web20-gloss": Web20GlossDossier,
 };
 
-const visualDNADimensionLabels: Record<VisualDNADimension, string> = {
-  depth: "Depth",
-  decoration: "Decoration",
-  density: "Density",
-  motion: "Motion",
-  "visual-weight": "Visual weight",
-  "brand-expression": "Brand expression",
-  "contrast-dependency": "Contrast dependency",
-  "surface-complexity": "Surface complexity",
-};
-
-const evaluationLabels: Record<CoreEvaluationCriterion, string> = {
-  usability: "Usability",
-  accessibility: "Accessibility",
-  "implementation-complexity": "Implementation complexity",
-  scalability: "Scalability",
-  "information-density": "Information density",
-  "visual-expression": "Visual expression",
-};
-
-const productTypeLabels: Record<ProductType, string> = {
-  "saas-product": "SaaS product",
-  "dashboard-admin": "Dashboard / admin",
-  "marketing-landing": "Marketing landing",
-  portfolio: "Portfolio",
-  ecommerce: "E-commerce",
-  documentation: "Documentation",
-  "content-platform": "Content platform",
-  "consumer-product": "Consumer product",
-  "enterprise-system": "Enterprise system",
-  "experimental-experience": "Experimental experience",
-};
-
 function formatResearchLabel(value: string) {
   return value
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
+}
+
+function getCompareHref(styleIds: readonly string[], context: ComparisonContext = "general") {
+  return getCompareRoute(serializeCompareQuery({ styles: styleIds, context }));
+}
+
+function MethodologyLink({ anchorId, children }: { anchorId: string; children: ReactNode }) {
+  return (
+    <Link className="normalized-method-link" to={getMethodologyRoute(anchorId)}>
+      {children}
+    </Link>
+  );
+}
+
+function ClaimTypeLink({ claimType }: { claimType: ClaimType }) {
+  return (
+    <Link className="normalized-method-link" to={getMethodologyRoute(getClaimTypeAnchorId(claimType))}>
+      {CLAIM_TYPE_LABELS[claimType]}
+    </Link>
+  );
 }
 
 function isDefined<Value>(value: Value | undefined): value is Value {
@@ -107,11 +340,25 @@ function getCanonicalScenarios(researchStyle: ResearchStyle): SharedScenario[] {
 function ResearchStatus({ researchStyle }: { researchStyle: ResearchStyle }) {
   return (
     <div className="normalized-status-list" aria-label="Research record status">
-      <span>{formatResearchLabel(researchStyle.maturity)}</span>
-      <span>{formatResearchLabel(researchStyle.productionReadiness)}</span>
+      <span>{MATURITY_LABELS[researchStyle.maturity]}</span>
+      <span>{PRODUCTION_READINESS_LABELS[researchStyle.productionReadiness]}</span>
       <span>{researchStyle.eras.join(" / ")}</span>
-      <span>{formatResearchLabel(researchStyle.review.contentStatus)}</span>
+      <Link to={getMethodologyRoute(getContentStatusAnchorId(researchStyle.review.contentStatus))}>
+        {CONTENT_STATUS_LABELS[researchStyle.review.contentStatus]}
+      </Link>
     </div>
+  );
+}
+
+function ClaimNote({ claimId, researchStyle }: { claimId: string; researchStyle: ResearchStyle }) {
+  const claim = researchStyle.claims.find(({ id }) => id === claimId);
+
+  if (!claim) return null;
+
+  return (
+    <small className="normalized-claim-note">
+      Claim type: <ClaimTypeLink claimType={claim.claimType} />
+    </small>
   );
 }
 
@@ -121,7 +368,7 @@ function NormalizedOverview({ researchStyle }: { researchStyle: ResearchStyle })
       <article className="normalized-card normalized-card-featured">
         <span className="normalized-card-kicker">Definition</span>
         <p>{researchStyle.definition.text}</p>
-        <small>Research claim: {researchStyle.definition.claimId}</small>
+        <ClaimNote claimId={researchStyle.definition.claimId} researchStyle={researchStyle} />
       </article>
       <article className="normalized-card">
         <span className="normalized-card-kicker">Core philosophy</span>
@@ -142,7 +389,10 @@ function NormalizedOverview({ researchStyle }: { researchStyle: ResearchStyle })
       <article className="normalized-card normalized-card-status">
         <span className="normalized-card-kicker">Research status</span>
         <ResearchStatus researchStyle={researchStyle} />
-        <small>Updated {researchStyle.version.updatedAt}</small>
+        <small>
+          <MethodologyLink anchorId={getVersionFieldAnchorId("updatedAt")}>Updated</MethodologyLink>{" "}
+          {researchStyle.version.updatedAt}
+        </small>
       </article>
     </div>
   );
@@ -151,17 +401,17 @@ function NormalizedOverview({ researchStyle }: { researchStyle: ResearchStyle })
 function NormalizedVisualDNA({ researchStyle }: { researchStyle: ResearchStyle }) {
   return (
     <div className="normalized-dna-grid">
-      {(Object.keys(visualDNADimensionLabels) as VisualDNADimension[]).map((dimension) => {
+      {VISUAL_DNA_DIMENSIONS.map((dimension) => {
         const signal = researchStyle.visualDNA[dimension];
 
         return (
           <article className="normalized-dna-card" key={dimension}>
             <div className="normalized-dna-heading">
-              <span>{visualDNADimensionLabels[dimension]}</span>
-              <strong>{formatResearchLabel(signal.level)}</strong>
+              <span>{VISUAL_DNA_LABELS[dimension]}</span>
+              <strong>{DIMENSION_LEVEL_LABELS[signal.level]}</strong>
             </div>
             <p>{signal.reason}</p>
-            <small>Claim: {signal.claimId}</small>
+            <ClaimNote claimId={signal.claimId} researchStyle={researchStyle} />
           </article>
         );
       })}
@@ -186,8 +436,9 @@ function NormalizedImplementation({ researchStyle, style }: { researchStyle: Res
       <article className="normalized-card normalized-implementation-note">
         <span className="normalized-card-kicker">Research → engineering</span>
         <p>
-          This is the current local visual specimen for the normalized record. Its tokens and renderer show one
-          implementation of the direction; they are not an official definition of the style.
+          This is the current local visual specimen for the normalized record. Its tokens and renderer show one{" "}
+          <MethodologyLink anchorId={getResearchLayerAnchorId("demo-implementation")}>demo implementation</MethodologyLink>{" "}
+          of the direction; they are not an official definition of the style.
         </p>
         <div className="normalized-implementation-meta">
           <span>Renderer: {researchStyle.legacyRenderer.rendererId}</span>
@@ -200,7 +451,7 @@ function NormalizedImplementation({ researchStyle, style }: { researchStyle: Res
           {tokens.map(([label, value]) => (
             <div key={label}>
               <dt>{label}</dt>
-              <dd>{value}</dd>
+              <dd>{withBreakOpportunities(value)}</dd>
             </div>
           ))}
         </dl>
@@ -249,14 +500,23 @@ function NormalizedDetailList({ label, values }: { label: string; values: readon
 function NormalizedEvidenceTrail({
   claimType,
   evidence,
+  sources,
 }: {
-  claimType: string;
+  claimType: ClaimType;
   evidence: readonly string[];
+  sources: readonly ResearchSource[];
 }) {
+  const evidenceTitles = evidence.map((sourceId) => {
+    const source = sources.find(({ id }) => id === sourceId);
+
+    if (!source) return sourceId;
+    return source.publisher ? `${source.publisher}: ${source.title}` : source.title;
+  });
+
   return (
     <div className="normalized-evidence-trail">
-      <span>Claim type: {formatResearchLabel(claimType)}</span>
-      <span>{evidence.length > 0 ? `Evidence: ${evidence.join(", ")}` : "Evidence: not recorded"}</span>
+      <span>Claim type: <ClaimTypeLink claimType={claimType} /></span>
+      <span>{evidenceTitles.length > 0 ? `Evidence: ${evidenceTitles.join("; ")}` : "Evidence: not recorded"}</span>
     </div>
   );
 }
@@ -264,23 +524,37 @@ function NormalizedEvidenceTrail({
 function NormalizedEvaluationCard({
   criterion,
   evaluation,
+  sources,
 }: {
   criterion: CoreEvaluationCriterion;
   evaluation: ResearchStyle["evaluations"][CoreEvaluationCriterion];
+  sources: readonly ResearchSource[];
 }) {
   const isNotEvaluated = evaluation.level === "not-evaluated";
 
   return (
     <article className={`normalized-card normalized-evaluation-card${isNotEvaluated ? " is-not-evaluated" : ""}`}>
       <div className="normalized-dna-heading">
-        <span>{evaluationLabels[criterion]}</span>
-        <strong>{formatResearchLabel(evaluation.level)}</strong>
+        <Link className="normalized-method-link" to={getMethodologyRoute(getCriterionAnchorId(criterion))}>
+          {CRITERION_LABELS[criterion]}
+        </Link>
+        <strong>
+          <MethodologyLink
+            anchorId={evaluation.criterion === "implementation-complexity"
+              ? getComplexityLevelAnchorId(evaluation.level)
+              : getEvaluationLevelAnchorId(evaluation.level)}
+          >
+            {evaluation.criterion === "implementation-complexity"
+              ? COMPLEXITY_LEVEL_LABELS[evaluation.level]
+              : EVALUATION_LEVEL_LABELS[evaluation.level]}
+          </MethodologyLink>
+        </strong>
       </div>
       <p>{evaluation.reason}</p>
       <NormalizedDetailList label="Strengths" values={evaluation.strengths} />
       <NormalizedDetailList label="Risks" values={evaluation.risks} />
       <NormalizedDetailList label="Conditions" values={evaluation.conditions} />
-      <NormalizedEvidenceTrail claimType={evaluation.claimType} evidence={evaluation.evidence} />
+      <NormalizedEvidenceTrail claimType={evaluation.claimType} evidence={evaluation.evidence} sources={sources} />
     </article>
   );
 }
@@ -293,26 +567,44 @@ function NormalizedEvaluation({ researchStyle }: { researchStyle: ResearchStyle 
           criterion={criterion}
           evaluation={researchStyle.evaluations[criterion]}
           key={criterion}
+          sources={researchStyle.sources}
         />
       ))}
     </div>
   );
 }
 
-function NormalizedProductFitCard({ fit }: { fit: ProductFit }) {
+function NormalizedProductFitCard({
+  fit,
+  researchStyle,
+}: {
+  fit: ProductFit;
+  researchStyle: ResearchStyle;
+}) {
   const isNotEvaluated = fit.level === "not-evaluated";
 
   return (
     <article className={`normalized-card normalized-fit-card${isNotEvaluated ? " is-not-evaluated" : ""}`}>
       <div className="normalized-dna-heading">
-        <span>{productTypeLabels[fit.productType]}</span>
-        <strong>{formatResearchLabel(fit.level)}</strong>
+        <MethodologyLink anchorId={getProductContextAnchorId(fit.productType)}>
+          {PRODUCT_TYPE_LABELS[fit.productType]}
+        </MethodologyLink>
+        <strong>
+          <MethodologyLink anchorId={getProductFitLevelAnchorId(fit.level)}>
+            {PRODUCT_FIT_LEVEL_LABELS[fit.level]}
+          </MethodologyLink>
+        </strong>
       </div>
       <p>{fit.reason}</p>
       <NormalizedDetailList label="Strengths" values={fit.strengths} />
       <NormalizedDetailList label="Risks" values={fit.risks} />
       <NormalizedDetailList label="Conditions" values={fit.conditions} />
-      <NormalizedEvidenceTrail claimType={fit.claimType} evidence={fit.evidence} />
+      <NormalizedEvidenceTrail claimType={fit.claimType} evidence={fit.evidence} sources={researchStyle.sources} />
+      {isNotEvaluated ? null : (
+        <Link className="normalized-related-cta" to={getCompareHref([researchStyle.id], fit.productType)}>
+          Compare in this context <span aria-hidden="true">→</span>
+        </Link>
+      )}
     </article>
   );
 }
@@ -324,7 +616,9 @@ function NormalizedProductFit({ researchStyle }: { researchStyle: ResearchStyle 
         Fit is contextual: these records explain conditions and evidence rather than declaring a universal winner.
       </p>
       <div className="normalized-product-fit-grid">
-        {researchStyle.productFit.map((fit) => <NormalizedProductFitCard fit={fit} key={fit.productType} />)}
+        {researchStyle.productFit.map((fit) => (
+          <NormalizedProductFitCard fit={fit} key={fit.productType} researchStyle={researchStyle} />
+        ))}
       </div>
     </>
   );
@@ -354,17 +648,23 @@ function NormalizedRelationships({ researchStyle }: { researchStyle: ResearchSty
         return (
           <article className="normalized-card normalized-related-card" key={relationship.id}>
             <div className="normalized-dna-heading">
-              <span>{formatResearchLabel(relationship.type)}</span>
+              <span>{RELATIONSHIP_TYPE_LABELS[relationship.type]}</span>
               <strong>{target.name}</strong>
             </div>
             <p>{relationship.explanation}</p>
             <NormalizedEvidenceTrail
               claimType={relationship.claimType}
               evidence={relationship.sourceIds}
+              sources={researchStyle.sources}
             />
-            <Link className="normalized-related-cta" to={getStyleRoute(target.slug)}>
-              Open {target.name} dossier <span aria-hidden="true">→</span>
-            </Link>
+            <div className="normalized-related-actions">
+              <Link className="normalized-related-cta" to={getStyleRoute(target.slug)}>
+                Open {target.name} dossier <span aria-hidden="true">→</span>
+              </Link>
+              <Link className="normalized-related-cta" to={getCompareHref([researchStyle.id, target.id])}>
+                Compare side by side <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </article>
         );
       })}
@@ -385,16 +685,29 @@ function NormalizedSourceCard({
     <article className="normalized-card normalized-source-card">
       <div className="normalized-source-heading">
         <div>
-          <span className="normalized-card-kicker">{formatResearchLabel(source.type)}</span>
+          <Link className="normalized-card-kicker normalized-method-link" to={getMethodologyRoute(getSourceTypeAnchorId(source.type))}>
+            {SOURCE_TYPE_LABELS[source.type]}
+          </Link>
           <h4>{source.title}</h4>
         </div>
-        <span className="normalized-source-review">{formatResearchLabel(source.review.reviewStatus)}</span>
+        <span className="normalized-source-review">{REVIEW_STATUS_LABELS[source.review.reviewStatus]}</span>
       </div>
       <div className="normalized-source-meta">
         {source.publisher ? <span>{source.publisher}</span> : null}
         {source.retrievedAt ? <span>Retrieved {source.retrievedAt}</span> : null}
-        {source.url ? <a href={source.url} rel="noreferrer" target="_blank">Open source</a> : null}
-        {source.localReference ? <code>{source.localReference}</code> : null}
+        {source.url ? (
+          <a
+            aria-label={`View source: ${source.title} (opens in a new tab)`}
+            className="normalized-source-link"
+            href={source.url}
+            rel="noreferrer"
+            target="_blank"
+          >
+            View source
+            <FontAwesomeIcon name="arrow-up-right-from-square" size={11} />
+          </a>
+        ) : null}
+        {source.localReference ? <code>{withBreakOpportunities(source.localReference)}</code> : null}
       </div>
       {source.notes ? <p>{source.notes}</p> : null}
       <NormalizedDetailList label="Limitations" values={source.limitations} />
@@ -475,7 +788,7 @@ function NormalizedDossierSections({ researchStyle, style }: { researchStyle: Re
       <div className="normalized-dossier-intro">
         <div>
           <span className="normalized-card-kicker">Spec 3 normalized record</span>
-          <h3>Research contract</h3>
+          <h2>Research contract</h2>
         </div>
         <p>Research facts stay separate from the visual renderer so the same direction can be compared fairly.</p>
       </div>
@@ -535,6 +848,24 @@ function NormalizedDossierSections({ researchStyle, style }: { researchStyle: Re
         <div className="normalized-scenario-grid">
           {scenarios.map((scenario) => <NormalizedScenario key={scenario.id} scenario={scenario} />)}
         </div>
+        <figure className="normalized-live-specimen">
+          <figcaption>
+            <span className="normalized-card-kicker">Live specimen</span>
+            <span>The dashboard scenario rendered in {researchStyle.name}. Compare uses the same content for every direction.</span>
+          </figcaption>
+          <SpecimenBoundary>
+            <Suspense fallback={<div className="normalized-live-specimen-loading" role="status">Loading specimen...</div>}>
+              <DashboardSpecimen
+                headingLevel={4}
+                label={`${researchStyle.name} dashboard specimen`}
+                styleId={researchStyle.id}
+              />
+            </Suspense>
+          </SpecimenBoundary>
+        </figure>
+        <Link className="normalized-related-cta normalized-section-cta" to={getCompareHref([researchStyle.id])}>
+          See the dashboard scenario rendered next to other directions in Compare <span aria-hidden="true">→</span>
+        </Link>
       </section>
 
       <section className="normalized-section" id={`normalized-${style.id}-evaluation`} aria-labelledby={`normalized-${style.id}-evaluation-title`}>
@@ -584,24 +915,74 @@ function NormalizedDossierSections({ researchStyle, style }: { researchStyle: Re
   );
 }
 
-function QuickFacts({ style }: { style: DesignStyle }) {
+const bestFitLevels = new Set<ProductFitLevel>(["excellent", "high"]);
+const selectiveFitLevels = new Set<ProductFitLevel>(["use-selectively"]);
+const avoidFitLevels = new Set<ProductFitLevel>(["not-recommended", "low"]);
+
+function listFitContexts(researchStyle: ResearchStyle, levels: ReadonlySet<ProductFitLevel>, limit: number) {
+  const names = researchStyle.productFit
+    .filter(({ level }) => levels.has(level))
+    .slice(0, limit)
+    .map(({ productType }) => PRODUCT_TYPE_LABELS[productType]);
+
+  if (names.length === 0) return null;
+
+  return names.map((name, index) => (
+    <span key={name}>
+      {keepHyphenatedWordsWhole(name)}
+      {index < names.length - 1 ? ", " : ""}
+    </span>
+  ));
+}
+
+/** A name such as "E-commerce" never breaks at its hyphen; names still wrap between words. */
+function keepHyphenatedWordsWhole(name: string) {
+  return name.split(/(\s+)/).map((part, index) =>
+    part.includes("-") ? <span className="nowrap" key={index}>{part}</span> : part,
+  );
+}
+
+/** Allows a line break after "/" and "," so token values and paths never break inside a word. */
+function withBreakOpportunities(value: string) {
+  return value.split(/(?<=[/,])/).map((part, index) => (
+    <span key={index}>
+      {part}
+      <wbr />
+    </span>
+  ));
+}
+
+function QuickFacts({ researchStyle, style }: { researchStyle?: ResearchStyle; style: DesignStyle }) {
+  const isEvaluated = researchStyle?.productFit.some(({ level }) => level !== "not-evaluated") ?? false;
+  const fitFact = (levels: ReadonlySet<ProductFitLevel>, emptyText: string): ReactNode => {
+    if (!researchStyle || !isEvaluated) return "Not evaluated yet";
+    return listFitContexts(researchStyle, levels, 3) ?? emptyText;
+  };
+  const classification = researchStyle
+    ? researchStyle.classifications.map((value) => CLASSIFICATION_LABELS[value]).join(", ")
+    : formatClassification(style);
+
   return (
     <div className="quick-facts">
-      <article>
-        <span>Best for</span>
-        <p>{style.recommendedFor.slice(0, 3).join(", ")}</p>
-      </article>
-      <article>
-        <span>Avoid for</span>
-        <p>{style.avoidFor.slice(0, 2).join(", ")}</p>
-      </article>
-      <article>
+      <article className="quick-facts-note">
         <span>Research note</span>
         <p>{style.summary}</p>
       </article>
       <article>
+        <span>Best for</span>
+        <p>{fitFact(bestFitLevels, "No high-fit context; use as an accent")}</p>
+      </article>
+      <article>
+        <span>Use selectively for</span>
+        <p>{fitFact(selectiveFitLevels, "No selective-use context recorded")}</p>
+      </article>
+      <article>
+        <span>Avoid as the full system for</span>
+        <p>{fitFact(avoidFitLevels, "No low-fit context recorded")}</p>
+      </article>
+      <article>
         <span>Classification</span>
-        <p>{formatClassification(style)}</p>
+        <p>{classification}</p>
       </article>
     </div>
   );
@@ -810,69 +1191,64 @@ function TabContent({ className = "", style }: { className?: string; style: Desi
 
   return (
     <div className={`dossier-content dossier-content-stacked ${className}`}>
-      {tabs.map((tab) => (
-        <section className={`dossier-section dossier-section-${tab.id}`} id={`dossier-${style.id}-${tab.id}`} key={tab.id}>
-          <h3 className="dossier-section-title">{tab.label}</h3>
-          {sectionContent[tab.id]}
+      {referenceSections.map((section) => (
+        <section className={`dossier-section dossier-section-${section.id}`} id={`dossier-${style.id}-${section.id}`} key={section.id}>
+          <h3 className="dossier-section-title">{section.label}</h3>
+          {sectionContent[section.id]}
         </section>
       ))}
     </div>
   );
 }
 
-export function ResearchDossier({ activeMode, style }: { activeMode: "fast" | "deep" | "compare"; style: DesignStyle }) {
-  const [activeTab, setActiveTab] = useState<DossierTab>("overview");
-  const visibleTab = activeMode === "compare" ? "tokens" : activeTab;
+export function ResearchDossier({ style }: { style: DesignStyle }) {
   const researchStyle = normalizedResearchStyles.find(({ id }) => id === style.id);
+  const [historicalMovement] = getMovementsForStyle(evolutionDataset, style.id);
+  const [sectionLinks] = useState(() => getSectionLinks(style.id, Boolean(researchStyle)));
   const renderTab = (className?: string) => <TabContent className={className} style={style} />;
   const Renderer = styleRendererMap[style.id] ?? DefaultDossier;
-
-  const handleTabClick = (tabId: DossierTab) => {
-    setActiveTab(tabId);
-    const target = document.getElementById(`dossier-${style.id}-${tabId}`);
-    if (!target) return;
-
-    const headerOffset = window.matchMedia("(max-width: 640px)").matches ? 174 : 136;
-    window.scrollTo({
-      behavior: "smooth",
-      top: target.getBoundingClientRect().top + window.scrollY - headerOffset,
-    });
-  };
 
   return (
     <section className={`dossier-panel dossier-style-${style.id}`} aria-labelledby="dossier-title">
       <div className="dossier-header">
         <div>
           <p>Research dossier</p>
-          <h2 id="dossier-title">{style.name}</h2>
+          <h1 id="dossier-title" tabIndex={-1}>{style.name}</h1>
         </div>
-        <div className="style-tags">
-          {style.tags.slice(0, 3).map((tag) => (
-            <span key={tag}>{tag}</span>
-          ))}
+        <div className="dossier-header-side">
+          <div className="style-tags">
+            {style.tags.slice(0, 3).map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          <div className="dossier-header-actions">
+            <Link className="dossier-action is-primary" to={getCompareHref([style.id])}>
+              Start a comparison
+            </Link>
+            <Link className="dossier-action" to={getEvolutionRoute(historicalMovement?.id)}>
+              {historicalMovement ? "Historical context" : "Visual history"}
+            </Link>
+          </div>
         </div>
       </div>
 
-      <QuickFacts style={style} />
+      <QuickFacts researchStyle={researchStyle} style={style} />
+
+      <DossierSectionNav links={sectionLinks} />
 
       {researchStyle ? <NormalizedDossierSections researchStyle={researchStyle} style={style} /> : null}
 
-      <div className="dossier-tabs" role="tablist" aria-label="Dossier sections">
-        {tabs.map((tab) => (
-          <button
-            aria-selected={visibleTab === tab.id}
-            className={visibleTab === tab.id ? "is-active" : ""}
-            key={tab.id}
-            onClick={() => handleTabClick(tab.id)}
-            role="tab"
-            type="button"
-          >
-            {tab.label}
-          </button>
-        ))}
+      <div className="normalized-dossier-intro dossier-reference-intro" id={`dossier-${style.id}-reference`}>
+        <div>
+          <span className="normalized-card-kicker">Implementation reference</span>
+          <h2>Visual reference</h2>
+        </div>
+        <p>
+          A local scene built for this project. It demonstrates {style.name}; it does not define the style.
+        </p>
       </div>
 
-      <Renderer renderTab={renderTab} style={style} visibleTab={visibleTab} />
+      <Renderer renderTab={renderTab} style={style} />
     </section>
   );
 }
