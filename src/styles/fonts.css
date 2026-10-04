@@ -85,6 +85,7 @@
   --font-inter: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
   --font-ibm-plex: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-ibm-mono: "IBM Plex Mono", "Roboto Mono", ui-monospace, monospace;
+  --font-mono: var(--font-ibm-mono);
   --font-space-grotesk: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-newsreader: "Newsreader Variable", Newsreader, Georgia, serif;
   --font-roboto: "Roboto Variable", Roboto, ui-sans-serif, system-ui, sans-serif;

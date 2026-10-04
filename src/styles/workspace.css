@@ -10,6 +10,8 @@
 @import "./renderers/neumorphism.css";
 @import "./renderers/claymorphism.css";
 @import "./renderers/skeuomorphism.css";
+@import "./renderers/flat-design.css";
+@import "./renderers/glassmorphism.css";
 
 .app-header {
 	grid-template-columns: auto minmax(0, 1fr) minmax(260px, 360px);
@@ -504,4 +506,22 @@
 	.dossier-tabs ol {
 		gap: 16px;
 	}
+}
+
+/* Keyboard hints and source paths use the bundled mono face, not each platform's generic monospace. */
+.search-trigger kbd,
+.command-key-hint kbd,
+.normalized-source-meta code {
+	font-family: var(--font-mono);
+}
+
+/* The Neumorphism catalog label keeps 4.5:1 on its soft surface. */
+.preview-neumorphism {
+	color: #5b6b82;
+}
+
+/* The token strip scrolls sideways, so it takes keyboard focus in every engine. */
+.color-token-list:focus-visible {
+	outline: 2px solid var(--dossier-accent-text, var(--dossier-ink, var(--accent)));
+	outline-offset: 2px;
 }

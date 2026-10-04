@@ -368,6 +368,7 @@
   position: relative;
   min-inline-size: 0;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: var(--ds-panel-pad);
   border: var(--ds-panel-border);
   border-radius: var(--ds-panel-radius);
