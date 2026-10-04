@@ -6,6 +6,9 @@ function chunkFor(id: string): string | undefined {
 
   if (/\/node_modules\/(react|react-dom|scheduler|react-router)\//.test(path)) return "react";
   if (/\/node_modules\/(gsap|@gsap)\//.test(path)) return "gsap";
+  // Icons are shared by the entry and lazy chunks; their own chunk keeps lazy chunks
+  // from listing the entry as a dependency to preload again.
+  if (path.includes("/src/components/icons/") || path.includes("/src/assets/icons/")) return "icons";
   // Normalized research records: shared by every route, versioned apart from UI code.
   if (path.includes("/src/domain/research/data/")) return "research-data";
 
