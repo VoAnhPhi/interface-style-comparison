@@ -1,0 +1,2172 @@
+/*
+ * Same-context Dashboard specimen (S3-CMP-004).
+ *
+ * Every style renders the same canonical dashboard markup from
+ * `DashboardSpecimen.tsx`. A treatment, keyed by `data-style`, may change
+ * typography, color, surfaces, borders, radius, shadow, spacing and density,
+ * decoration, and subtle motion. It never changes content, data, order, or
+ * tasks (EVALUATION_AND_TESTING_RULES.md section 3).
+ *
+ * Layout responds to the specimen's own width through the `dash-specimen`
+ * container, so two or three specimens side by side reflow identically.
+ * The container is the root article, which has no padding or border, so the
+ * same column width triggers the same breakpoints in every treatment.
+ *
+ * Every selector starts with `.dash-specimen` so the global element rules in
+ * App.css (for example `table`, `th:first-child`, `td`) never leak in,
+ * whatever order the stylesheets load in.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Baseline tokens: the app's own neutral tokens (App.css :root), used  */
+/* as-is by any style id without a dedicated treatment.                */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen {
+  --ds-font: var(--font-inter);
+  --ds-display: var(--font-inter);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: var(--text, #101828);
+  --ds-muted: var(--muted, #64748b);
+  --ds-focus: var(--accent, #255fe8);
+  --ds-frame-bg: var(--bg, #f7f9fc);
+  --ds-frame-border: 1px solid var(--line, #dbe2ec);
+  --ds-frame-radius: var(--radius, 8px);
+  --ds-frame-shadow: none;
+  --ds-pad: clamp(14px, 5cqi, 24px);
+  --ds-gap: clamp(16px, 4.5cqi, 22px);
+  --ds-title-font: var(--ds-display);
+  --ds-title-size: clamp(1.125rem, 0.95rem + 1.6cqi, 1.5rem);
+  --ds-title-weight: 700;
+  --ds-title-tracking: -0.015em;
+  --ds-title-ink: var(--ds-ink);
+  --ds-goal-font: var(--ds-font);
+  --ds-goal-ink: var(--ds-muted);
+  --ds-label-font: var(--ds-font);
+  --ds-label-size: 0.8125rem;
+  --ds-label-weight: 600;
+  --ds-label-tracking: 0;
+  --ds-label-case: none;
+  --ds-label-ink: var(--ds-muted);
+  --ds-section-font: var(--ds-font);
+  --ds-section-size: 1rem;
+  --ds-section-weight: 650;
+  --ds-section-tracking: 0;
+  --ds-section-case: none;
+  --ds-section-ink: var(--ds-ink);
+  --ds-kpi-gap: 12px;
+  --ds-kpi-bg: var(--surface, #ffffff);
+  --ds-kpi-border: 1px solid var(--line, #dbe2ec);
+  --ds-kpi-radius: var(--radius, 8px);
+  --ds-kpi-shadow: none;
+  --ds-kpi-pad: 12px 14px;
+  --ds-kpi-ink: var(--ds-ink);
+  --ds-kpi-label-ink: var(--ds-label-ink);
+  --ds-value-font: var(--ds-display);
+  --ds-value-size: clamp(1.25rem, 1rem + 1.8cqi, 1.75rem);
+  --ds-value-weight: 700;
+  --ds-value-tracking: -0.02em;
+  --ds-control-height: 40px;
+  --ds-control-bg: var(--surface, #ffffff);
+  --ds-control-ink: var(--ds-ink);
+  --ds-control-border: 1px solid #7c8798;
+  --ds-control-radius: var(--radius, 8px);
+  --ds-control-shadow: none;
+  --ds-button-radius: var(--ds-control-radius);
+  --ds-button-weight: 650;
+  --ds-button-tracking: 0;
+  --ds-button-case: none;
+  --ds-primary-bg: var(--accent, #255fe8);
+  --ds-primary-ink: #ffffff;
+  --ds-primary-border: 1px solid transparent;
+  --ds-primary-shadow: none;
+  --ds-secondary-bg: var(--surface, #ffffff);
+  --ds-secondary-ink: var(--ds-ink);
+  --ds-secondary-border: var(--ds-control-border);
+  --ds-secondary-shadow: none;
+  --ds-panel-bg: var(--surface, #ffffff);
+  --ds-panel-border: 1px solid var(--line, #dbe2ec);
+  --ds-panel-radius: var(--radius, 8px);
+  --ds-panel-shadow: none;
+  --ds-panel-pad: 0;
+  --ds-head-bg: transparent;
+  --ds-head-ink: var(--ds-label-ink);
+  --ds-row-line: 1px solid var(--line-soft, #e8edf5);
+  --ds-row-hover: var(--bg, #f7f9fc);
+  --ds-cell-pad-y: 11px;
+  --ds-cell-pad-x: 12px;
+  --ds-stack-pad: 12px 14px;
+  --ds-ink-cell: var(--ds-ink);
+  --ds-id-ink: var(--ds-muted);
+  --ds-date-ink: var(--ds-muted);
+  --ds-amount-font: var(--ds-font);
+  --ds-status-font: var(--ds-font);
+  --ds-status-radius: 999px;
+  --ds-status-border: 1px solid transparent;
+  --ds-status-weight: 600;
+  --ds-paid-bg: #ecfdf5;
+  --ds-paid-ink: #047857;
+  --ds-pending-bg: #fffbeb;
+  --ds-pending-ink: #b45309;
+  --ds-refunded-bg: #f1f5f9;
+  --ds-refunded-ink: #334155;
+  --ds-failed-bg: #fef2f2;
+  --ds-failed-ink: #b91c1c;
+  --ds-note-ink: var(--ds-muted);
+  --ds-motion: 160ms;
+  --ds-ease: ease-out;
+
+  container: dash-specimen / inline-size;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--ds-ink);
+  font-family: var(--ds-font);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.dash-specimen *,
+.dash-specimen *::before,
+.dash-specimen *::after {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared layout                                                        */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen .dash-specimen-frame {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--ds-gap);
+  min-inline-size: 0;
+  padding: var(--ds-pad);
+  border: var(--ds-frame-border);
+  border-radius: var(--ds-frame-radius);
+  background: var(--ds-frame-bg);
+  box-shadow: var(--ds-frame-shadow);
+  color: var(--ds-ink);
+}
+
+.dash-specimen .dash-specimen-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dash-specimen .dash-specimen-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 18px;
+  min-inline-size: 0;
+}
+
+.dash-specimen .dash-specimen-heading {
+  display: grid;
+  flex: 1 1 15rem;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.dash-specimen .dash-specimen-title {
+  margin: 0;
+  color: var(--ds-title-ink);
+  font-family: var(--ds-title-font);
+  font-size: var(--ds-title-size);
+  font-weight: var(--ds-title-weight);
+  letter-spacing: var(--ds-title-tracking);
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.dash-specimen .dash-specimen-goal {
+  margin: 0;
+  color: var(--ds-goal-ink);
+  font-family: var(--ds-goal-font);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.dash-specimen .dash-specimen-controls {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.dash-specimen .dash-specimen-field {
+  display: grid;
+  flex: 1 1 10.5rem;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.dash-specimen .dash-specimen-field label {
+  color: var(--ds-label-ink);
+  font-family: var(--ds-label-font);
+  font-size: var(--ds-label-size);
+  font-weight: var(--ds-label-weight);
+  letter-spacing: var(--ds-label-tracking);
+  line-height: 1.3;
+  text-transform: var(--ds-label-case);
+}
+
+.dash-specimen .dash-specimen-select-wrap {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.dash-specimen .dash-specimen-select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  min-height: var(--ds-control-height);
+  margin: 0;
+  padding: 0 40px 0 14px;
+  border: var(--ds-control-border);
+  border-radius: var(--ds-control-radius);
+  background: var(--ds-control-bg);
+  box-shadow: var(--ds-control-shadow);
+  color: var(--ds-control-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+
+.dash-specimen .dash-specimen-select-icon {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  color: var(--ds-control-ink);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.dash-specimen .dash-specimen-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--ds-control-height);
+  margin: 0;
+  padding: 6px 16px;
+  border: var(--ds-secondary-border);
+  border-radius: var(--ds-button-radius);
+  background: var(--ds-secondary-bg);
+  box-shadow: var(--ds-secondary-shadow);
+  color: var(--ds-secondary-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--ds-button-weight);
+  letter-spacing: var(--ds-button-tracking);
+  line-height: 1.2;
+  text-align: center;
+  text-transform: var(--ds-button-case);
+}
+
+.dash-specimen .dash-specimen-button.is-primary {
+  border: var(--ds-primary-border);
+  background: var(--ds-primary-bg);
+  box-shadow: var(--ds-primary-shadow);
+  color: var(--ds-primary-ink);
+}
+
+.dash-specimen .dash-specimen-section {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.dash-specimen .dash-specimen-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-inline-size: 0;
+}
+
+.dash-specimen .dash-specimen-section-title {
+  margin: 0;
+  color: var(--ds-section-ink);
+  font-family: var(--ds-section-font);
+  font-size: var(--ds-section-size);
+  font-weight: var(--ds-section-weight);
+  letter-spacing: var(--ds-section-tracking);
+  line-height: 1.3;
+  text-transform: var(--ds-section-case);
+}
+
+.dash-specimen .dash-specimen-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-kpi-gap);
+  margin: 0;
+  padding: 0;
+}
+
+.dash-specimen .dash-specimen-kpi {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: var(--ds-kpi-pad);
+  border: var(--ds-kpi-border);
+  border-radius: var(--ds-kpi-radius);
+  background: var(--ds-kpi-bg);
+  box-shadow: var(--ds-kpi-shadow);
+  color: var(--ds-kpi-ink);
+}
+
+.dash-specimen .dash-specimen-kpi dt {
+  margin: 0;
+  color: var(--ds-kpi-label-ink);
+  font-family: var(--ds-label-font);
+  font-size: var(--ds-label-size);
+  font-weight: var(--ds-label-weight);
+  letter-spacing: var(--ds-label-tracking);
+  line-height: 1.3;
+  overflow-wrap: break-word;
+  text-transform: var(--ds-label-case);
+}
+
+.dash-specimen .dash-specimen-kpi dd {
+  margin: 0;
+  color: inherit;
+  font-family: var(--ds-value-font);
+  font-size: var(--ds-value-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ds-value-weight);
+  letter-spacing: var(--ds-value-tracking);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+
+.dash-specimen .dash-specimen-table-wrap {
+  position: relative;
+  min-inline-size: 0;
+  overflow-x: auto;
+  padding: var(--ds-panel-pad);
+  border: var(--ds-panel-border);
+  border-radius: var(--ds-panel-radius);
+  background: var(--ds-panel-bg);
+  box-shadow: var(--ds-panel-shadow);
+}
+
+/* Table: self-contained, so it renders the same on every route. */
+.dash-specimen .dash-specimen-table {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  border-spacing: 0;
+  color: var(--ds-ink-cell);
+  font-size: 0.875rem;
+}
+
+.dash-specimen .dash-specimen-table th,
+.dash-specimen .dash-specimen-table td {
+  position: static;
+  left: auto;
+  z-index: auto;
+  padding: var(--ds-cell-pad-y) var(--ds-cell-pad-x);
+  border: 0;
+  border-bottom: var(--ds-row-line);
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.dash-specimen .dash-specimen-table thead th {
+  background: var(--ds-head-bg);
+  color: var(--ds-head-ink);
+  font-family: var(--ds-label-font);
+  font-size: 0.75rem;
+  font-weight: var(--ds-label-weight);
+  letter-spacing: var(--ds-label-tracking);
+  text-transform: var(--ds-label-case);
+  white-space: nowrap;
+}
+
+.dash-specimen .dash-specimen-table tbody tr:last-child > th,
+.dash-specimen .dash-specimen-table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+.dash-specimen .dash-specimen-table .is-numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dash-specimen .dash-specimen-table .dash-specimen-cell-id {
+  color: var(--ds-id-ink);
+  font-family: var(--ds-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-specimen .dash-specimen-table .dash-specimen-cell-customer {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.dash-specimen .dash-specimen-table .dash-specimen-cell-amount {
+  font-family: var(--ds-amount-font);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dash-specimen .dash-specimen-table .dash-specimen-cell-date {
+  color: var(--ds-date-ink);
+  white-space: nowrap;
+}
+
+.dash-specimen .dash-specimen-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  border: var(--ds-status-border);
+  border-radius: var(--ds-status-radius);
+  font-family: var(--ds-status-font);
+  font-size: 0.8125rem;
+  font-weight: var(--ds-status-weight);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.dash-specimen .dash-specimen-status[data-status="paid"] {
+  background: var(--ds-paid-bg);
+  color: var(--ds-paid-ink);
+}
+
+.dash-specimen .dash-specimen-status[data-status="pending"] {
+  background: var(--ds-pending-bg);
+  color: var(--ds-pending-ink);
+}
+
+.dash-specimen .dash-specimen-status[data-status="refunded"] {
+  background: var(--ds-refunded-bg);
+  color: var(--ds-refunded-ink);
+}
+
+.dash-specimen .dash-specimen-status[data-status="failed"] {
+  background: var(--ds-failed-bg);
+  color: var(--ds-failed-ink);
+}
+
+.dash-specimen .dash-specimen-note {
+  margin: 0;
+  color: var(--ds-note-ink);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.dash-specimen :focus-visible {
+  outline: 3px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .dash-specimen .dash-specimen-table tbody tr:hover {
+    background: var(--ds-row-hover);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Container breakpoints (identical for every treatment)                */
+/* ------------------------------------------------------------------ */
+
+@container dash-specimen (width < 760px) {
+  .dash-specimen .dash-specimen-heading,
+  .dash-specimen .dash-specimen-controls {
+    flex: 1 1 100%;
+  }
+
+  .dash-specimen .dash-specimen-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container dash-specimen (width < 340px) {
+  .dash-specimen .dash-specimen-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dash-specimen .dash-specimen-kpi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .dash-specimen .dash-specimen-button {
+    flex: 1 1 auto;
+  }
+
+  /* Every treatment gets the same three-line row at the narrowest width. */
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-status {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
+
+/*
+ * Below 600px the table keeps its semantics but each row becomes a wrapping
+ * block: customer and amount first, then ID, date, and status. Items wrap
+ * instead of overlapping when a treatment's type or chips run wide.
+ */
+@container dash-specimen (width < 600px) {
+  .dash-specimen .dash-specimen-table,
+  .dash-specimen .dash-specimen-table tbody {
+    display: block;
+  }
+
+  .dash-specimen .dash-specimen-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .dash-specimen .dash-specimen-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    row-gap: 0;
+    padding: var(--ds-stack-pad);
+    border-bottom: var(--ds-row-line);
+  }
+
+  /* A zero-height full-width item forces the second line. */
+  .dash-specimen .dash-specimen-table tr::after {
+    content: "";
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .dash-specimen .dash-specimen-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .dash-specimen .dash-specimen-table th,
+  .dash-specimen .dash-specimen-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-customer {
+    flex: 1 1 0;
+    min-width: 0;
+    order: 1;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-amount {
+    order: 2;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-id {
+    order: 4;
+    margin-top: 6px;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-date {
+    order: 5;
+    margin-top: 6px;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-date::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 0.25em;
+  }
+
+  .dash-specimen .dash-specimen-table .dash-specimen-cell-status {
+    order: 6;
+    margin-top: 6px;
+    margin-left: auto;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion: only CSS transitions, and only without a reduced-motion      */
+/* preference. Hover lifts and press shifts use transform; nothing      */
+/* loops and no layout properties animate.                              */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-specimen .dash-specimen-button,
+  .dash-specimen .dash-specimen-select,
+  .dash-specimen .dash-specimen-table tbody tr {
+    transition-duration: var(--ds-motion);
+    transition-property: transform, box-shadow, background-color, border-color, color, filter;
+    transition-timing-function: var(--ds-ease);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. Modern SaaS: soft cards, brand tint, indigo action, Inter.        */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="modern-saas"] {
+  --ds-ink: #0f172a;
+  --ds-muted: #475569;
+  --ds-focus: #4f46e5;
+  --ds-frame-bg:
+    radial-gradient(120% 70% at 100% 0%, rgba(79, 70, 229, 0.12), transparent 60%),
+    radial-gradient(90% 60% at 0% 0%, rgba(6, 182, 212, 0.1), transparent 55%),
+    #f8fafc;
+  --ds-frame-border: 1px solid rgba(15, 23, 42, 0.08);
+  --ds-frame-radius: 20px;
+  --ds-frame-shadow: 0 18px 50px rgba(15, 23, 42, 0.1);
+  --ds-title-tracking: -0.025em;
+  --ds-kpi-bg: #ffffff;
+  --ds-kpi-border: 1px solid rgba(15, 23, 42, 0.08);
+  --ds-kpi-radius: 16px;
+  --ds-kpi-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px rgba(15, 23, 42, 0.06);
+  --ds-kpi-pad: 16px 16px 15px;
+  --ds-value-tracking: -0.03em;
+  --ds-control-radius: 12px;
+  --ds-control-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --ds-primary-bg: linear-gradient(180deg, #5b53ee, #4f46e5);
+  --ds-primary-border: 1px solid #4338ca;
+  --ds-primary-shadow: 0 10px 22px rgba(79, 70, 229, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --ds-panel-border: 1px solid rgba(15, 23, 42, 0.08);
+  --ds-panel-radius: 16px;
+  --ds-panel-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px rgba(15, 23, 42, 0.06);
+  --ds-head-bg: #f8fafc;
+  --ds-row-line: 1px solid #eef2f7;
+  --ds-row-hover: #f5f7ff;
+  --ds-id-ink: #4f46e5;
+  --ds-refunded-bg: #eef2ff;
+  --ds-refunded-ink: #4338ca;
+  --ds-motion: 180ms;
+}
+
+.dash-specimen[data-style="modern-saas"] .dash-specimen-kpi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 16px;
+  left: 16px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, #4f46e5, #06b6d4);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="modern-saas"] .dash-specimen-button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="modern-saas"] .dash-specimen-button.is-primary:hover {
+    box-shadow: 0 14px 28px rgba(79, 70, 229, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Minimal / Clean: whitespace, hairlines, quiet type, no chrome.    */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="minimal-clean"] {
+  --ds-ink: #111827;
+  --ds-muted: #4b5563;
+  --ds-focus: #2563eb;
+  --ds-frame-bg: #ffffff;
+  --ds-frame-border: 1px solid rgba(17, 24, 39, 0.1);
+  --ds-frame-radius: 16px;
+  --ds-frame-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ds-pad: clamp(16px, 7cqi, 36px);
+  --ds-gap: clamp(22px, 6.5cqi, 36px);
+  --ds-title-weight: 600;
+  --ds-title-tracking: -0.01em;
+  --ds-label-weight: 500;
+  --ds-section-size: 0.9375rem;
+  --ds-section-weight: 600;
+  --ds-kpi-gap: 18px 28px;
+  --ds-kpi-bg: transparent;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 0;
+  --ds-kpi-pad: 14px 0 0;
+  --ds-value-weight: 600;
+  --ds-control-border: 1px solid #858d9b;
+  --ds-primary-bg: #2563eb;
+  --ds-primary-border: 1px solid #2563eb;
+  --ds-panel-bg: transparent;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 0;
+  --ds-row-line: 1px solid #e5e7eb;
+  --ds-row-hover: #f9fafb;
+  --ds-cell-pad-y: 14px;
+  --ds-cell-pad-x: 10px;
+  --ds-stack-pad: 14px 0;
+  --ds-status-weight: 500;
+  --ds-paid-bg: transparent;
+  --ds-paid-ink: #374151;
+  --ds-pending-bg: transparent;
+  --ds-pending-ink: #374151;
+  --ds-refunded-bg: transparent;
+  --ds-refunded-ink: #374151;
+  --ds-failed-bg: transparent;
+  --ds-failed-ink: #374151;
+  --ds-motion: 140ms;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-kpi {
+  border-top: 1px solid #e5e7eb;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-table thead th {
+  border-bottom-color: #d1d5db;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-table th:first-child,
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-table td:first-child {
+  padding-left: 0;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-table th:last-child,
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-table td:last-child {
+  padding-right: 0;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-status {
+  padding: 0;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-status[data-status="paid"] .fa-icon {
+  color: #15803d;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-status[data-status="pending"] .fa-icon {
+  color: #b45309;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-status[data-status="refunded"] .fa-icon {
+  color: #2563eb;
+}
+
+.dash-specimen[data-style="minimal-clean"] .dash-specimen-status[data-status="failed"] .fa-icon {
+  color: #b91c1c;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="minimal-clean"] .dash-specimen-button.is-secondary:hover {
+    background: #f9fafb;
+  }
+
+  .dash-specimen[data-style="minimal-clean"] .dash-specimen-button.is-primary:hover {
+    background: #1d4ed8;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Enterprise / Admin: compact IBM Plex rhythm, explicit dividers.   */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="enterprise-admin"] {
+  --ds-font: var(--font-ibm-plex);
+  --ds-display: var(--font-ibm-plex);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #293129;
+  --ds-muted: #5a6357;
+  --ds-focus: #1f6b5b;
+  --ds-frame-bg: #f5f3ef;
+  --ds-frame-border: 1px solid #d9d3c7;
+  --ds-frame-radius: 8px;
+  --ds-frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --ds-pad: clamp(10px, 3.2cqi, 16px);
+  --ds-gap: 12px;
+  --ds-title-size: clamp(1.0625rem, 0.95rem + 0.9cqi, 1.25rem);
+  --ds-title-weight: 650;
+  --ds-title-tracking: -0.01em;
+  --ds-label-size: 0.75rem;
+  --ds-label-weight: 600;
+  --ds-label-tracking: 0.04em;
+  --ds-label-case: uppercase;
+  --ds-section-size: 0.875rem;
+  --ds-section-weight: 650;
+  --ds-kpi-gap: 1px;
+  --ds-kpi-bg: #fffdf9;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 0;
+  --ds-kpi-pad: 10px 12px;
+  --ds-value-font: var(--font-ibm-mono);
+  --ds-value-size: clamp(1.0625rem, 0.95rem + 1cqi, 1.3125rem);
+  --ds-value-weight: 600;
+  --ds-value-tracking: -0.01em;
+  --ds-control-bg: #fffdf9;
+  --ds-control-border: 1px solid #8f8a7e;
+  --ds-control-radius: 6px;
+  --ds-button-weight: 600;
+  --ds-primary-bg: #1f6b5b;
+  --ds-primary-border: 1px solid #1a5c4e;
+  --ds-secondary-bg: #fffdf9;
+  --ds-panel-bg: #fffdf9;
+  --ds-panel-border: 1px solid #d9d3c7;
+  --ds-panel-radius: 6px;
+  --ds-head-bg: #efebe3;
+  --ds-head-ink: #4d564a;
+  --ds-row-line: 1px solid #e4dfd5;
+  --ds-row-hover: #f1ede4;
+  --ds-cell-pad-y: 7px;
+  --ds-cell-pad-x: 10px;
+  --ds-stack-pad: 9px 10px;
+  --ds-id-ink: #3f4a3d;
+  --ds-amount-font: var(--font-ibm-mono);
+  --ds-status-radius: 4px;
+  --ds-status-border: 1px solid currentColor;
+  --ds-paid-bg: #e3f1ea;
+  --ds-paid-ink: #1f6b5b;
+  --ds-pending-bg: #fbf0d9;
+  --ds-pending-ink: #7a4f00;
+  --ds-refunded-bg: #e8eef5;
+  --ds-refunded-ink: #36506b;
+  --ds-failed-bg: #f9e1de;
+  --ds-failed-ink: #a3271b;
+  --ds-motion: 120ms;
+  font-size: 0.875rem;
+}
+
+.dash-specimen[data-style="enterprise-admin"] .dash-specimen-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #d9d3c7;
+}
+
+/* A bordered KPI strip: the 1px grid gap shows the divider color. */
+.dash-specimen[data-style="enterprise-admin"] .dash-specimen-kpis {
+  overflow: hidden;
+  border: 1px solid #d9d3c7;
+  border-radius: 6px;
+  background: #d9d3c7;
+}
+
+.dash-specimen[data-style="enterprise-admin"] .dash-specimen-table {
+  font-size: 0.8125rem;
+}
+
+.dash-specimen[data-style="enterprise-admin"] .dash-specimen-table tbody tr:nth-child(even) {
+  background: #faf7f1;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="enterprise-admin"] .dash-specimen-table tbody tr:hover {
+    background: var(--ds-row-hover);
+  }
+}
+
+.dash-specimen[data-style="enterprise-admin"] .dash-specimen-status {
+  padding: 1px 7px 1px 6px;
+  font-size: 0.75rem;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="enterprise-admin"] .dash-specimen-button.is-secondary:hover {
+    background: #f1ede4;
+  }
+
+  .dash-specimen[data-style="enterprise-admin"] .dash-specimen-button.is-primary:hover {
+    background: #1a5c4e;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Editorial / Portfolio: serif display, graphic rules, text CTA.    */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="editorial-portfolio"] {
+  --ds-font: var(--font-inter);
+  --ds-display: var(--font-newsreader);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #111111;
+  --ds-muted: #6b675f;
+  --ds-focus: #b42318;
+  --ds-frame-bg: #fafaf8;
+  --ds-frame-border: 1px solid #eae7e1;
+  --ds-frame-radius: 0;
+  --ds-pad: clamp(16px, 6.5cqi, 36px);
+  --ds-gap: clamp(22px, 6cqi, 34px);
+  --ds-title-size: clamp(1.625rem, 1.05rem + 3.6cqi, 2.375rem);
+  --ds-title-weight: 500;
+  --ds-title-tracking: -0.025em;
+  --ds-goal-font: var(--font-newsreader);
+  --ds-label-size: 0.6875rem;
+  --ds-label-weight: 600;
+  --ds-label-tracking: 0.12em;
+  --ds-label-case: uppercase;
+  --ds-section-font: var(--font-newsreader);
+  --ds-section-size: 1.3125rem;
+  --ds-section-weight: 500;
+  --ds-section-tracking: -0.01em;
+  --ds-kpi-gap: 20px clamp(16px, 5cqi, 32px);
+  --ds-kpi-bg: transparent;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 0;
+  --ds-kpi-pad: 12px 0 0;
+  --ds-value-font: var(--font-newsreader);
+  --ds-value-size: clamp(1.875rem, 1.25rem + 3.4cqi, 2.625rem);
+  --ds-value-weight: 400;
+  --ds-value-tracking: -0.03em;
+  --ds-control-bg: transparent;
+  --ds-control-border: 0;
+  --ds-control-radius: 0;
+  --ds-button-radius: 999px;
+  --ds-button-weight: 600;
+  --ds-button-tracking: 0.08em;
+  --ds-button-case: uppercase;
+  --ds-primary-bg: transparent;
+  --ds-primary-ink: #111111;
+  --ds-primary-border: 0;
+  --ds-secondary-bg: transparent;
+  --ds-secondary-border: 1px solid #111111;
+  --ds-panel-bg: transparent;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 0;
+  --ds-head-ink: #6b675f;
+  --ds-row-line: 1px solid #dcd7cd;
+  --ds-row-hover: #f3f1ec;
+  --ds-cell-pad-y: 14px;
+  --ds-cell-pad-x: 10px;
+  --ds-stack-pad: 14px 0;
+  --ds-status-weight: 500;
+  --ds-paid-bg: transparent;
+  --ds-paid-ink: #111111;
+  --ds-pending-bg: transparent;
+  --ds-pending-ink: #111111;
+  --ds-refunded-bg: transparent;
+  --ds-refunded-ink: #111111;
+  --ds-failed-bg: transparent;
+  --ds-failed-ink: #b42318;
+  --ds-motion: 220ms;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-frame {
+  border-top: 4px solid #111111;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-goal {
+  font-size: 1.0625rem;
+  font-style: italic;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-select {
+  padding-left: 0;
+  border-bottom: 1px solid #111111;
+  font-family: var(--font-newsreader);
+  font-size: 1.0625rem;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-select-icon {
+  right: 2px;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-kpi {
+  border-top: 1px solid #111111;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-kpi dt::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 2px;
+  margin-bottom: 10px;
+  background: #b42318;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table {
+  border-top: 2px solid #111111;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table th:first-child,
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table td:first-child {
+  padding-left: 0;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table th:last-child,
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table td:last-child {
+  padding-right: 0;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-table .dash-specimen-cell-customer {
+  font-family: var(--font-newsreader);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-status {
+  padding: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dash-specimen[data-style="editorial-portfolio"] .dash-specimen-button.is-primary {
+  padding-inline: 2px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="editorial-portfolio"] .dash-specimen-button.is-primary:hover {
+    color: #b42318;
+  }
+
+  .dash-specimen[data-style="editorial-portfolio"] .dash-specimen-button.is-secondary:hover {
+    background: #111111;
+    color: #fafaf8;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Glassmorphism: frosted panels over the forest gradient backdrop.  */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="glassmorphism"] {
+  --ds-font: var(--font-dm-sans);
+  --ds-display: var(--font-newsreader);
+  --ds-mono: var(--font-roboto-mono);
+  --ds-ink: #f2f6f3;
+  --ds-muted: rgba(242, 246, 243, 0.8);
+  --ds-focus: #f0c27b;
+  --ds-frame-bg:
+    radial-gradient(circle 64px at 92% 30%, #b8874b 0 63px, transparent 64px),
+    radial-gradient(circle 80px at 6% 80%, #5c8a72 0 79px, transparent 80px),
+    radial-gradient(circle at 84% 4%, rgba(210, 162, 95, 0.3), transparent 32%),
+    radial-gradient(circle at 46% 52%, rgba(79, 128, 111, 0.3), transparent 44%),
+    linear-gradient(145deg, #10241e 0%, #192f28 46%, #214e46 100%);
+  --ds-frame-border: 1px solid rgba(210, 162, 95, 0.26);
+  --ds-frame-radius: 24px;
+  --ds-frame-shadow: 0 24px 56px rgba(10, 29, 23, 0.28);
+  --ds-title-weight: 500;
+  --ds-title-size: clamp(1.375rem, 1.05rem + 2.4cqi, 1.875rem);
+  --ds-title-tracking: -0.01em;
+  --ds-label-font: var(--font-roboto-mono);
+  --ds-label-size: 0.6875rem;
+  --ds-label-weight: 500;
+  --ds-label-tracking: 0.08em;
+  --ds-label-case: uppercase;
+  --ds-label-ink: #ecc994;
+  --ds-section-font: var(--font-newsreader);
+  --ds-section-size: 1.1875rem;
+  --ds-section-weight: 500;
+  --ds-kpi-bg: linear-gradient(160deg, rgba(242, 246, 243, 0.14), rgba(242, 246, 243, 0.05)), rgba(9, 27, 21, 0.52);
+  --ds-kpi-border: 1px solid rgba(242, 246, 243, 0.2);
+  --ds-kpi-radius: 18px;
+  --ds-kpi-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px rgba(6, 20, 15, 0.24);
+  --ds-kpi-pad: 14px 16px;
+  --ds-value-font: var(--font-newsreader);
+  --ds-value-weight: 500;
+  --ds-value-tracking: -0.01em;
+  --ds-control-bg: rgba(10, 30, 24, 0.78);
+  --ds-control-ink: #f2f6f3;
+  --ds-control-border: 1px solid rgba(242, 246, 243, 0.52);
+  --ds-control-radius: 12px;
+  --ds-primary-bg: linear-gradient(180deg, #e3b673, #d2a25f);
+  --ds-primary-ink: #17241f;
+  --ds-primary-border: 1px solid rgba(255, 235, 200, 0.55);
+  --ds-primary-shadow: 0 10px 24px rgba(210, 162, 95, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  --ds-secondary-bg: linear-gradient(180deg, rgba(242, 246, 243, 0.14), rgba(242, 246, 243, 0.06)), rgba(9, 27, 21, 0.5);
+  --ds-secondary-ink: #f2f6f3;
+  --ds-secondary-border: 1px solid rgba(242, 246, 243, 0.4);
+  --ds-panel-bg: linear-gradient(170deg, rgba(242, 246, 243, 0.13), rgba(242, 246, 243, 0.04)), rgba(9, 27, 21, 0.56);
+  --ds-panel-border: 1px solid rgba(242, 246, 243, 0.18);
+  --ds-panel-radius: 18px;
+  --ds-panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 36px rgba(6, 20, 15, 0.26);
+  --ds-head-bg: rgba(242, 246, 243, 0.06);
+  --ds-head-ink: rgba(242, 246, 243, 0.8);
+  --ds-row-line: 1px solid rgba(242, 246, 243, 0.12);
+  --ds-row-hover: rgba(242, 246, 243, 0.07);
+  --ds-id-ink: #ecc994;
+  --ds-date-ink: rgba(242, 246, 243, 0.8);
+  --ds-status-border: 1px solid rgba(242, 246, 243, 0.2);
+  --ds-paid-bg: rgba(120, 149, 111, 0.28);
+  --ds-paid-ink: #d9eed0;
+  --ds-pending-bg: rgba(210, 162, 95, 0.22);
+  --ds-pending-ink: #f5d7a6;
+  --ds-refunded-bg: rgba(242, 246, 243, 0.12);
+  --ds-refunded-ink: #e6eee9;
+  --ds-failed-bg: rgba(232, 120, 104, 0.22);
+  --ds-failed-ink: #ffcdc5;
+  --ds-note-ink: rgba(242, 246, 243, 0.8);
+  --ds-motion: 220ms;
+  color-scheme: dark;
+}
+
+.dash-specimen[data-style="glassmorphism"] .dash-specimen-kpi,
+.dash-specimen[data-style="glassmorphism"] .dash-specimen-table-wrap,
+.dash-specimen[data-style="glassmorphism"] .dash-specimen-button.is-secondary {
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+.dash-specimen[data-style="glassmorphism"] .dash-specimen-select {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.dash-specimen[data-style="glassmorphism"] option {
+  background: #192f28;
+  color: #f2f6f3;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="glassmorphism"] .dash-specimen-button.is-secondary:hover {
+    background: linear-gradient(180deg, rgba(242, 246, 243, 0.2), rgba(242, 246, 243, 0.1)), rgba(9, 27, 21, 0.5);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="glassmorphism"] .dash-specimen-button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Without blur support, or when the viewer asks for less transparency, the panels turn solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dash-specimen[data-style="glassmorphism"] {
+    --ds-kpi-bg: rgba(16, 38, 31, 0.94);
+    --ds-panel-bg: rgba(16, 38, 31, 0.94);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dash-specimen[data-style="glassmorphism"] {
+    --ds-kpi-bg: #17322a;
+    --ds-panel-bg: #17322a;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Neo-brutalism: thick black borders, hard offsets, loud slabs.     */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="neo-brutalism"] {
+  --ds-font: var(--font-space-grotesk);
+  --ds-display: var(--font-space-grotesk);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #111111;
+  --ds-muted: #292524;
+  --ds-focus: #1d4ed8;
+  --ds-frame-bg: #fff7ed;
+  --ds-frame-border: 3px solid #111111;
+  --ds-frame-radius: 4px;
+  --ds-frame-shadow: 6px 6px 0 #111111;
+  --ds-title-weight: 800;
+  --ds-title-tracking: -0.02em;
+  --ds-label-font: var(--font-ibm-mono);
+  --ds-label-size: 0.75rem;
+  --ds-label-weight: 700;
+  --ds-label-tracking: 0.04em;
+  --ds-label-case: uppercase;
+  --ds-label-ink: #111111;
+  --ds-section-weight: 800;
+  --ds-section-tracking: 0.01em;
+  --ds-section-case: uppercase;
+  --ds-kpi-gap: 14px;
+  --ds-kpi-border: 3px solid #111111;
+  --ds-kpi-radius: 0;
+  --ds-kpi-shadow: 4px 4px 0 #111111;
+  --ds-value-weight: 800;
+  --ds-control-height: 44px;
+  --ds-control-border: 3px solid #111111;
+  --ds-control-radius: 0;
+  --ds-control-shadow: 3px 3px 0 #111111;
+  --ds-button-radius: 0;
+  --ds-button-weight: 800;
+  --ds-button-tracking: 0.02em;
+  --ds-button-case: uppercase;
+  --ds-primary-bg: #facc15;
+  --ds-primary-ink: #111111;
+  --ds-primary-border: 3px solid #111111;
+  --ds-primary-shadow: 4px 4px 0 #111111;
+  --ds-secondary-border: 3px solid #111111;
+  --ds-secondary-shadow: 4px 4px 0 #111111;
+  --ds-panel-border: 3px solid #111111;
+  --ds-panel-radius: 0;
+  --ds-panel-shadow: 6px 6px 0 #111111;
+  --ds-head-bg: #111111;
+  --ds-head-ink: #fff7ed;
+  --ds-row-line: 2px solid #111111;
+  --ds-row-hover: #fef3c7;
+  --ds-id-ink: #111111;
+  --ds-status-font: var(--font-ibm-mono);
+  --ds-status-weight: 700;
+  --ds-status-border: 2px solid #111111;
+  --ds-paid-bg: #ffffff;
+  --ds-paid-ink: #111111;
+  --ds-pending-bg: #facc15;
+  --ds-pending-ink: #111111;
+  --ds-refunded-bg: #60a5fa;
+  --ds-refunded-ink: #111111;
+  --ds-failed-bg: #fb7185;
+  --ds-failed-ink: #111111;
+  --ds-note-ink: #292524;
+  --ds-motion: 120ms;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-title {
+  line-height: 1.45;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-title-text {
+  padding: 0 6px;
+  background: #facc15;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: 3px 3px 0 #111111;
+  outline: 2px solid #111111;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-heading {
+  gap: 10px;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-kpi[data-kpi="orders"] {
+  background: #60a5fa;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-kpi[data-kpi="conversion"] {
+  background: #fb7185;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-kpi[data-kpi="transactions"] {
+  background: #d8b4fe;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-status {
+  text-transform: uppercase;
+}
+
+.dash-specimen[data-style="neo-brutalism"] .dash-specimen-button:active {
+  box-shadow: 1px 1px 0 #111111;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="neo-brutalism"] .dash-specimen-button:active {
+    transform: translate(3px, 3px);
+  }
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="neo-brutalism"] .dash-specimen-button.is-secondary:hover {
+    background: #fef3c7;
+  }
+
+  .dash-specimen[data-style="neo-brutalism"] .dash-specimen-button.is-primary:hover {
+    background: #fde047;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. Material / Fluent-like: tonal surfaces, elevation, Roboto roles.  */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="material-fluent"] {
+  --ds-font: var(--font-roboto);
+  --ds-display: var(--font-roboto);
+  --ds-mono: var(--font-roboto-mono);
+  --ds-ink: #1d1b20;
+  --ds-muted: #49454f;
+  --ds-focus: #6750a4;
+  --ds-frame-bg: #fef7ff;
+  --ds-frame-border: 1px solid #e7e0ec;
+  --ds-frame-radius: 16px;
+  --ds-frame-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+  --ds-title-size: clamp(1.25rem, 1rem + 1.8cqi, 1.5rem);
+  --ds-title-weight: 400;
+  --ds-title-tracking: 0;
+  --ds-label-size: 0.75rem;
+  --ds-label-weight: 500;
+  --ds-label-tracking: 0.03em;
+  --ds-section-weight: 500;
+  --ds-section-tracking: 0.01em;
+  --ds-kpi-bg: #ffffff;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 12px;
+  --ds-kpi-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --ds-kpi-pad: 16px;
+  --ds-value-size: clamp(1.375rem, 1.1rem + 1.8cqi, 2rem);
+  --ds-value-weight: 400;
+  --ds-value-tracking: 0;
+  --ds-control-height: 48px;
+  --ds-control-bg: #f3edf7;
+  --ds-control-border: 1px solid #79747e;
+  --ds-control-radius: 4px;
+  --ds-button-radius: 20px;
+  --ds-button-weight: 500;
+  --ds-button-tracking: 0.01em;
+  --ds-primary-bg: #6750a4;
+  --ds-primary-border: 1px solid #6750a4;
+  --ds-secondary-bg: #e8def8;
+  --ds-secondary-ink: #1d192b;
+  --ds-secondary-border: 1px solid #e8def8;
+  --ds-panel-bg: #f7f2fa;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 12px;
+  --ds-panel-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  --ds-head-ink: #49454f;
+  --ds-row-line: 1px solid #cac4d0;
+  --ds-row-hover: rgba(103, 80, 164, 0.08);
+  --ds-cell-pad-y: 13px;
+  --ds-cell-pad-x: 16px;
+  --ds-status-radius: 8px;
+  --ds-status-border: 1px solid #79747e;
+  --ds-status-weight: 500;
+  --ds-paid-bg: transparent;
+  --ds-paid-ink: #1d1b20;
+  --ds-pending-bg: transparent;
+  --ds-pending-ink: #1d1b20;
+  --ds-refunded-bg: transparent;
+  --ds-refunded-ink: #1d1b20;
+  --ds-failed-bg: #ffdad6;
+  --ds-failed-ink: #410e0b;
+  --ds-motion: 200ms;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Top app bar: the header bleeds to the frame edges on a tonal container. */
+.dash-specimen[data-style="material-fluent"] .dash-specimen-header {
+  margin: calc(var(--ds-pad) * -1) calc(var(--ds-pad) * -1) 0;
+  padding: calc(var(--ds-pad) + 4px) var(--ds-pad) var(--ds-pad);
+  border-radius: 15px 15px 0 0;
+  background: #f3edf7;
+}
+
+/* Outlined text field with a notched floating label. */
+.dash-specimen[data-style="material-fluent"] .dash-specimen-field {
+  position: relative;
+  margin-top: 8px;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-field label {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 10px;
+  padding: 0 4px;
+  background: #f3edf7;
+  color: #49454f;
+  line-height: 1.25;
+  transform: translateY(-50%);
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-select {
+  padding-left: 16px;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-button {
+  padding-inline: 20px;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-status {
+  padding: 3px 10px 3px 7px;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-status[data-status="paid"] .fa-icon {
+  color: #146c2e;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-status[data-status="pending"] .fa-icon {
+  color: #8c5000;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-status[data-status="refunded"] .fa-icon {
+  color: #6750a4;
+}
+
+.dash-specimen[data-style="material-fluent"] .dash-specimen-status[data-status="failed"] {
+  border-color: #ffdad6;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="material-fluent"] .dash-specimen-button.is-primary:hover {
+    background: #6f59ab;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  }
+
+  .dash-specimen[data-style="material-fluent"] .dash-specimen-button.is-secondary:hover {
+    background: #ddd2ef;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+  }
+
+  .dash-specimen[data-style="material-fluent"] .dash-specimen-select:hover {
+    border-color: #1d1b20;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. Neumorphism: one tone, extruded and inset soft shadows.           */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="neumorphism"] {
+  --ds-font: var(--font-dm-sans);
+  --ds-display: var(--font-dm-sans);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #1f2937;
+  --ds-muted: #475569;
+  --ds-focus: #2563eb;
+  --ds-frame-bg: #e9eef5;
+  --ds-frame-border: 0;
+  --ds-frame-radius: 28px;
+  --ds-frame-shadow: 12px 12px 24px #c5ced9, -12px -12px 24px #ffffff;
+  --ds-pad: clamp(16px, 6cqi, 30px);
+  --ds-gap: clamp(18px, 5cqi, 28px);
+  --ds-label-size: 0.75rem;
+  --ds-label-weight: 700;
+  --ds-label-tracking: 0.08em;
+  --ds-label-case: uppercase;
+  --ds-kpi-gap: clamp(14px, 4cqi, 20px);
+  --ds-kpi-bg: #e9eef5;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 20px;
+  --ds-kpi-shadow: 7px 7px 14px #cad3de, -7px -7px 14px #ffffff;
+  --ds-kpi-pad: 16px 18px;
+  --ds-control-height: 44px;
+  --ds-control-bg: #e9eef5;
+  --ds-control-border: 1px solid #7a8699;
+  --ds-control-radius: 14px;
+  --ds-control-shadow: inset 3px 3px 7px #cdd5df, inset -3px -3px 7px #ffffff;
+  --ds-button-radius: 14px;
+  --ds-button-weight: 700;
+  --ds-primary-bg: #e9eef5;
+  --ds-primary-ink: #1d4ed8;
+  --ds-primary-border: 1px solid rgba(71, 85, 105, 0.3);
+  --ds-primary-shadow: 5px 5px 10px #c9d1dc, -5px -5px 10px #ffffff;
+  --ds-secondary-bg: #e9eef5;
+  --ds-secondary-ink: #1f2937;
+  --ds-secondary-border: 1px solid rgba(71, 85, 105, 0.3);
+  --ds-secondary-shadow: 5px 5px 10px #c9d1dc, -5px -5px 10px #ffffff;
+  --ds-panel-bg: #e9eef5;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 22px;
+  --ds-panel-shadow: inset 5px 5px 12px #cdd5df, inset -5px -5px 12px #ffffff;
+  --ds-panel-pad: 4px 8px;
+  --ds-head-ink: #475569;
+  --ds-row-line: 1px solid rgba(71, 85, 105, 0.16);
+  --ds-row-hover: rgba(255, 255, 255, 0.4);
+  --ds-status-border: 0;
+  --ds-paid-bg: #e9eef5;
+  --ds-paid-ink: #1f2937;
+  --ds-pending-bg: #e9eef5;
+  --ds-pending-ink: #1f2937;
+  --ds-refunded-bg: #e9eef5;
+  --ds-refunded-ink: #1f2937;
+  --ds-failed-bg: #e9eef5;
+  --ds-failed-ink: #1f2937;
+  --ds-motion: 200ms;
+}
+
+.dash-specimen[data-style="neumorphism"] .dash-specimen-status {
+  box-shadow: 2px 2px 5px #c9d1dc, -2px -2px 5px #ffffff;
+}
+
+.dash-specimen[data-style="neumorphism"] .dash-specimen-status[data-status="paid"] .fa-icon {
+  color: #15803d;
+}
+
+.dash-specimen[data-style="neumorphism"] .dash-specimen-status[data-status="pending"] .fa-icon {
+  color: #b45309;
+}
+
+.dash-specimen[data-style="neumorphism"] .dash-specimen-status[data-status="refunded"] .fa-icon {
+  color: #1d4ed8;
+}
+
+.dash-specimen[data-style="neumorphism"] .dash-specimen-status[data-status="failed"] .fa-icon {
+  color: #b91c1c;
+}
+
+/* Pressing sinks the extruded control into the surface. */
+.dash-specimen[data-style="neumorphism"] .dash-specimen-button:active {
+  box-shadow: inset 4px 4px 8px #c9d1dc, inset -4px -4px 8px #ffffff;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="neumorphism"] .dash-specimen-button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. Flat Design: solid color blocks, no depth, crisp geometry.        */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="flat-design"] {
+  --ds-font: var(--font-roboto);
+  --ds-display: var(--font-roboto);
+  --ds-mono: var(--font-roboto-mono);
+  --ds-ink: #112b36;
+  --ds-muted: #526b75;
+  --ds-focus: #112b36;
+  --ds-frame-bg: #f5f7f7;
+  --ds-frame-border: 1px solid #b8c9d1;
+  --ds-frame-radius: 4px;
+  --ds-title-weight: 700;
+  --ds-title-tracking: 0;
+  --ds-title-ink: #ffffff;
+  --ds-goal-ink: #ffffff;
+  --ds-label-size: 0.75rem;
+  --ds-label-weight: 700;
+  --ds-label-tracking: 0.06em;
+  --ds-label-case: uppercase;
+  --ds-section-weight: 700;
+  --ds-kpi-gap: 8px;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 2px;
+  --ds-kpi-pad: 14px 16px;
+  --ds-value-tracking: -0.01em;
+  --ds-control-border: 2px solid #ffffff;
+  --ds-control-radius: 2px;
+  --ds-button-radius: 2px;
+  --ds-button-weight: 700;
+  --ds-button-tracking: 0.04em;
+  --ds-button-case: uppercase;
+  --ds-primary-bg: #087e8b;
+  --ds-primary-border: 2px solid #087e8b;
+  --ds-secondary-bg: transparent;
+  --ds-secondary-ink: #ffffff;
+  --ds-secondary-border: 2px solid #ffffff;
+  --ds-panel-border: 1px solid #b8c9d1;
+  --ds-panel-radius: 2px;
+  --ds-head-bg: #112b36;
+  --ds-head-ink: #ffffff;
+  --ds-row-line: 1px solid #d5e0e4;
+  --ds-row-hover: #e4f3f3;
+  --ds-id-ink: #087e8b;
+  --ds-status-radius: 2px;
+  --ds-status-weight: 700;
+  --ds-paid-bg: #d9f0ee;
+  --ds-paid-ink: #05616b;
+  --ds-pending-bg: #fdf1d3;
+  --ds-pending-ink: #6b4f00;
+  --ds-refunded-bg: #e3eaee;
+  --ds-refunded-ink: #33505c;
+  --ds-failed-bg: #fbe3e6;
+  --ds-failed-ink: #a3283a;
+  --ds-motion: 120ms;
+}
+
+/* A solid teal band carries the heading and the filters. */
+.dash-specimen[data-style="flat-design"] .dash-specimen-header {
+  margin: calc(var(--ds-pad) * -1) calc(var(--ds-pad) * -1) 0;
+  padding: var(--ds-pad);
+  border-radius: 3px 3px 0 0;
+  background: #087e8b;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-header .dash-specimen-field label {
+  color: #ffffff;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-header :focus-visible {
+  outline-color: #ffffff;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-kpi[data-kpi="revenue"] {
+  --ds-kpi-label-ink: #ffffff;
+  background: #112b36;
+  color: #ffffff;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-kpi[data-kpi="orders"] {
+  --ds-kpi-label-ink: #ffffff;
+  background: #087e8b;
+  color: #ffffff;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-kpi[data-kpi="conversion"] {
+  --ds-kpi-label-ink: #112b36;
+  background: #00a6a6;
+  color: #112b36;
+}
+
+.dash-specimen[data-style="flat-design"] .dash-specimen-kpi[data-kpi="transactions"] {
+  --ds-kpi-label-ink: #112b36;
+  background: #f4c95d;
+  color: #112b36;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="flat-design"] .dash-specimen-button.is-primary:hover {
+    border-color: #066b76;
+    background: #066b76;
+  }
+
+  .dash-specimen[data-style="flat-design"] .dash-specimen-button.is-secondary:hover {
+    background: #ffffff;
+    color: #087e8b;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. Skeuomorphism: walnut desk, brushed metal, LCD, ruled ledger.    */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="skeuomorphism"] {
+  --ds-font: var(--font-inter);
+  --ds-display: var(--font-fraunces);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #2f2418;
+  --ds-muted: #6f5b43;
+  --ds-focus: #f2c46d;
+  --ds-frame-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.14)),
+    repeating-linear-gradient(
+      93deg,
+      rgba(0, 0, 0, 0.07) 0 2px,
+      transparent 2px 9px,
+      rgba(255, 255, 255, 0.035) 9px 10px,
+      transparent 10px 17px
+    ),
+    linear-gradient(135deg, #6b4426, #563419 55%, #4a2e17);
+  --ds-frame-border: 1px solid #2c1a0c;
+  --ds-frame-radius: 14px;
+  --ds-frame-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -2px 6px rgba(0, 0, 0, 0.35), 0 12px 26px rgba(47, 36, 24, 0.32);
+  --ds-pad: clamp(16px, 5.5cqi, 28px);
+  --ds-title-weight: 650;
+  --ds-title-tracking: -0.01em;
+  --ds-goal-ink: #3d3020;
+  --ds-label-font: var(--font-ibm-mono);
+  --ds-label-size: 0.6875rem;
+  --ds-label-weight: 600;
+  --ds-label-tracking: 0.12em;
+  --ds-label-case: uppercase;
+  --ds-label-ink: #f3e7d3;
+  --ds-section-font: var(--font-fraunces);
+  --ds-section-size: 1.125rem;
+  --ds-section-weight: 600;
+  --ds-section-ink: #f7f2e8;
+  --ds-kpi-gap: 14px;
+  --ds-kpi-bg:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.09) 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, #e6e1d6, #bdb7aa 52%, #d6d0c4);
+  --ds-kpi-border: 1px solid #5d5d57;
+  --ds-kpi-radius: 8px;
+  --ds-kpi-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75), inset 0 -1px 1px rgba(0, 0, 0, 0.25), 0 3px 7px rgba(0, 0, 0, 0.38);
+  --ds-kpi-pad: 12px;
+  --ds-kpi-label-ink: #2f2418;
+  --ds-value-font: var(--font-ibm-mono);
+  --ds-value-size: clamp(1.125rem, 0.95rem + 1.5cqi, 1.5rem);
+  --ds-value-weight: 600;
+  --ds-value-tracking: 0.02em;
+  --ds-control-height: 42px;
+  --ds-control-bg: #fffaf1;
+  --ds-control-border: 1px solid #2c1a0c;
+  --ds-control-radius: 6px;
+  --ds-control-shadow: inset 0 2px 3px rgba(47, 36, 24, 0.28), 0 1px 0 rgba(255, 255, 255, 0.18);
+  --ds-button-radius: 6px;
+  --ds-button-weight: 700;
+  --ds-button-tracking: 0.02em;
+  --ds-primary-bg: linear-gradient(180deg, #e6b267, #c08035);
+  --ds-primary-ink: #2a1606;
+  --ds-primary-border: 1px solid #2c1a0c;
+  --ds-primary-shadow: inset 0 1px 0 rgba(255, 244, 220, 0.8), 0 2px 0 #2c1a0c, 0 4px 9px rgba(0, 0, 0, 0.4);
+  --ds-secondary-bg: linear-gradient(180deg, #fdf6ea, #dcc9a8);
+  --ds-secondary-ink: #2f2418;
+  --ds-secondary-border: 1px solid #2c1a0c;
+  --ds-secondary-shadow: inset 0 1px 0 #ffffff, 0 2px 0 #2c1a0c, 0 4px 9px rgba(0, 0, 0, 0.4);
+  --ds-panel-bg:
+    linear-gradient(90deg, transparent 0 22px, rgba(196, 72, 56, 0.5) 22px 23px, transparent 23px),
+    #fff8ef;
+  --ds-panel-border: 1px solid #b79f79;
+  --ds-panel-radius: 6px;
+  --ds-panel-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(0, 0, 0, 0.38);
+  --ds-head-ink: #6f5b43;
+  --ds-row-line: 1px solid #c3d4e3;
+  --ds-row-hover: #fbf0dc;
+  --ds-cell-pad-x: 10px;
+  --ds-stack-pad: 12px 12px 12px 34px;
+  --ds-id-ink: #6f5b43;
+  --ds-amount-font: var(--font-ibm-mono);
+  --ds-status-font: var(--font-ibm-mono);
+  --ds-status-radius: 3px;
+  --ds-status-border: 3px double currentColor;
+  --ds-status-weight: 700;
+  --ds-paid-bg: transparent;
+  --ds-paid-ink: #2f6b1f;
+  --ds-pending-bg: transparent;
+  --ds-pending-ink: #8a5200;
+  --ds-refunded-bg: transparent;
+  --ds-refunded-ink: #4b4b45;
+  --ds-failed-bg: transparent;
+  --ds-failed-ink: #9b2a1a;
+  --ds-note-ink: #ecdfc8;
+  --ds-motion: 160ms;
+}
+
+/* Brushed aluminum nameplate with two screws. */
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-heading {
+  padding: 14px 26px;
+  border: 1px solid #5d5d57;
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 11px 50%, #f2efe8 0 1px, #8f8a80 1.5px 3.5px, #4a4741 4px 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 11px) 50%, #f2efe8 0 1px, #8f8a80 1.5px 3.5px, #4a4741 4px 4.5px, transparent 5px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, #e1dcd1, #bab4a7 52%, #d3cdc0);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 -1px 1px rgba(0, 0, 0, 0.3), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-title,
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-kpi dt {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-section-title,
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-field label {
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* Each KPI value sits in an inset LCD readout. */
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-kpi dd {
+  padding: 6px 10px;
+  border: 1px solid #0d100b;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #151a12, #1f271a);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: #a6e07c;
+  text-shadow: 0 0 6px rgba(166, 224, 124, 0.45);
+}
+
+@container dash-specimen (width >= 600px) {
+  .dash-specimen[data-style="skeuomorphism"] .dash-specimen-table th:first-child,
+  .dash-specimen[data-style="skeuomorphism"] .dash-specimen-table td:first-child {
+    padding-left: 34px;
+  }
+}
+
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-table thead th {
+  font-family: var(--font-fraunces);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-status {
+  padding: 1px 8px 1px 6px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dash-specimen[data-style="skeuomorphism"] option {
+  background: #fffaf1;
+  color: #2f2418;
+}
+
+/* Pressing inverts the bevel. */
+.dash-specimen[data-style="skeuomorphism"] .dash-specimen-button:active {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="skeuomorphism"] .dash-specimen-button:active {
+    transform: translateY(2px);
+  }
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="skeuomorphism"] .dash-specimen-button:hover {
+    filter: brightness(1.05);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. Claymorphism: inflated pastel blocks, chunky pills, Poppins.     */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="claymorphism"] {
+  --ds-font: var(--font-poppins);
+  --ds-display: var(--font-poppins);
+  --ds-mono: var(--font-ibm-mono);
+  --ds-ink: #382946;
+  --ds-muted: #6e5b6c;
+  --ds-focus: #4f46e5;
+  --ds-frame-bg:
+    radial-gradient(circle at 84% 4%, rgba(255, 255, 255, 0.88), transparent 25%),
+    linear-gradient(145deg, #fffaf4 0%, #fbf4eb 48%, #f7ede2 100%);
+  --ds-frame-border: 0;
+  --ds-frame-radius: 34px;
+  --ds-frame-shadow: 0 20px 42px rgba(91, 70, 83, 0.13), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  --ds-pad: clamp(16px, 6cqi, 30px);
+  --ds-title-tracking: -0.03em;
+  --ds-section-weight: 700;
+  --ds-section-tracking: -0.02em;
+  --ds-kpi-gap: clamp(12px, 3.5cqi, 18px);
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 26px;
+  --ds-kpi-shadow: 8px 10px 20px rgba(103, 78, 98, 0.16), inset -5px -6px 12px rgba(103, 78, 98, 0.1), inset 5px 5px 10px rgba(255, 255, 255, 0.75);
+  --ds-kpi-pad: 16px 18px 18px;
+  --ds-kpi-label-ink: #382946;
+  --ds-value-tracking: -0.03em;
+  --ds-control-height: 44px;
+  --ds-control-bg: #f6eee4;
+  --ds-control-border: 1px solid #8c7487;
+  --ds-control-radius: 999px;
+  --ds-control-shadow: inset 3px 3px 6px rgba(128, 95, 104, 0.14), inset -3px -3px 6px #ffffff;
+  --ds-button-radius: 999px;
+  --ds-button-weight: 700;
+  --ds-primary-bg: linear-gradient(145deg, #ffc7a7, #ef9a79);
+  --ds-primary-ink: #4f2840;
+  --ds-primary-border: 0;
+  --ds-primary-shadow: 6px 8px 16px rgba(173, 107, 93, 0.28), inset 2px 2px 4px rgba(255, 255, 255, 0.7), inset -3px -4px 8px rgba(173, 107, 93, 0.22);
+  --ds-secondary-bg: linear-gradient(145deg, #e8e0fb, #cbbdec);
+  --ds-secondary-ink: #382946;
+  --ds-secondary-border: 0;
+  --ds-secondary-shadow: 6px 8px 16px rgba(110, 90, 160, 0.22), inset 2px 2px 4px rgba(255, 255, 255, 0.7), inset -3px -4px 8px rgba(110, 90, 160, 0.18);
+  --ds-panel-bg: #fffaf4;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 28px;
+  --ds-panel-shadow: 9px 10px 22px rgba(103, 78, 98, 0.13), -6px -6px 16px rgba(255, 255, 255, 0.84);
+  --ds-panel-pad: 8px 10px;
+  --ds-head-ink: #6e5b6c;
+  --ds-row-line: 0;
+  --ds-row-hover: #f6ecdf;
+  --ds-stack-pad: 12px 16px;
+  --ds-id-ink: #6e5b6c;
+  --ds-status-weight: 600;
+  --ds-paid-bg: #cfe5d2;
+  --ds-paid-ink: #24412a;
+  --ds-pending-bg: #f8e3a3;
+  --ds-pending-ink: #5b4300;
+  --ds-refunded-bg: #e3dafa;
+  --ds-refunded-ink: #3d2e63;
+  --ds-failed-bg: #f9cfc6;
+  --ds-failed-ink: #7a2418;
+  --ds-motion: 220ms;
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-kpi[data-kpi="revenue"] {
+  background: linear-gradient(150deg, #ffe3d3, #ffcfb8);
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-kpi[data-kpi="orders"] {
+  background: linear-gradient(150deg, #efe9ff, #dccff8);
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-kpi[data-kpi="conversion"] {
+  background: linear-gradient(150deg, #e3f1e4, #c9e1cc);
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-kpi[data-kpi="transactions"] {
+  background: linear-gradient(150deg, #fff1c9, #f8df9c);
+}
+
+/* Rows become soft, separated pills. */
+.dash-specimen[data-style="claymorphism"] .dash-specimen-table {
+  border-collapse: separate;
+  border-spacing: 0 8px;
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody td,
+.dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody th {
+  background: #fbf4eb;
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr > :first-child {
+  border-radius: 18px 0 0 18px;
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr > :last-child {
+  border-radius: 0 18px 18px 0;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr:hover > * {
+    background: var(--ds-row-hover);
+  }
+}
+
+.dash-specimen[data-style="claymorphism"] .dash-specimen-button:active {
+  box-shadow: inset 4px 5px 10px rgba(103, 78, 98, 0.22), inset -2px -2px 5px rgba(255, 255, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-button:active {
+    transform: scale(0.97);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Stacked rows: the whole row is the pill, its cells stay transparent. */
+@container dash-specimen (width < 600px) {
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr {
+    margin-bottom: 8px;
+    border-radius: 20px;
+    background: #fbf4eb;
+  }
+
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr > *,
+  .dash-specimen[data-style="claymorphism"] .dash-specimen-table tbody tr:hover > * {
+    border-radius: 0;
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 12. Dark Futuristic: neon grid, mono numerals, calm data table.      */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="dark-futuristic"] {
+  --ds-font: var(--font-space-grotesk);
+  --ds-display: var(--font-space-grotesk);
+  --ds-mono: var(--font-roboto-mono);
+  --ds-ink: #e6edf7;
+  --ds-muted: #9fb0c8;
+  --ds-focus: #39d8ff;
+  --ds-frame-bg:
+    linear-gradient(rgba(57, 216, 255, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(57, 216, 255, 0.07) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(circle at 88% 0%, rgba(143, 124, 255, 0.24), transparent 42%),
+    radial-gradient(circle at 0% 100%, rgba(57, 216, 255, 0.12), transparent 40%),
+    linear-gradient(145deg, #0b0f16, #0d1522 55%, #0a0f18);
+  --ds-frame-border: 1px solid rgba(162, 188, 222, 0.24);
+  --ds-frame-radius: 12px;
+  --ds-frame-shadow: 0 0 0 1px rgba(57, 216, 255, 0.06), 0 0 32px rgba(57, 216, 255, 0.12), 0 20px 44px rgba(2, 8, 20, 0.38);
+  --ds-title-weight: 600;
+  --ds-title-tracking: -0.01em;
+  --ds-label-font: var(--font-roboto-mono);
+  --ds-label-size: 0.6875rem;
+  --ds-label-weight: 500;
+  --ds-label-tracking: 0.1em;
+  --ds-label-case: uppercase;
+  --ds-section-font: var(--font-roboto-mono);
+  --ds-section-size: 0.8125rem;
+  --ds-section-weight: 600;
+  --ds-section-tracking: 0.08em;
+  --ds-section-case: uppercase;
+  --ds-section-ink: #c9f4ff;
+  --ds-kpi-bg: linear-gradient(180deg, rgba(28, 41, 59, 0.92), rgba(16, 23, 34, 0.94));
+  --ds-kpi-border: 1px solid rgba(162, 188, 222, 0.2);
+  --ds-kpi-radius: 8px;
+  --ds-kpi-shadow: inset 0 1px 0 rgba(226, 244, 255, 0.06);
+  --ds-value-font: var(--font-roboto-mono);
+  --ds-value-weight: 500;
+  --ds-value-tracking: -0.02em;
+  --ds-control-bg: #0b111b;
+  --ds-control-ink: #e6edf7;
+  --ds-control-border: 1px solid #5d6f88;
+  --ds-control-radius: 6px;
+  --ds-button-radius: 6px;
+  --ds-button-weight: 600;
+  --ds-primary-bg: #39d8ff;
+  --ds-primary-ink: #04111a;
+  --ds-primary-border: 1px solid #8ae8ff;
+  --ds-primary-shadow: 0 0 18px rgba(57, 216, 255, 0.35);
+  --ds-secondary-bg: rgba(57, 216, 255, 0.06);
+  --ds-secondary-ink: #c9f4ff;
+  --ds-secondary-border: 1px solid rgba(57, 216, 255, 0.6);
+  --ds-panel-bg: rgba(12, 18, 28, 0.9);
+  --ds-panel-border: 1px solid rgba(162, 188, 222, 0.2);
+  --ds-panel-radius: 8px;
+  --ds-head-bg: rgba(28, 41, 59, 0.7);
+  --ds-head-ink: #9fb0c8;
+  --ds-row-line: 1px solid rgba(162, 188, 222, 0.12);
+  --ds-row-hover: rgba(57, 216, 255, 0.06);
+  --ds-id-ink: #39d8ff;
+  --ds-date-ink: #9fb0c8;
+  --ds-amount-font: var(--font-roboto-mono);
+  --ds-status-font: var(--font-roboto-mono);
+  --ds-status-radius: 4px;
+  --ds-status-weight: 500;
+  --ds-paid-bg: rgba(183, 243, 74, 0.1);
+  --ds-paid-ink: #b7f34a;
+  --ds-pending-bg: rgba(255, 200, 87, 0.1);
+  --ds-pending-ink: #ffc857;
+  --ds-refunded-bg: rgba(179, 166, 255, 0.12);
+  --ds-refunded-ink: #b3a6ff;
+  --ds-failed-bg: rgba(255, 122, 144, 0.12);
+  --ds-failed-ink: #ff7a90;
+  --ds-motion: 200ms;
+  color-scheme: dark;
+}
+
+.dash-specimen[data-style="dark-futuristic"] .dash-specimen-title-text::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #b7f34a;
+  box-shadow: 0 0 10px rgba(183, 243, 74, 0.8);
+  vertical-align: 0.2em;
+}
+
+.dash-specimen[data-style="dark-futuristic"] .dash-specimen-kpi::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 12px;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, #b7f34a, #39d8ff);
+  box-shadow: 0 0 8px rgba(57, 216, 255, 0.6);
+}
+
+.dash-specimen[data-style="dark-futuristic"] .dash-specimen-kpi dd {
+  text-shadow: 0 0 14px rgba(57, 216, 255, 0.28);
+}
+
+.dash-specimen[data-style="dark-futuristic"] .dash-specimen-status {
+  border-color: currentColor;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dash-specimen[data-style="dark-futuristic"] option {
+  background: #0b111b;
+  color: #e6edf7;
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="dark-futuristic"] .dash-specimen-button.is-primary:hover {
+    box-shadow: 0 0 26px rgba(57, 216, 255, 0.55);
+  }
+
+  .dash-specimen[data-style="dark-futuristic"] .dash-specimen-button.is-secondary:hover {
+    background: rgba(57, 216, 255, 0.14);
+  }
+
+  .dash-specimen[data-style="dark-futuristic"] .dash-specimen-select:hover {
+    border-color: #39d8ff;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* 13. Web 2.0 Gloss: sky gradient, glossy gel controls, reflections.   */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="web20-gloss"] {
+  --ds-font: var(--font-poppins);
+  --ds-display: var(--font-poppins);
+  --ds-mono: var(--font-roboto-mono);
+  --ds-ink: #07558b;
+  --ds-muted: #0b5f96;
+  --ds-focus: #063a5e;
+  --ds-frame-bg:
+    radial-gradient(circle at 92% 9%, rgba(255, 255, 255, 0.95) 0 14px, rgba(255, 255, 255, 0.35) 15px 17px, transparent 18px),
+    radial-gradient(circle at 85% 17%, rgba(255, 255, 255, 0.8) 0 6px, transparent 7px),
+    radial-gradient(130% 55% at 50% -12%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #e8fbff 0%, #c4f0ff 42%, #8fdcf8 100%);
+  --ds-frame-border: 1px solid #5cc3ea;
+  --ds-frame-radius: 22px;
+  --ds-frame-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.5), 0 10px 24px rgba(0, 174, 239, 0.22);
+  --ds-title-weight: 700;
+  --ds-title-tracking: -0.02em;
+  --ds-goal-ink: #0b5f96;
+  --ds-label-ink: #07558b;
+  --ds-section-weight: 700;
+  --ds-section-ink: #063a5e;
+  --ds-kpi-bg: linear-gradient(180deg, #ffffff 0%, #f4fcff 49%, #d3f0fd 50%, #ebf9ff 100%);
+  --ds-kpi-border: 1px solid #8fd8f5;
+  --ds-kpi-radius: 16px;
+  --ds-kpi-shadow: inset 0 1px 0 #ffffff, 0 6px 14px rgba(0, 120, 190, 0.18);
+  --ds-kpi-label-ink: #0b5f96;
+  --ds-value-tracking: -0.02em;
+  --ds-control-height: 42px;
+  --ds-control-bg: linear-gradient(180deg, #eef9ff, #ffffff);
+  --ds-control-border: 1px solid #2a92c8;
+  --ds-control-radius: 999px;
+  --ds-control-shadow: inset 0 2px 3px rgba(0, 90, 150, 0.15);
+  --ds-button-radius: 999px;
+  --ds-button-weight: 700;
+  --ds-primary-bg: linear-gradient(180deg, #ffe7a3 0%, #ffc04d 49%, #ff9d06 50%, #ffb43a 100%);
+  --ds-primary-ink: #4a2500;
+  --ds-primary-border: 1px solid #a85f00;
+  --ds-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 8px rgba(224, 134, 0, 0.35);
+  --ds-secondary-bg: linear-gradient(180deg, #ffffff 0%, #d9f6ff 49%, #a6e6fb 50%, #c9f2ff 100%);
+  --ds-secondary-ink: #07558b;
+  --ds-secondary-border: 1px solid #1f7fb3;
+  --ds-secondary-shadow: inset 0 1px 0 #ffffff, 0 3px 8px rgba(0, 120, 190, 0.25);
+  --ds-panel-bg: rgba(255, 255, 255, 0.88);
+  --ds-panel-border: 1px solid #8fd8f5;
+  --ds-panel-radius: 16px;
+  --ds-panel-shadow: inset 0 1px 0 #ffffff, 0 8px 20px rgba(0, 120, 190, 0.18);
+  --ds-head-bg: linear-gradient(180deg, #f6fdff 0%, #dcf5ff 49%, #bdebfd 50%, #dcf6ff 100%);
+  --ds-head-ink: #07558b;
+  --ds-row-line: 1px solid #cdeefb;
+  --ds-row-hover: #eafaff;
+  --ds-id-ink: #0b5f96;
+  --ds-status-border: 1px solid rgba(255, 255, 255, 0.9);
+  --ds-status-weight: 700;
+  --ds-paid-bg: linear-gradient(180deg, #f3ffd9 0%, #c9ef84 49%, #a5de3e 50%, #c2ec72 100%);
+  --ds-paid-ink: #24470a;
+  --ds-pending-bg: linear-gradient(180deg, #fff1c6 0%, #ffd77f 49%, #ffbf3d 50%, #ffd27a 100%);
+  --ds-pending-ink: #4a2500;
+  --ds-refunded-bg: linear-gradient(180deg, #ffffff 0%, #d9f6ff 49%, #b2eafc 50%, #d3f4ff 100%);
+  --ds-refunded-ink: #07558b;
+  --ds-failed-bg: linear-gradient(180deg, #ffecec 0%, #ffc2c2 49%, #ffa3a3 50%, #ffbebe 100%);
+  --ds-failed-ink: #7a0f0f;
+  --ds-note-ink: #063a5e;
+  --ds-motion: 160ms;
+}
+
+.dash-specimen[data-style="web20-gloss"] .dash-specimen-title {
+  text-shadow: 0 1px 0 #ffffff;
+}
+
+.dash-specimen[data-style="web20-gloss"] .dash-specimen-status {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(0, 80, 140, 0.25);
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="web20-gloss"] .dash-specimen-button:hover {
+    filter: brightness(1.05) saturate(1.1);
+  }
+}
+
+.dash-specimen[data-style="web20-gloss"] .dash-specimen-button:active {
+  box-shadow: inset 0 2px 4px rgba(0, 60, 110, 0.3);
+}
