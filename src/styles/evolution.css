@@ -1,0 +1,2287 @@
+/* /evolution: timeline, transition stories, relationship map, taxonomy, sources. */
+
+.evo-page {
+	--evo-gutter: clamp(16px, 4vw, 40px);
+	/* Measured by usePublishedHeight; these are the fallbacks. */
+	--evo-header-height: 64px;
+	--evo-section-nav-height: 0px;
+	--evo-anchor-gap: 24px;
+	/* Anchors land below the sticky header and the section bar. */
+	--evo-scroll-offset: calc(var(--evo-header-height) + var(--evo-section-nav-height) + var(--evo-anchor-gap));
+	--evo-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+	--evo-mono: var(--font-ibm-mono);
+	--evo-card-radius: 18px;
+	/*
+	 * Relationship families: slots 1-3 of the validated categorical palette,
+	 * at the steps that clear 3:1 as thin lines on the white map panel
+	 * (4.42, 3.88, 3.41:1), plus a neutral for non-causal links (3.65:1).
+	 * Dash patterns, not hue alone, tell the families apart.
+	 */
+	--evo-influence: #2a78d6;
+	--evo-reaction: #d95926;
+	--evo-revival: #199e70;
+	--evo-affinity: color-mix(in srgb, var(--muted) 50%, var(--soft));
+	--evo-wash: color-mix(in srgb, var(--accent) 26%, var(--surface));
+	/* Muted ink falls just under 4.5:1 on the soft and tinted panels. */
+	--evo-muted-strong: color-mix(in srgb, var(--muted) 78%, var(--text));
+	font-family: var(--font-inter), sans-serif;
+}
+
+/* Page content only: the shared site header keeps the styles of site.css. */
+.evo-main :focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.evo-main a {
+	color: inherit;
+}
+
+.evo-visually-hidden {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.evo-mono {
+	font-family: var(--evo-mono);
+}
+
+.evo-nowrap {
+	white-space: nowrap;
+}
+
+.evo-main {
+	width: min(100% - 2 * var(--evo-gutter), 1200px);
+	margin: 0 auto;
+	padding-bottom: clamp(72px, 10vw, 136px);
+}
+
+.evo-kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--muted);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+/* Hero */
+
+.evo-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr);
+	align-items: center;
+	gap: 36px clamp(32px, 5vw, 72px);
+	padding: clamp(48px, 7vw, 96px) 0 clamp(40px, 5vw, 64px);
+	border-bottom: 1px solid var(--line);
+}
+
+.evo-hero-copy {
+	min-width: 0;
+}
+
+.evo-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 18px;
+	color: var(--accent);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.evo-hero h1 {
+	max-width: 15ch;
+	margin-bottom: 22px;
+	color: var(--text);
+	font-family: var(--evo-display);
+	font-size: clamp(2.35rem, 5.2vw, 4.25rem);
+	font-weight: 650;
+	letter-spacing: -0.045em;
+	line-height: 1.02;
+}
+
+.evo-lead {
+	max-width: 62ch;
+	margin-bottom: 24px;
+	color: var(--text);
+	font-size: clamp(1.02rem, 1.4vw, 1.15rem);
+	line-height: 1.65;
+}
+
+.evo-note {
+	display: flex;
+	gap: 12px;
+	max-width: 62ch;
+	padding: 14px 16px;
+	border: 1px solid var(--line);
+	border-left: 3px solid var(--accent);
+	border-radius: 12px;
+	background: var(--surface);
+	font-size: 0.9375rem;
+	line-height: 1.55;
+}
+
+.evo-note p {
+	margin: 0;
+}
+
+.evo-note a {
+	color: var(--accent);
+	font-weight: 650;
+	text-underline-offset: 3px;
+	white-space: nowrap;
+}
+
+.evo-note-icon {
+	margin-top: 2px;
+	color: var(--accent);
+}
+
+.evo-hero-span {
+	margin: 0;
+	padding: 20px 22px 16px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-hero-span figcaption {
+	display: grid;
+	gap: 4px;
+	margin-bottom: 14px;
+}
+
+.evo-hero-span-title {
+	color: var(--text);
+	font-family: var(--evo-display);
+	font-size: 1rem;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+
+.evo-hero-span-note {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+
+.evo-hero-span-track {
+	position: relative;
+	height: 112px;
+	margin: 0 8px;
+}
+
+.evo-hero-span-grid {
+	position: absolute;
+	top: 0;
+	bottom: 4px;
+	width: 1px;
+	background: var(--line-soft);
+}
+
+.evo-hero-span-line {
+	position: absolute;
+	right: -8px;
+	bottom: 4px;
+	left: -8px;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--accent);
+}
+
+.evo-hero-span-dot {
+	position: absolute;
+	width: 11px;
+	height: 11px;
+	margin-left: -5.5px;
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 0 0 2px var(--surface);
+}
+
+.evo-hero-span-years {
+	position: relative;
+	height: 18px;
+	margin: 8px 8px 0;
+	color: var(--muted);
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.evo-hero-span-years span {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+}
+
+.evo-questions {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.evo-question {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 14px;
+	min-height: 84px;
+	padding: 16px 18px;
+	border: 1px solid var(--line);
+	border-radius: 16px;
+	background: var(--surface);
+	color: var(--text);
+	text-decoration: none;
+	/* No transform transition: GSAP animates this card's entrance transform. */
+	transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.evo-question:hover {
+	border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+	box-shadow: var(--shadow);
+}
+
+.evo-question-icon {
+	display: grid;
+	width: 42px;
+	height: 42px;
+	place-items: center;
+	border-radius: 12px;
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.evo-question-text {
+	display: grid;
+	gap: 3px;
+	min-width: 0;
+}
+
+.evo-question-title {
+	font-family: var(--evo-display);
+	font-size: 1.08rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+}
+
+.evo-question-answer {
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+
+.evo-question-arrow {
+	color: var(--accent);
+	transition: transform 180ms ease;
+}
+
+.evo-question:hover .evo-question-arrow {
+	transform: translateX(3px);
+}
+
+.evo-hero-meta {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.evo-hero-meta a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	color: var(--text);
+	font-weight: 650;
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-hero-meta a:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.evo-hero-review {
+	margin-left: auto;
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+}
+
+/* Section bar: below 900px it sticks under the shared header (see Responsive). */
+
+.evo-section-nav {
+	display: none;
+}
+
+.evo-section-nav-list {
+	/* Positioned so link offsets are measured from the list it scrolls. */
+	position: relative;
+	display: flex;
+	justify-content: space-between;
+	margin: 0;
+	/* The first label lines up with the page gutter; below 340px the list scrolls. */
+	padding: 0 calc(var(--evo-gutter) - 6px);
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: none;
+}
+
+.evo-section-nav-list::-webkit-scrollbar {
+	display: none;
+}
+
+.evo-section-nav-list a {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 6px;
+	border-radius: 8px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 650;
+	line-height: 1.3;
+	white-space: nowrap;
+	text-decoration: none;
+	transition: color 160ms ease;
+}
+
+.evo-section-nav-list a::after {
+	position: absolute;
+	right: 6px;
+	bottom: 0;
+	left: 6px;
+	height: 2px;
+	border-radius: 2px 2px 0 0;
+	background: var(--accent);
+	content: "";
+	opacity: 0;
+	transition: opacity 160ms ease;
+}
+
+.evo-section-nav-list a:hover {
+	color: var(--text);
+}
+
+.evo-section-nav-list a[aria-current="location"] {
+	color: var(--accent);
+}
+
+.evo-section-nav-list a[aria-current="location"]::after {
+	opacity: 1;
+}
+
+/* The list clips overflow, so the ring is drawn inside the link. */
+.evo-section-nav-list a:focus-visible {
+	outline-offset: -2px;
+}
+
+/* Sections */
+
+.evo-section {
+	padding-top: clamp(64px, 8vw, 112px);
+	scroll-margin-top: var(--evo-scroll-offset);
+}
+
+.evo-section:focus,
+.evo-anchor-target:focus {
+	outline: none;
+}
+
+.evo-section-header {
+	max-width: 780px;
+	margin-bottom: 32px;
+}
+
+.evo-section-header .evo-section-index {
+	margin-bottom: 12px;
+	color: var(--accent);
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.evo-section-header h2 {
+	margin-bottom: 14px;
+	color: var(--text);
+	font-family: var(--evo-display);
+	font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+	font-weight: 650;
+	letter-spacing: -0.035em;
+	line-height: 1.08;
+}
+
+.evo-section-header p {
+	color: var(--muted);
+	font-size: 1.0625rem;
+	line-height: 1.65;
+}
+
+/* Chips and inline references */
+
+.evo-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 34px;
+	padding: 4px 13px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface-soft);
+	color: var(--text);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.evo-chip:hover {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.evo-chips-empty {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.evo-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 9px;
+	border: 1px dashed var(--muted);
+	border-radius: 999px;
+	color: var(--muted);
+	font-family: var(--font-inter), sans-serif;
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.evo-refs {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.evo-ref {
+	display: inline-grid;
+	min-width: 30px;
+	height: 30px;
+	place-items: center;
+	padding: 0 8px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface-soft);
+	color: var(--text);
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-decoration: none;
+	transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.evo-ref:hover {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.evo-refs-empty {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+/* Attribution */
+
+.evo-attribution {
+	padding-top: 16px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.evo-attribution-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 28px;
+	margin: 0;
+}
+
+.evo-attribution-list > div {
+	display: grid;
+	align-content: start;
+	gap: 4px;
+}
+
+.evo-attribution-list dt {
+	color: var(--muted);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.evo-attribution-list dd {
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.evo-claim-link {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-claim-link:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.evo-interpretation {
+	max-width: 82ch;
+	margin-top: 12px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.6;
+}
+
+.evo-interpretation-label {
+	color: var(--text);
+	font-weight: 700;
+}
+
+/* Period chart */
+
+.evo-periods {
+	--evo-periods-cols: minmax(150px, 230px) 120px minmax(0, 1fr);
+	margin: 0 0 56px;
+	padding: 20px clamp(14px, 2.4vw, 28px) 14px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-periods-caption {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px 24px;
+	margin-bottom: 14px;
+}
+
+.evo-periods-title {
+	font-family: var(--evo-display);
+	font-size: 1.08rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+}
+
+.evo-periods-legend {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+.evo-periods-key {
+	display: inline-block;
+	width: 20px;
+	height: 8px;
+	margin-left: 6px;
+	border-radius: 4px;
+	background: var(--accent);
+}
+
+.evo-periods-key:first-child {
+	margin-left: 0;
+}
+
+.evo-periods-key.is-approximate {
+	background: var(--evo-wash);
+}
+
+.evo-periods-key.is-ongoing {
+	background: linear-gradient(90deg, var(--accent) 35%, color-mix(in srgb, var(--accent) 12%, transparent));
+}
+
+.evo-periods-axis {
+	display: grid;
+	grid-template-columns: var(--evo-periods-cols);
+	gap: 16px;
+	padding: 0 8px 6px;
+}
+
+.evo-periods-axis-track {
+	position: relative;
+	grid-column: 3;
+	height: 16px;
+}
+
+.evo-periods-tick {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	color: var(--muted);
+	font-family: var(--evo-mono);
+	font-size: 0.6875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.evo-periods-rows {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-period-row {
+	display: grid;
+	grid-template-columns: var(--evo-periods-cols);
+	align-items: center;
+	gap: 16px;
+	min-height: 34px;
+	padding: 4px 8px;
+	border-radius: 8px;
+	color: var(--text);
+	text-decoration: none;
+	transition: background-color 160ms ease;
+}
+
+.evo-period-row:hover {
+	background: var(--surface-soft);
+}
+
+.evo-period-row:hover .evo-period-name {
+	color: var(--accent);
+}
+
+.evo-period-name {
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.evo-period-label {
+	color: var(--evo-muted-strong);
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+	white-space: nowrap;
+}
+
+.evo-period-approx {
+	font-family: var(--font-inter), sans-serif;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+.evo-period-track {
+	position: relative;
+	height: 22px;
+	background-image: linear-gradient(to right, var(--line-soft) 1px, transparent 1px);
+	background-size: var(--evo-tick-size, 20%) 100%;
+}
+
+.evo-period-bar {
+	position: absolute;
+	top: 50%;
+	height: 10px;
+	margin-top: -5px;
+	border-radius: 4px;
+	background: var(--accent);
+}
+
+.evo-period-bar.is-approximate {
+	background: var(--evo-wash);
+}
+
+.evo-period-bar.is-ongoing {
+	background: linear-gradient(90deg, var(--accent) 55%, color-mix(in srgb, var(--accent) 12%, transparent));
+}
+
+.evo-period-bar.is-approximate.is-ongoing {
+	background: linear-gradient(90deg, var(--evo-wash) 55%, color-mix(in srgb, var(--accent) 6%, transparent));
+}
+
+/* Timeline with year rail */
+
+.evo-timeline-wrap {
+	--evo-year-col: 128px;
+	--evo-dot-col: 40px;
+	position: relative;
+}
+
+.evo-rail {
+	position: absolute;
+	top: 34px;
+	bottom: 34px;
+	left: calc(var(--evo-year-col) + var(--evo-dot-col) / 2 - 1px);
+	width: 2px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--line);
+}
+
+.evo-rail-fill {
+	position: absolute;
+	inset: 0;
+	background: var(--accent);
+	transform: scaleY(0);
+	transform-origin: top center;
+	will-change: transform;
+}
+
+.evo-timeline {
+	display: grid;
+	gap: 28px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-timeline-item {
+	display: grid;
+	grid-template-columns: var(--evo-year-col) var(--evo-dot-col) minmax(0, 1fr);
+}
+
+.evo-timeline-marker {
+	position: sticky;
+	top: calc(var(--evo-scroll-offset) + 12px);
+	z-index: 1;
+	display: grid;
+	grid-template-columns: var(--evo-year-col) var(--evo-dot-col);
+	grid-row: 1;
+	grid-column: 1 / 3;
+	align-items: start;
+	align-self: start;
+	padding-top: 28px;
+}
+
+.evo-timeline-year {
+	padding-right: 4px;
+	color: var(--muted);
+	font-family: var(--evo-mono);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.35;
+	text-align: right;
+	transition: color 240ms ease;
+}
+
+.evo-timeline-year small {
+	display: block;
+	font-family: var(--font-inter), sans-serif;
+	font-size: 0.6875rem;
+	font-weight: 600;
+}
+
+.evo-timeline-dot {
+	justify-self: center;
+	width: 14px;
+	height: 14px;
+	margin-top: 2px;
+	border: 2px solid var(--muted);
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: 0 0 0 4px var(--bg);
+	transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
+}
+
+.evo-timeline-item.is-reached .evo-timeline-dot {
+	border-color: var(--accent);
+	background: var(--accent);
+}
+
+.evo-timeline-item.is-current .evo-timeline-dot {
+	box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent-soft);
+	transform: scale(1.2);
+}
+
+.evo-timeline-item.is-current .evo-timeline-year {
+	color: var(--accent);
+}
+
+.evo-movement {
+	position: relative;
+	grid-row: 1;
+	grid-column: 3;
+	min-width: 0;
+	padding: clamp(20px, 3vw, 32px);
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	scroll-margin-top: var(--evo-scroll-offset);
+}
+
+.evo-movement-header {
+	margin-bottom: 18px;
+}
+
+.evo-movement-period {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.evo-movement-title {
+	margin-bottom: 14px;
+	color: var(--text);
+	font-family: var(--evo-display);
+	font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+	font-weight: 650;
+	letter-spacing: -0.025em;
+	line-height: 1.15;
+}
+
+.evo-movement-styles {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.evo-movement-context {
+	max-width: 74ch;
+	margin-bottom: 22px;
+	color: var(--text);
+	font-size: 1rem;
+	line-height: 1.7;
+}
+
+.evo-movement-columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	margin-bottom: 20px;
+}
+
+/* Wide screens always show the details, so the summary only exists below 900px. */
+.evo-movement-more-summary {
+	display: none;
+}
+
+.evo-movement h4,
+.evo-transition h4 {
+	margin: 0 0 10px;
+	color: var(--muted);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.evo-movement-list ul,
+.evo-transition-drivers ul {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-movement-list li,
+.evo-transition-drivers li {
+	position: relative;
+	padding-left: 18px;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+}
+
+.evo-movement-list li::before,
+.evo-transition-drivers li::before {
+	position: absolute;
+	top: 0.62em;
+	left: 1px;
+	width: 7px;
+	height: 7px;
+	border-radius: 2px;
+	background: var(--accent);
+	content: "";
+}
+
+.evo-movement-list.is-limitations li::before {
+	border: 2px solid var(--orange);
+	border-radius: 50%;
+	background: transparent;
+}
+
+.evo-movement-impact {
+	margin-bottom: 20px;
+	padding: 16px 18px;
+	border-left: 3px solid var(--accent);
+	border-radius: 0 12px 12px 0;
+	background: var(--surface-tint);
+}
+
+.evo-movement-impact h4 {
+	/* Muted ink drops below 4.5:1 on the tinted panel. */
+	color: var(--text);
+}
+
+.evo-movement-impact p {
+	font-size: 0.9375rem;
+	line-height: 1.65;
+}
+
+.evo-movement-transitions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px 24px;
+	margin-bottom: 18px;
+}
+
+.evo-movement-links ul {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-movement-links li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+
+.evo-movement-links a {
+	color: var(--accent);
+	font-size: 0.9375rem;
+	font-weight: 650;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+	text-underline-offset: 3px;
+}
+
+.evo-movement-links a:hover {
+	text-decoration-color: currentColor;
+}
+
+.evo-movement-link-kind {
+	padding: 1px 8px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--muted);
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.evo-unplaced {
+	margin: 36px 0 0 calc(var(--evo-year-col, 128px) + var(--evo-dot-col, 40px));
+	padding: 20px 24px;
+	border: 1px dashed var(--muted);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface-soft);
+}
+
+.evo-unplaced h3 {
+	margin-bottom: 8px;
+	font-family: var(--evo-display);
+	font-size: 1.08rem;
+	font-weight: 650;
+}
+
+.evo-unplaced p {
+	max-width: 70ch;
+	margin-bottom: 14px;
+	color: var(--evo-muted-strong);
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+/* Transition stories */
+
+.evo-kind-legend {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 12px;
+	margin: 0 0 28px;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-kind-legend li {
+	display: grid;
+	align-content: start;
+	justify-items: start;
+	gap: 8px;
+	padding: 14px;
+	border: 1px solid var(--line-soft);
+	border-radius: 14px;
+	background: var(--surface);
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.45;
+}
+
+.evo-kind-badge {
+	--evo-kind: var(--accent);
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 7px;
+	margin: 0;
+	padding: 4px 11px 4px 9px;
+	border: 1px solid color-mix(in srgb, var(--evo-kind) 45%, var(--surface));
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--evo-kind) 10%, var(--surface));
+	color: var(--text);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+}
+
+.evo-kind-badge .fa-icon {
+	color: var(--evo-kind);
+}
+
+.evo-kind-badge[data-kind="reaction"] {
+	--evo-kind: var(--orange);
+}
+
+.evo-kind-badge[data-kind="revival"] {
+	--evo-kind: var(--green);
+}
+
+.evo-kind-badge[data-kind="parallel"] {
+	--evo-kind: var(--muted);
+}
+
+.evo-kind-badge[data-kind="convergence"] {
+	--evo-kind: var(--yellow);
+}
+
+.evo-transition-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.evo-transition {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-width: 0;
+	padding: clamp(20px, 2.6vw, 28px);
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	scroll-margin-top: var(--evo-scroll-offset);
+}
+
+.evo-transition-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+}
+
+.evo-transition-period {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.evo-transition-title {
+	color: var(--text);
+	font-family: var(--evo-display);
+	font-size: 1.32rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.evo-transition-route {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 0;
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: var(--surface-soft);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.evo-route-step {
+	min-width: 0;
+}
+
+.evo-route-label {
+	color: var(--evo-muted-strong);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.evo-route-link {
+	color: var(--text);
+	font-weight: 650;
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-route-link:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.evo-route-arrow {
+	display: inline-flex;
+	color: var(--accent);
+	transition: transform 220ms ease;
+}
+
+.evo-transition:hover .evo-route-arrow {
+	transform: translateX(3px);
+}
+
+.evo-transition-explanation {
+	color: var(--text);
+	font-size: 0.9375rem;
+	line-height: 1.65;
+}
+
+.evo-transition .evo-attribution {
+	margin-top: auto;
+}
+
+/* Relationship map */
+
+.evo-map-layout {
+	display: grid;
+	grid-template-areas:
+		"legend map"
+		"detail map";
+	grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	align-items: start;
+	gap: 18px 28px;
+}
+
+.evo-map-legend,
+.evo-map-detail {
+	padding: 18px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-map-legend {
+	grid-area: legend;
+}
+
+.evo-map-detail {
+	grid-area: detail;
+}
+
+.evo-map-legend-title,
+.evo-map-detail h3 {
+	margin-bottom: 6px;
+	font-family: var(--evo-display);
+	font-size: 1.05rem;
+	font-weight: 650;
+	letter-spacing: -0.015em;
+}
+
+.evo-map-legend-hint {
+	margin-bottom: 12px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.evo-map-legend ul {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-legend-toggle {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 52px;
+	padding: 8px 10px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--surface);
+	color: var(--text);
+	text-align: left;
+	transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.evo-legend-toggle:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+
+.evo-legend-toggle[aria-pressed="false"] {
+	border-style: dashed;
+	background: var(--surface-soft);
+	color: var(--evo-muted-strong);
+}
+
+.evo-legend-toggle[aria-pressed="false"] .evo-line-sample {
+	opacity: 0.3;
+}
+
+.evo-legend-toggle:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+
+.evo-legend-text {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+}
+
+.evo-legend-label {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.875rem;
+	font-weight: 650;
+}
+
+.evo-legend-types {
+	color: var(--muted);
+	font-size: 0.75rem;
+	line-height: 1.4;
+}
+
+.evo-legend-state {
+	color: var(--muted);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.evo-legend-count {
+	display: inline-grid;
+	min-width: 22px;
+	height: 20px;
+	place-items: center;
+	margin-left: 6px;
+	padding: 0 6px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface-soft);
+	color: var(--evo-muted-strong);
+	font-family: var(--evo-mono);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+.evo-line-sample {
+	display: block;
+	width: 40px;
+	height: 10px;
+	overflow: visible;
+}
+
+.evo-map-hint {
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.55;
+}
+
+.evo-map {
+	position: relative;
+	grid-area: map;
+	min-width: 0;
+	padding: 14px clamp(10px, 2vw, 22px);
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-map-arcs {
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+
+/* Full opacity at rest: the family colors are stepped to clear 3:1 on their own. */
+.evo-map-arc {
+	fill: none;
+	stroke-linecap: round;
+	stroke-width: 1.75;
+	transition: opacity 200ms ease, stroke-width 200ms ease;
+}
+
+.evo-map-arc.is-influence {
+	stroke: var(--evo-influence);
+}
+
+.evo-map-arc.is-reaction {
+	stroke: var(--evo-reaction);
+	stroke-dasharray: 7 5;
+}
+
+.evo-map-arc.is-revival {
+	stroke: var(--evo-revival);
+	stroke-dasharray: 10 4 2 4;
+}
+
+.evo-map-arc.is-affinity {
+	stroke: var(--evo-affinity);
+	stroke-dasharray: 1.5 5;
+	stroke-width: 1.35;
+}
+
+.evo-line-sample .evo-map-arc {
+	opacity: 1;
+	stroke-width: 2;
+}
+
+.evo-arrowhead.is-influence {
+	fill: var(--evo-influence);
+}
+
+.evo-arrowhead.is-reaction {
+	fill: var(--evo-reaction);
+}
+
+.evo-arrowhead.is-revival {
+	fill: var(--evo-revival);
+}
+
+.evo-arrowhead.is-affinity {
+	fill: var(--evo-affinity);
+}
+
+/* GSAP drives opacity and transform during the entrance; CSS transitions would fight it. */
+.evo-map[data-entering] .evo-map-arc {
+	transition: none;
+}
+
+.evo-map.has-focus .evo-map-arc {
+	opacity: 0.08;
+}
+
+.evo-map.has-focus .evo-map-arc.is-active {
+	opacity: 1;
+	stroke-width: 2.4;
+}
+
+.evo-map-rows {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-map-row {
+	--evo-map-label-width: clamp(124px, 36%, 250px);
+	display: grid;
+	grid-template-columns: minmax(0, var(--evo-map-label-width)) 40px minmax(0, 1fr);
+	align-items: center;
+	min-height: 50px;
+}
+
+.evo-map-label {
+	display: grid;
+	justify-items: end;
+	gap: 1px;
+	min-width: 0;
+	padding-right: 4px;
+	text-align: right;
+}
+
+.evo-map-name {
+	color: var(--text);
+	font-size: 0.875rem;
+	font-weight: 650;
+	line-height: 1.25;
+	text-decoration: none;
+	transition: color 200ms ease;
+}
+
+.evo-map-name:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.evo-map-meta {
+	color: var(--muted);
+	font-size: 0.6875rem;
+	line-height: 1.35;
+}
+
+.evo-map-node {
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+}
+
+.evo-map-dot {
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--text);
+	border-radius: 50%;
+	background: var(--surface);
+	box-shadow: 0 0 0 3px var(--surface);
+	transition: background-color 180ms ease, border-color 180ms ease, opacity 200ms ease, transform 180ms ease;
+}
+
+.evo-map-node:hover .evo-map-dot {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+}
+
+.evo-map-node[aria-pressed="true"] .evo-map-dot {
+	border-color: var(--accent);
+	background: var(--accent);
+	transform: scale(1.2);
+}
+
+/*
+ * Rows outside the focused style's relationships dim by color, so their links
+ * keep text contrast (muted ink is 5.4:1 on white; the meta line already uses
+ * it). Only the dot fades, and it stays above 3:1.
+ */
+.evo-map.has-focus .evo-map-row.is-dimmed .evo-map-name {
+	color: var(--muted);
+}
+
+.evo-map.has-focus .evo-map-row.is-dimmed .evo-map-dot {
+	opacity: 0.5;
+}
+
+.evo-map-row.is-active .evo-map-name {
+	color: var(--accent);
+}
+
+.evo-map-row.is-active .evo-map-dot {
+	border-color: var(--accent);
+}
+
+.evo-relation-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.evo-relation-list a {
+	color: var(--text);
+	font-weight: 650;
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-relation-list a:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.evo-relation-type {
+	color: var(--muted);
+}
+
+.evo-text-button {
+	min-height: 40px;
+	margin-top: 14px;
+	padding: 0 16px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--text);
+	font-size: 0.875rem;
+	font-weight: 650;
+}
+
+.evo-text-button:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.evo-map-text {
+	margin-top: 22px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-map-text summary {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 56px;
+	padding: 14px 20px;
+	border-radius: var(--evo-card-radius);
+	cursor: pointer;
+	font-weight: 650;
+	list-style: none;
+}
+
+.evo-map-text summary::-webkit-details-marker {
+	display: none;
+}
+
+.evo-map-text summary::before {
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid var(--accent);
+	border-bottom: 2px solid var(--accent);
+	content: "";
+	transform: rotate(-45deg);
+	transition: transform 180ms ease;
+}
+
+.evo-map-text[open] summary::before {
+	transform: rotate(45deg);
+}
+
+.evo-map-text-groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+	gap: 26px 32px;
+	padding: 4px 20px 22px;
+}
+
+.evo-map-text-group h3 {
+	display: flex;
+	align-items: center;
+	margin-bottom: 12px;
+	font-family: var(--evo-display);
+	font-size: 1rem;
+	font-weight: 650;
+}
+
+.evo-map-text-group .evo-relation-list {
+	gap: 14px;
+}
+
+.evo-relation-line,
+.evo-relation-explanation,
+.evo-relation-meta {
+	margin: 0;
+}
+
+.evo-relation-explanation {
+	margin-top: 3px;
+	color: var(--muted);
+}
+
+.evo-relation-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+	margin-top: 4px;
+	font-size: 0.75rem;
+}
+
+.evo-relation-meta a {
+	font-weight: 600;
+}
+
+.evo-relation-sources {
+	color: var(--muted);
+}
+
+/* Taxonomy */
+
+.evo-taxonomy-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+	gap: 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-taxonomy-card {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+	padding: 22px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+}
+
+.evo-taxonomy-card h3 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-family: var(--evo-display);
+	font-size: 1.15rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+}
+
+.evo-taxonomy-icon {
+	display: grid;
+	flex: 0 0 auto;
+	width: 36px;
+	height: 36px;
+	place-items: center;
+	border-radius: 10px;
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.evo-taxonomy-meaning {
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+.evo-taxonomy-examples {
+	display: grid;
+	gap: 4px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.evo-taxonomy-members {
+	display: grid;
+	gap: 8px;
+	margin-top: auto;
+	padding-top: 12px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.evo-composition {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 20px 36px;
+	margin-top: 18px;
+	padding: clamp(20px, 3vw, 28px);
+	border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+	border-radius: var(--evo-card-radius);
+	background: var(--surface-tint);
+}
+
+.evo-composition-copy h3 {
+	margin-bottom: 8px;
+	font-family: var(--evo-display);
+	font-size: 1.15rem;
+	font-weight: 650;
+}
+
+.evo-composition-copy p {
+	max-width: 66ch;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+
+.evo-composition-stack {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-composition-stack li {
+	display: flex;
+	align-items: flex-end;
+	gap: 12px;
+}
+
+.evo-composition-part {
+	display: grid;
+	gap: 6px;
+}
+
+.evo-composition-role {
+	color: var(--evo-muted-strong);
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.evo-composition-plus {
+	padding-bottom: 7px;
+	color: var(--accent);
+	font-family: var(--evo-display);
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+/* Sources */
+
+.evo-section-header .evo-review-line {
+	margin-top: 14px;
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+}
+
+.evo-review-line a {
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-source-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr));
+	gap: 14px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.evo-source {
+	position: relative;
+	display: grid;
+	grid-template-columns: 34px minmax(0, 1fr);
+	gap: 14px;
+	min-width: 0;
+	padding: 18px;
+	border: 1px solid var(--line);
+	border-radius: var(--evo-card-radius);
+	background: var(--surface);
+	scroll-margin-top: var(--evo-scroll-offset);
+}
+
+.evo-source-number {
+	display: grid;
+	width: 32px;
+	height: 32px;
+	place-items: center;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--surface-soft);
+	font-family: var(--evo-mono);
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+.evo-source-body {
+	min-width: 0;
+}
+
+.evo-source-title {
+	margin-bottom: 6px;
+	font-size: 0.9375rem;
+	font-weight: 650;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.evo-source-title a {
+	color: var(--text);
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-source-title a:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.evo-external-icon {
+	margin-left: 6px;
+	color: var(--muted);
+	vertical-align: -1px;
+}
+
+.evo-source-meta {
+	margin-bottom: 8px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.evo-source-meta a {
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 3px;
+}
+
+.evo-source-notes {
+	margin-bottom: 8px;
+	font-size: 0.875rem;
+	line-height: 1.55;
+}
+
+.evo-source-limits {
+	margin-bottom: 8px;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	line-height: 1.55;
+}
+
+.evo-source-limits-label {
+	color: var(--text);
+	font-weight: 700;
+}
+
+.evo-source-retrieved {
+	color: var(--muted);
+	font-family: var(--evo-mono);
+	font-size: 0.75rem;
+}
+
+/* Anchor arrival: a ring that fades out, drawn on a composited layer. */
+
+.evo-movement.is-target::after,
+.evo-transition.is-target::after,
+.evo-source.is-target::after {
+	position: absolute;
+	inset: -6px;
+	border: 2px solid var(--accent);
+	border-radius: calc(var(--evo-card-radius) + 6px);
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent);
+	content: "";
+	opacity: 0;
+	pointer-events: none;
+	animation: evo-target-ring 2.6s ease-out forwards;
+}
+
+@keyframes evo-target-ring {
+	0% {
+		opacity: 0;
+		transform: scale(1.012);
+	}
+
+	12% {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	70% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+	}
+}
+
+/* Responsive */
+
+@media (min-width: 900px) {
+	.evo-movement-period {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
+@media (max-width: 1080px) {
+	.evo-map-layout {
+		grid-template-areas:
+			"legend"
+			"map"
+			"detail";
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto;
+	}
+
+	.evo-map-legend ul {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.evo-composition {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 899px) {
+	.evo-page {
+		--evo-anchor-gap: 16px;
+	}
+
+	.evo-section-nav {
+		position: sticky;
+		top: var(--evo-header-height);
+		z-index: 20;
+		display: block;
+		margin-inline: calc(var(--evo-gutter) * -1);
+		border-bottom: 1px solid var(--line);
+		background: color-mix(in srgb, var(--bg) 94%, transparent);
+		backdrop-filter: blur(12px);
+	}
+
+	.evo-movement-more-summary {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		margin-bottom: 20px;
+		padding: 8px 14px;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--surface-soft);
+		color: var(--text);
+		cursor: pointer;
+		font-size: 0.875rem;
+		font-weight: 650;
+		line-height: 1.35;
+		list-style: none;
+		transition: border-color 160ms ease;
+	}
+
+	.evo-movement-more-summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.evo-movement-more-summary::before {
+		display: inline-block;
+		flex: 0 0 auto;
+		width: 7px;
+		height: 7px;
+		margin-inline: 1px 2px;
+		border-right: 2px solid var(--accent);
+		border-bottom: 2px solid var(--accent);
+		content: "";
+		transform: rotate(-45deg);
+		transition: transform 180ms ease;
+	}
+
+	.evo-movement-more-summary:hover {
+		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+	}
+
+	.evo-movement-more[open] > .evo-movement-more-summary {
+		margin-bottom: 18px;
+	}
+
+	.evo-movement-more[open] > .evo-movement-more-summary::before {
+		transform: rotate(45deg);
+	}
+
+	.evo-hero {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.evo-hero-span {
+		max-width: 520px;
+	}
+
+	.evo-questions {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.evo-hero-review {
+		margin-left: 0;
+	}
+
+	.evo-timeline-wrap {
+		--evo-year-col: 0px;
+		--evo-dot-col: 26px;
+	}
+
+	.evo-timeline-item {
+		grid-template-columns: var(--evo-dot-col) minmax(0, 1fr);
+	}
+
+	.evo-timeline-marker {
+		grid-column: 1;
+		grid-template-columns: var(--evo-dot-col);
+		padding-top: 26px;
+	}
+
+	.evo-timeline-year {
+		display: none;
+	}
+
+	.evo-movement {
+		grid-column: 2;
+	}
+
+	.evo-timeline-dot {
+		width: 12px;
+		height: 12px;
+	}
+
+	.evo-unplaced {
+		margin-left: 0;
+	}
+
+	.evo-transition-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 720px) {
+	.evo-page {
+		/* Fallback only: the shared header wraps onto two rows below 720px. */
+		--evo-header-height: 99px;
+	}
+
+	.evo-periods {
+		--evo-periods-cols: minmax(0, 1fr) auto;
+	}
+
+	.evo-periods-axis {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.evo-periods-axis-track {
+		grid-column: 1;
+	}
+
+	.evo-period-row {
+		grid-template-areas:
+			"name label"
+			"track track";
+		gap: 4px 12px;
+		min-height: 52px;
+		padding: 6px 8px;
+	}
+
+	.evo-period-name {
+		grid-area: name;
+	}
+
+	.evo-period-label {
+		grid-area: label;
+	}
+
+	.evo-period-track {
+		grid-area: track;
+		height: 16px;
+	}
+
+	.evo-periods-caption {
+		display: grid;
+	}
+
+	.evo-movement-columns,
+	.evo-movement-transitions {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.evo-map-legend ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.evo-chip,
+	.evo-ref,
+	.evo-hero-meta a,
+	.evo-movement-links a,
+	.evo-claim-link,
+	.evo-map-name {
+		min-height: 40px;
+	}
+
+	.evo-ref {
+		min-width: 40px;
+		height: 40px;
+	}
+
+	.evo-movement-links a,
+	.evo-claim-link,
+	.evo-map-name,
+	.evo-relation-meta > a {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.evo-relation-meta > a {
+		min-height: 40px;
+	}
+
+	/*
+	 * Route names, source titles, and the review line are 40px boxes that
+	 * still flow inline on the text baseline. Links inside running sentences
+	 * (the hero note, relationship lines, source metadata) stay inline text:
+	 * a taller box would push their words onto uneven lines.
+	 */
+	.evo-route-link,
+	.evo-source-title a,
+	.evo-review-line a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
+	}
+
+	/*
+	 * From and To become two rows with the labels in one column, so a label
+	 * never ends up alone on a line; the 40px name boxes space the rows, and
+	 * the labels carry the direction the arrow shows on wider screens.
+	 */
+	.evo-transition-route {
+		display: grid;
+		gap: 0;
+		padding-block: 4px;
+	}
+
+	.evo-route-step {
+		display: grid;
+		grid-template-columns: 2.75rem minmax(0, 1fr);
+		align-items: baseline;
+	}
+
+	.evo-route-arrow {
+		display: none;
+	}
+
+	.evo-map-row {
+		--evo-map-label-width: 46%;
+		min-height: 56px;
+		padding-block: 4px;
+	}
+
+	.evo-map-meta-class {
+		display: none;
+	}
+
+	.evo-kind-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 10px;
+	}
+
+	.evo-kind-legend li {
+		padding: 12px;
+	}
+
+	.evo-map-text-groups {
+		padding-inline: 14px;
+	}
+
+	.evo-source {
+		grid-template-columns: 32px minmax(0, 1fr);
+		gap: 12px;
+		padding: 16px 14px;
+	}
+}
+
+@media (max-width: 380px) {
+	/* Keeps all five section labels on screen at 360px, as the site nav tightens here too. */
+	.evo-section-nav-list a {
+		font-size: 0.78125rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.evo-rail-fill {
+		display: none;
+	}
+
+	.evo-question,
+	.evo-question-arrow,
+	.evo-route-arrow,
+	.evo-timeline-dot,
+	.evo-map-arc,
+	.evo-map-name,
+	.evo-map-dot,
+	.evo-section-nav-list a,
+	.evo-section-nav-list a::after,
+	.evo-movement-more-summary::before {
+		transition: none;
+	}
+
+	.evo-question:hover .evo-question-arrow,
+	.evo-transition:hover .evo-route-arrow {
+		transform: none;
+	}
+
+	.evo-movement.is-target::after,
+	.evo-transition.is-target::after,
+	.evo-source.is-target::after {
+		opacity: 1;
+		animation: none;
+	}
+}
+
+@media print {
+	[data-evo-intro],
+	[data-evo-reveal],
+	.evo-period-bar {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	.evo-rail-fill {
+		display: none;
+	}
+}
