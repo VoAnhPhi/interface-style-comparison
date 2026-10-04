@@ -1,0 +1,194 @@
+/* material-fluent renderer: container-width adaptations for the narrow dossier column.
+   Breakpoints read the dossier panel's content width (container "dossier"): about 520px at a
+   1280 viewport, 616px at 1024, 682px at 1440, 840-920px at 1600-1680, 1160px at 1920.
+   The three-column board needs its token rail at 330px or more (six 38px specimens plus
+   padding, and seven readable color-role labels); at the board's 0.9 : 1.55 : 1 split that
+   takes a 1140px column. Narrower columns put the token rail below the left and center
+   columns (760px and up), then stack everything in one column (below 760px), then switch to a
+   compact phone layout (below 480px). */
+
+/* Single-column grids inside the board take their column's width, never their content's. */
+.material-board-left,
+.material-board-center,
+.material-content-specimens,
+.material-field-specimens {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* State labels hang 6px below each matrix cell, so rows keep room for them at every width. */
+.material-matrix-grid {
+	row-gap: 32px;
+}
+
+/* Token specimens shrink with their cell instead of overflowing into the next one. */
+.material-specimen-rail .material-palette-row i {
+	width: min(32px, 100%);
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.material-specimen-rail .material-elevation-row i,
+.material-specimen-rail .material-shape-row i {
+	width: min(38px, 100%);
+	height: auto;
+	aspect-ratio: 1;
+}
+
+.material-specimen-rail .material-motion-row i {
+	width: min(42px, 100%);
+	height: auto;
+	aspect-ratio: 1;
+}
+
+/* Two columns: the left and center columns keep their widths, the token rail moves below both. */
+@container dossier (max-width: 1139.98px) {
+	.material-reference-board {
+		grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.4fr);
+	}
+
+	.material-board-center {
+		border-right: 0;
+	}
+
+	.material-specimen-rail {
+		grid-column: 1 / -1;
+		border-top: 1px solid rgba(29, 27, 32, 0.1);
+		border-left: 0;
+	}
+}
+
+/* Token rail below the board: color roles span the row, the other four specimens pair up. */
+@container dossier (min-width: 660px) and (max-width: 1139.98px) {
+	.material-specimen-rail {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.material-specimen-rail .material-token-specimen {
+		border-right: 0;
+	}
+
+	.material-specimen-rail .material-token-specimen:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.material-specimen-rail .material-token-specimen:nth-child(even) {
+		border-right: 1px solid rgba(29, 27, 32, 0.1);
+	}
+
+	.material-specimen-rail .material-token-specimen:nth-last-child(-n + 2) {
+		border-bottom: 0;
+	}
+}
+
+/* One column: the surface stack sits beside the field states, then the app-bar column, then the rail. */
+@container dossier (max-width: 759.98px) {
+	.material-reference-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.material-board-left {
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+		grid-template-rows: auto;
+	}
+
+	.material-board-left .material-field-specimens {
+		border-top: 0;
+		border-left: 1px solid rgba(29, 27, 32, 0.1);
+	}
+
+	/* Stacked, the column has no stretched height to share, so its rows size to their content
+	   instead of keeping the 0.9fr : 1.1fr ratio of the side-by-side board. */
+	.material-board-center {
+		grid-template-rows: none;
+		border-top: 1px solid rgba(29, 27, 32, 0.1);
+		border-left: 0;
+	}
+}
+
+@container dossier (max-width: 659.98px) {
+	.material-specimen-rail {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.material-specimen-rail .material-token-specimen {
+		border-right: 0;
+	}
+
+	.material-specimen-rail .material-token-specimen:last-child {
+		border-bottom: 0;
+	}
+}
+
+/* Phone width: surface stack above the field states, a compact app bar, a 3 x 2 state matrix,
+   and stacked cards and dialog actions. */
+@container dossier (max-width: 479.98px) {
+	.material-board-left {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 260px auto;
+	}
+
+	.material-board-left .material-field-specimens {
+		border-top: 1px solid rgba(29, 27, 32, 0.1);
+		border-left: 0;
+	}
+
+	.material-board-center .material-reference-toolbar {
+		gap: 10px;
+		margin: 16px 14px 10px;
+		padding: 0 12px;
+	}
+
+	.material-reference-brand {
+		flex: 0 1 98px;
+		min-width: 32px;
+	}
+
+	.material-reference-toolbar-actions {
+		gap: 6px;
+	}
+
+	.material-board-center .material-state-matrix {
+		grid-template-columns: 34px minmax(0, 1fr);
+		gap: 10px;
+		min-height: 0;
+		padding: 24px 14px 30px 12px;
+	}
+
+	.material-matrix-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: 8px;
+	}
+
+	.material-matrix-cell {
+		padding: 0 9px;
+	}
+
+	.material-matrix-line {
+		width: 28px;
+	}
+
+	.material-board-center .material-content-specimens {
+		padding: 22px 14px;
+	}
+
+	.material-card-specimen-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.material-action-card {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.material-action-buttons {
+		justify-content: flex-end;
+	}
+}
+
+/* Seven color roles do not fit one row of readable labels below 400px. */
+@container dossier (max-width: 399.98px) {
+	.material-specimen-rail .material-palette-row {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		row-gap: 14px;
+	}
+}

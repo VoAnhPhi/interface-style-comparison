@@ -92,7 +92,7 @@ export function FlatDesignDossier({ renderTab, style }: DossierRendererProps) {
       <section className="flat-principles" aria-label="Flat Design principles">
         <article><div className="flat-color-blocks"><i /><i /><i /><i /><i /></div><div><strong>Color blocks</strong><p>Use color with purpose for action, status, and active navigation.</p></div></article>
         <article><b className="flat-type-sample">Aa</b><div><strong>Typography hierarchy</strong><p>Spacing and type weight replace elevation as the main hierarchy tools.</p></div></article>
-        <article><b className="flat-cube">◇</b><div><strong>No fake depth</strong><p>Flat surfaces use crisp edges, borders, and clear states—not shadows or bevels.</p></div></article>
+        <article><b className="flat-cube">◇</b><div><strong>No fake depth</strong><p>Flat surfaces use crisp edges, borders, and clear states, not shadows or bevels.</p></div></article>
       </section>
 
       <aside className="flat-affordance-note">

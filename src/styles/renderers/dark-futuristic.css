@@ -1,0 +1,103 @@
+/* dark-futuristic renderer: container-width adaptations for the narrow dossier column. */
+
+/* The console's button reset (.dark-signal-grid button { font: inherit }) outranks the
+   single-class size, so the view-all links rendered at body size instead of .58rem. */
+.dark-signal-grid .dark-view-all {
+	font-size: 0.58rem;
+}
+
+/* Incident and alert titles wrap instead of being cut with an ellipsis. Phone-width incident
+   columns are about 76px wide, so a title may need three lines there. */
+.dark-incident-row span,
+.dark-alert-queue > button > span:not(.fa-icon) {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	line-height: 1.3;
+	white-space: normal;
+}
+
+.dark-incident-row,
+.dark-alert-queue > button:not(.dark-view-all) {
+	padding-block: 6px;
+}
+
+.dark-command-actions {
+	flex-wrap: wrap;
+}
+
+/* Below about 640px the three side-by-side columns leave the command terminal about 110px
+   wide. The command workspace takes its own full-width row and the two rails sit under it.
+   Phone widths keep the single-column layout from the base stylesheet. */
+@container dossier (min-width: 441px) and (max-width: 640px) {
+	.dark-signal-workspace {
+		grid-template-columns: minmax(0, 1fr) minmax(190px, 0.68fr);
+	}
+
+	.dark-signal-command-workspace {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+
+	.dark-signal-incident-rail {
+		grid-column: 1;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.dark-signal-deploy-rail {
+		grid-column: 2;
+	}
+}
+
+/* Six pipeline steps need about 60px each. In the three-column console a command column
+   under 400px steps the pipeline down to two rows of three, and the workflow map gives back
+   the added row so the console keeps its height (the map row now follows the graph's own
+   min-height instead of a fixed 318px track). Phone widths keep the base two-up pipeline. */
+.dark-signal-command-workspace {
+	container: signal-command / inline-size;
+	grid-template-rows: auto 1fr;
+}
+
+@container dossier (min-width: 441px) {
+	@container signal-command (max-width: 400px) {
+		.dark-pipeline {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		.dark-pipeline button:nth-child(3) i {
+			display: none;
+		}
+
+		.dark-workflow-graph {
+			min-height: 245px;
+		}
+	}
+}
+
+/* The outer orbit ring is 56% of the map width; a full-width map would push it past the
+   graph's top and bottom edges. */
+.dark-workflow-graph::before {
+	max-width: 290px;
+}
+
+/* Icon, metrics, and sparkline side by side need a 202px card (43 + 74 + 45px tracks, gaps,
+   padding). A narrower card puts the sparkline under the metrics, and a long service name
+   wraps inside the header instead of being clipped. */
+.dark-service-card-strip article {
+	container: signal-card / inline-size;
+}
+
+.dark-service-card-strip article header span {
+	white-space: normal;
+}
+
+@container signal-card (max-width: 201px) {
+	.dark-service-card-body {
+		grid-template-columns: 31px minmax(0, 1fr);
+	}
+
+	.dark-sparkline {
+		grid-column: 1 / -1;
+	}
+}

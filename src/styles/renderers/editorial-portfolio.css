@@ -1,0 +1,167 @@
+/* editorial-portfolio renderer: container-width adaptations for the narrow dossier column. */
+
+/*
+ * The scene was composed for a wide canvas: side image beside the main column, copy beside the project facts,
+ * a four-column gallery and a two-by-two footer. In the three-column workspace the dossier is 520-680px wide,
+ * so the scene re-flows from container widths instead of the viewport:
+ * - dossier up to 990px: the side image moves above the main column (beside it, the main column drops below 700px);
+ * - main column from 700px: the composition as designed, restated so the viewport rules in App.css cannot
+ *   collapse a wide column;
+ * - main column below 700px: facts under the copy, the quote as a band above the three images;
+ * - main column below 480px (phones): single column, as before.
+ */
+
+.editorial-main-column {
+	container: editorial-main / inline-size;
+}
+
+/* Headline and quote take their size from the box that holds them, so their longest word always fits. */
+.editorial-hero-copy,
+.editorial-gallery-quote {
+	container-type: inline-size;
+}
+
+.editorial-hero-copy {
+	min-width: 0;
+}
+
+/* Block images: an inline image leaves a descender gap that the card's overflow clips. */
+.editorial-gallery-card img {
+	display: block;
+}
+
+@container dossier (max-width: 990px) {
+	.editorial-showcase {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.editorial-side-image img {
+		min-height: 420px;
+		max-height: 520px;
+	}
+}
+
+@container editorial-main (min-width: 480px) {
+	.editorial-header-meta {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.editorial-footer {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-areas:
+			"image journal"
+			"copy newsletter";
+	}
+}
+
+@container editorial-main (min-width: 700px) {
+	.editorial-header-bar {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	.editorial-header-meta {
+		gap: clamp(18px, 6cqi, 48px);
+	}
+
+	.editorial-hero {
+		grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
+	}
+
+	/* "inevitable." is 4.13em wide, so 23% of the copy column keeps it clear of the facts. */
+	.editorial-hero-copy h3 {
+		font-size: clamp(3rem, 23cqi, 5.6rem);
+	}
+
+	.editorial-project-facts {
+		border-top: 0;
+		border-left: 1px solid var(--dossier-secondary);
+		padding-top: 0;
+		padding-left: 30px;
+	}
+
+	.editorial-gallery-band {
+		grid-template-columns: 1.08fr repeat(3, minmax(0, 1fr));
+	}
+
+	.editorial-gallery-quote {
+		grid-column: auto;
+	}
+
+	/* "things." is 2.94em wide, so 32% of the quote's content box keeps it unclipped. */
+	.editorial-gallery-quote strong {
+		font-size: clamp(2rem, 32cqi, 3.1rem);
+	}
+}
+
+@container editorial-main (max-width: 699px) {
+	.editorial-header-bar {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.editorial-header-meta {
+		gap: 20px;
+	}
+
+	.editorial-hero {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Stacked, the copy spans the hero: the headline follows the column instead of filling it. */
+	.editorial-hero-copy h3 {
+		font-size: clamp(3rem, calc(2.5rem + 5.2cqi), 5.6rem);
+	}
+
+	.editorial-project-facts {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 28px 24px;
+		border-left: 0;
+		border-top: 1px solid var(--dossier-secondary);
+		padding-left: 0;
+		padding-top: 18px;
+	}
+
+	/* Facts in one row share its height; keep each value under its label. */
+	.editorial-project-facts article {
+		align-content: start;
+	}
+
+	.editorial-gallery-band {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.editorial-gallery-quote {
+		grid-column: 1 / -1;
+	}
+
+	.editorial-gallery-quote strong {
+		font-size: clamp(1.6rem, 12.5cqi, 2.5rem);
+	}
+}
+
+/* Below this the footer columns are too narrow for the email field and the button side by side. */
+@container editorial-main (max-width: 599px) {
+	.editorial-newsletter-form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@container editorial-main (max-width: 479px) {
+	.editorial-header-meta,
+	.editorial-gallery-band {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.editorial-project-facts {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 36px;
+	}
+
+	.editorial-footer {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"image"
+			"journal"
+			"copy"
+			"newsletter";
+	}
+}

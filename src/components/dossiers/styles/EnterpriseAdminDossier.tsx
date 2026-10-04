@@ -1,8 +1,6 @@
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
 import type { DossierRendererProps } from "../types";
 
-const enterpriseAsset = "/style-assets/enterprise/enterprise-admin-data-grid.png";
-
 const queueRows = [
   { account: "Northwind Ops", status: "Needs approval", owner: "Lina Tran", risk: "Billing mismatch", selected: true },
   { account: "Greenline Retail", status: "Pending review", owner: "Marcus Lee", risk: "Policy conflict", selected: true },

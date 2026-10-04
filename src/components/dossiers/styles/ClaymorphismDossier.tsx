@@ -79,7 +79,7 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
             <div className="clay-nav-root" aria-hidden="true"><i /><i /><i /></div>
           </aside>
 
-          <main
+          <div
             aria-labelledby={`${tabId}-${activeBloomTab}-tab`}
             className="clay-bloom-main"
             id={activePanel}
@@ -100,7 +100,7 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
                 </header>
 
                 <section className="clay-discovery-hero" aria-label="Featured learning prompt">
-                  <img alt="" aria-hidden="true" className="clay-hero-art" src="/style-assets/clay/clay-soft-3d-object-bloom.png" />
+                  <img alt="" aria-hidden="true" className="clay-hero-art" src="/style-assets/clay/clay-soft-3d-object-bloom.webp" />
                   <div className="clay-hero-copy">
                     <span>Featured path</span>
                     <h4>Design beautiful learning</h4>
@@ -176,7 +176,7 @@ export function ClaymorphismDossier({ renderTab, style }: DossierRendererProps) 
                 </section>
               </section>
             )}
-          </main>
+          </div>
 
           <aside className="clay-study-rail" aria-label="Learning support">
             {activeBloomTab === "explore" ? (

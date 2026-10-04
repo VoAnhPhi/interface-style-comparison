@@ -1,0 +1,26 @@
+/* web20-gloss renderer: container-width adaptations for the narrow dossier column. */
+
+/* The Aqua Bloom promo needs about 380px for its one-row gel header and two-column hero.
+   Beside the 320px notes card that only fits in a dossier wider than about 820px, so a
+   narrower dossier moves the notes card under the promo instead of squeezing the promo. */
+@container dossier (max-width: 820px) {
+	.web20-dossier-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Phone-width dossier: the search label takes its own row so the field keeps room for its
+   placeholder next to the Go button. */
+@container dossier (max-width: 440px) {
+	.web20-gloss-input label {
+		flex-basis: 100%;
+	}
+}
+
+/* At 360px the field is about 200px wide inside its padding; a slightly smaller placeholder
+   keeps the whole hint visible while typed text stays at 16px (no zoom on focus in iOS). */
+@container dossier (max-width: 340px) {
+	.web20-gloss-input input::placeholder {
+		font-size: 0.875em;
+	}
+}

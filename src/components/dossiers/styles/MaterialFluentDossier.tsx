@@ -28,7 +28,7 @@ export function MaterialFluentDossier({ renderTab, style }: DossierRendererProps
 			<section className="material-reference-board" aria-label="Material and Fluent three-column visual system board">
 				<div className="material-board-column material-board-left">
 					<div className="material-surface-stack" aria-label="Layered surface example">
-						<img src="/style-assets/material-fluent/material-fluent-surface-stack-v2.png" alt="" />
+						<img src="/style-assets/material-fluent/material-fluent-surface-stack-v2.webp" alt="" />
 						<div className="material-stack-caption">
 							<span>Surface language</span>
 							<strong>Layer before ornament.</strong>

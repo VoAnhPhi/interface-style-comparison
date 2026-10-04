@@ -1,0 +1,53 @@
+/* minimal-clean renderer: container-width adaptations for the narrow dossier column. */
+
+/*
+ * The editor's implicit column used to grow to its widest row (image + notes need 458px), pushing the whole
+ * editor past the scene card and under the decision rail. The column is now bounded, and the editor is a query
+ * container so its rows follow its real width:
+ * - dossier up to 660px: the outline moves above the editor (beside it, the editor drops below ~450px);
+ * - dossier below 580px: the four checks pair up (one word, "whitespace", needs ~130px per check);
+ * - editor below 470px: image and notes, document and manifest, and the signals stack.
+ */
+
+.minimal-clean-editor {
+	container: minimal-editor / inline-size;
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@container dossier (max-width: 660px) {
+	.minimal-clean-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.minimal-clean-outline {
+		border-right: 0;
+		border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+		padding: 0 0 14px;
+	}
+}
+
+@container dossier (max-width: 579px) {
+	.minimal-clean-checks {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* Phones keep one check per row. */
+@container dossier (max-width: 420px) {
+	.minimal-clean-checks {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@container minimal-editor (max-width: 469px) {
+	.minimal-clean-paper-row,
+	.minimal-clean-canvas,
+	.minimal-clean-meta {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.minimal-clean-editor-head {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -1,0 +1,31 @@
+/* neumorphism renderer: container-width adaptations for the narrow dossier column. */
+
+/* The example toggle keeps its drawn 38px width; the caption beside it wraps instead. */
+.neumorph-example-grid article button {
+	flex: none;
+}
+
+/*
+ * The scene pairs two columns twice: the hero copy beside the inset form card, and the media board
+ * beside the state rail. Both pairs need about 680px of dossier width. The board centres a 104px play
+ * control between two 48px skip buttons with up to 42px gaps (about 290px inside its padding) while
+ * the rail keeps a 300px minimum; the hero keeps a 270px form column beside a title up to 3.6rem.
+ * Below that width the board's content ran under the state cards and the title under the form card,
+ * so narrower dossiers stack each pair, in the single-column order the scene already uses on phones.
+ * The three example cards take one row each there too: at 150px wide their captions broke as
+ * "check- / in" and the settings toggle shrank to 24px.
+ */
+@container dossier (max-width: 679px) {
+	.neumorph-dossier-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.neumorph-hero {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 22px;
+	}
+
+	.neumorph-example-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

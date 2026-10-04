@@ -62,7 +62,7 @@ function ModernSaaSWorkspace({ style }: Pick<DossierRendererProps, "style">) {
         <button className="modern-reference-profile" type="button"><FontAwesomeIcon name="user" size={13} /><span>Product Manager</span><FontAwesomeIcon name="chevron-down" size={11} /></button>
       </aside>
 
-      <main className="modern-reference-main">
+      <div className="modern-reference-main">
         <header className="modern-reference-main-head"><strong>{activeSection}</strong><div><button type="button">May 12 - Jun 11</button><button type="button">Export</button></div></header>
         <section className="modern-reference-metrics" aria-label="Key performance metrics">
           {metrics.map((metric, index) => <article key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><em className={metric.tone}>{metric.change}</em><Sparkline index={index} /></article>)}
@@ -73,7 +73,7 @@ function ModernSaaSWorkspace({ style }: Pick<DossierRendererProps, "style">) {
         </div>
         <section className="modern-reference-integrations" aria-label="Dashboard integrations"><header><strong>Integrations</strong><button type="button">View all</button></header><div>{integrations.map((item) => <article key={item.label}><FontAwesomeIcon name={item.icon} size={13} /><span>{item.label}</span><em>Active</em></article>)}<button type="button"><FontAwesomeIcon name="plus" size={13} /> Add new</button></div></section>
         <section className="modern-reference-workflow" aria-label="Dashboard workflow"><header><strong>Workflow</strong></header><div>{workflow.map((item, index) => <article key={item}><span>{index + 1}</span><strong>{item}</strong><em>{index === 0 ? "Data source" : index === 1 ? "In progress" : index === 2 ? "Queued" : "Pending"}</em></article>)}</div></section>
-      </main>
+      </div>
 
       <aside className="modern-reference-insights" aria-label="Modern SaaS insights">
         {insightCards.map((card) => <section className={`modern-reference-insight is-${card.tone}`} key={card.title}><header><FontAwesomeIcon name={card.icon} size={18} /><strong>{card.title}</strong></header><ul>{card.points.map((point) => <li key={point}>{point}</li>)}</ul></section>)}

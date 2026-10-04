@@ -9,7 +9,7 @@ export function Web20GlossDossier({ renderTab, style }: DossierRendererProps) {
         <header><strong id="web20-aero-title">Aqua Bloom</strong><nav aria-label="Glossy navigation"><button type="button">Home</button><button type="button">Explore</button><button type="button">Share</button></nav><b>Online</b></header>
         <div className="web20-aero-hero">
           <div><span>Eco-tech playground</span><h3>Make every day brighter.</h3><p>Optimistic tools for water, energy, and little moments of wonder.</p><button className="web20-primary" type="button">Start exploring</button><button className="web20-secondary" type="button">See the flow</button></div>
-          <img alt="Aqua and sky Web 2.0 Gloss eco-tech layout reference" src="/style-assets/web20/web20-gloss-layout-option-b-eco-tech-promo.png" />
+          <img alt="Aqua and sky Web 2.0 Gloss eco-tech layout reference" src="/style-assets/web20/web20-gloss-layout-option-b-eco-tech-promo.webp" />
         </div>
         <div className="web20-tile-row">
           {[["Aqua pulse", "Water"], ["Leaf loop", "Green"], ["Sun spark", "Energy"]].map(([name, label]) => (

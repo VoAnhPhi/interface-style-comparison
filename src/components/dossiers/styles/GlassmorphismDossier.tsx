@@ -26,7 +26,7 @@ export function GlassmorphismDossier({ renderTab, style }: DossierRendererProps)
         </header>
 
         <figure className="glass-forest-hero">
-          <img src="/style-assets/glass/glass-forest-backdrop.png" alt="Fern leaves and moss illuminated by warm light in a dark forest." />
+          <img src="/style-assets/glass/glass-forest-backdrop.webp" alt="Fern leaves and moss illuminated by warm light in a dark forest." />
           <figcaption className="glass-forest-hero-copy">
             <span>Material direction</span>
             <strong>Forest glass</strong>

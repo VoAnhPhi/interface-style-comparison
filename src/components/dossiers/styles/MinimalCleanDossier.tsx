@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
 import type { DossierRendererProps } from "../types";
 
-const minimalCleanAssetPath = "/style-assets/minimal/minimal-clean-paper-desk.png";
+const minimalCleanAssetPath = "/style-assets/minimal/minimal-clean-paper-desk.webp";
 
 export function MinimalCleanDossier({ renderTab, style }: DossierRendererProps) {
   return (

@@ -1,0 +1,128 @@
+/* modern-saas renderer: container-width adaptations for the narrow dossier column. */
+
+/* The dashboard's button reset (font: inherit) outranks the profile's single-class size, so
+   "Product Manager" rendered at body size instead of .7rem. */
+.modern-reference-dashboard .modern-reference-profile {
+	font-size: 0.7rem;
+}
+
+/* Top Features legend: dot and label read together, the share sits at the row end. With
+   space-between the label floated mid-row, far from its dot. */
+.modern-reference-feature-mix p {
+	justify-content: flex-start;
+	align-items: center;
+	gap: 7px;
+}
+
+.modern-reference-feature-mix p strong {
+	margin-left: auto;
+}
+
+/* In the labelled sidebar the profile name wraps to two lines instead of being cut. */
+.modern-reference-profile span:not(.fa-icon) {
+	white-space: normal;
+	line-height: 1.25;
+	text-align: left;
+}
+
+/* Sidebar labels show only where the longest one ("Integrations") fits: a 140px sidebar.
+   The insights column stays on the right only where the main column still fits four metric
+   cards and four workflow steps (about 460px); otherwise it moves under the main column. */
+@container dossier (min-width: 841px) {
+	.modern-reference-dashboard {
+		grid-template-columns: 140px minmax(0, 1fr) 214px;
+	}
+}
+
+@container dossier (min-width: 721px) and (max-width: 840px) {
+	.modern-reference-dashboard {
+		grid-template-columns: 140px minmax(0, 1fr);
+		min-height: 0;
+	}
+
+	.modern-reference-insights {
+		grid-column: 1 / -1;
+		grid-template-columns: 1fr;
+		border-top: 1px solid #e6ebf3;
+		border-left: 0;
+	}
+}
+
+@container dossier (min-width: 600px) and (max-width: 720px) {
+	.modern-reference-dashboard {
+		grid-template-columns: 140px minmax(0, 1fr);
+	}
+}
+
+/* Between the labelled sidebar and the phone top bar the sidebar collapses to an icon rail.
+   Labels stay in the accessibility tree as the buttons' names. */
+@container dossier (min-width: 481px) and (max-width: 599px) {
+	.modern-reference-dashboard {
+		grid-template-columns: 56px minmax(0, 1fr);
+	}
+
+	.modern-reference-nav {
+		justify-items: center;
+		padding-inline: 8px;
+	}
+
+	.modern-reference-nav nav,
+	.modern-reference-profile {
+		width: 100%;
+	}
+
+	.modern-reference-nav nav button,
+	.modern-reference-profile {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
+	.modern-reference-profile .fa-icon:last-child {
+		display: none;
+	}
+}
+
+@container dossier (max-width: 599px) {
+	.modern-reference-nav nav button span:not(.fa-icon),
+	.modern-reference-profile span:not(.fa-icon) {
+		position: absolute;
+		display: block;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		margin: -1px;
+		white-space: nowrap;
+	}
+}
+
+/* The phone top bar hid every span in the nav, icons included, which left empty pills and
+   unnamed buttons. Icons stay visible there. */
+@container dossier (max-width: 480px) {
+	.modern-reference-nav nav button span.fa-icon,
+	.modern-reference-profile span.fa-icon {
+		display: inline-flex;
+	}
+}
+
+/* Example board: cards size their single track to the card, and the four-up row only
+   appears where "Start workspace" and the status badge fit inside a card. */
+.modern-example-card {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@container dossier (max-width: 900px) {
+	.modern-saas-example-board {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.modern-example-card.is-wide {
+		grid-column: auto;
+	}
+}
+
+@container dossier (max-width: 460px) {
+	.modern-saas-example-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

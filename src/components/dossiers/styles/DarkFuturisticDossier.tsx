@@ -85,7 +85,7 @@ export function DarkFuturisticDossier({ renderTab }: DossierRendererProps) {
             </section>
           </aside>
 
-          <main className="dark-signal-command-workspace">
+          <div className="dark-signal-command-workspace">
             <section className="dark-signal-panel dark-command-terminal" aria-labelledby="dark-command-title">
               <header><h3 id="dark-command-title">Command terminal</h3></header>
               <label className="dark-command-input"><span>Command input</span><b aria-hidden="true">&gt;</b><input onChange={(event) => setCommand(event.target.value)} placeholder="Enter a command" value={command} /></label>
@@ -107,7 +107,7 @@ export function DarkFuturisticDossier({ renderTab }: DossierRendererProps) {
                 <div className="dark-graph-branch is-right"><i /><i /><i /></div>
               </div>
             </section>
-          </main>
+          </div>
 
           <aside className="dark-signal-deploy-rail" aria-label="Deploy controls and alert queue">
             <section className="dark-signal-panel dark-deploy-controls" aria-labelledby="dark-deploy-title">

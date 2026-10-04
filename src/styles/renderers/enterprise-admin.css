@@ -1,0 +1,187 @@
+/* enterprise-admin renderer: container-width adaptations for the narrow dossier column.
+   Scene breakpoints read the dossier panel's content width (container "dossier"): about 520px
+   at a 1280 viewport, 616px at 1024, 682px at 1440, 840-920px at 1600-1680, 1160px at 1920.
+   The data grid reads its own queue panel (container "enterprise-queue"), because that panel
+   is narrower when the inspector sits beside it than when the inspector is stacked below. */
+
+/* The renderer's single track never grows past the dossier column. */
+.enterprise-admin-dossier-layout {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* KPI values and fit notes line up across cards when one label wraps to two lines. */
+.enterprise-admin-kpis article {
+	grid-template-rows: 1fr auto auto;
+}
+
+.enterprise-admin-table-panel {
+	container: enterprise-queue / inline-size;
+}
+
+/* Queue tabs stay on one line; the bulk bar keeps right and drops below them when the panel is narrow. */
+.enterprise-admin-panel-head {
+	flex-wrap: wrap;
+	row-gap: 10px;
+}
+
+.enterprise-admin-tabs {
+	flex: 0 0 auto;
+}
+
+.enterprise-admin-tabs button {
+	white-space: nowrap;
+}
+
+.enterprise-admin-bulkbar {
+	justify-content: flex-end;
+	margin-left: auto;
+}
+
+/* Data grid: the header and every row share the table's column tracks (subgrid), each sized
+   by the widest cell in its column. If the cells ever outgrow the panel, the grid scrolls
+   sideways instead of clipping Owner and Risk. */
+.enterprise-admin-table {
+	display: grid;
+	grid-template-columns:
+		28px minmax(max-content, 1.2fr) minmax(max-content, 0.9fr) minmax(max-content, 0.9fr)
+		minmax(max-content, 1fr);
+	column-gap: 10px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+}
+
+.enterprise-admin-table-head,
+.enterprise-admin-row {
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+}
+
+.enterprise-admin-example-card {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Below 700px the inspector's 280px leaves the queue too little room, so it moves below. */
+@container dossier (max-width: 699.98px) {
+	.enterprise-admin-content {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Narrow queue panel: each record becomes two lines that keep the column alignment.
+   Line one is account and status, line two is owner and risk. */
+@container enterprise-queue (max-width: 539.98px) {
+	.enterprise-admin-table {
+		grid-template-columns: 28px max-content minmax(0, 1fr) max-content;
+	}
+
+	.enterprise-admin-table-head,
+	.enterprise-admin-row {
+		row-gap: 4px;
+	}
+
+	.enterprise-admin-table-head > :nth-child(1),
+	.enterprise-admin-row > :nth-child(1) {
+		grid-row: 1;
+		grid-column: 1;
+	}
+
+	.enterprise-admin-table-head > :nth-child(2),
+	.enterprise-admin-row > :nth-child(2) {
+		grid-row: 1;
+		grid-column: 2 / 4;
+	}
+
+	.enterprise-admin-table-head > :nth-child(3),
+	.enterprise-admin-row > :nth-child(3) {
+		grid-row: 1;
+		grid-column: 4;
+	}
+
+	.enterprise-admin-table-head > :nth-child(4),
+	.enterprise-admin-row > :nth-child(4) {
+		grid-row: 2;
+		grid-column: 2;
+	}
+
+	.enterprise-admin-table-head > :nth-child(5),
+	.enterprise-admin-row > :nth-child(5) {
+		grid-row: 2;
+		grid-column: 3 / 5;
+	}
+}
+
+/* Phone-width queue panel: one cell per line. */
+@container enterprise-queue (max-width: 339.98px) {
+	.enterprise-admin-table {
+		grid-template-columns: 28px minmax(0, 1fr);
+	}
+
+	.enterprise-admin-table-head,
+	.enterprise-admin-row {
+		row-gap: 10px;
+	}
+
+	.enterprise-admin-table-head > :nth-child(2),
+	.enterprise-admin-row > :nth-child(2),
+	.enterprise-admin-table-head > :nth-child(3),
+	.enterprise-admin-row > :nth-child(3),
+	.enterprise-admin-table-head > :nth-child(4),
+	.enterprise-admin-row > :nth-child(4),
+	.enterprise-admin-table-head > :nth-child(5),
+	.enterprise-admin-row > :nth-child(5) {
+		grid-row: auto;
+		grid-column: 2;
+	}
+}
+
+@container dossier (min-width: 500px) {
+	.enterprise-admin-kpis {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+@container dossier (min-width: 480px) {
+	.enterprise-admin-example-board {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* Three example cards are too narrow for label and metric on one line. */
+@container dossier (min-width: 480px) and (max-width: 659.98px) {
+	.enterprise-admin-example-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+}
+
+@container dossier (max-width: 499.98px) {
+	.enterprise-admin-kpis {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container dossier (max-width: 479.98px) {
+	.enterprise-admin-example-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Phone width: KPIs in one column and full-width toolbar actions that wrap instead of
+   pushing the scene past the column. */
+@container dossier (max-width: 419.98px) {
+	.enterprise-admin-kpis {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.enterprise-admin-toolbar .enterprise-admin-actions {
+		flex: 1 1 100%;
+		flex-wrap: wrap;
+		margin-left: 0;
+	}
+
+	.enterprise-admin-toolbar .enterprise-admin-actions > button {
+		flex: 1 1 auto;
+		justify-content: center;
+	}
+}

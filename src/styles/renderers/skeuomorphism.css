@@ -1,0 +1,93 @@
+/* skeuomorphism renderer: container-width adaptations for the narrow dossier column. */
+
+/*
+ * Signal Desk switches its console on viewport widths. In the three-column workspace the dossier is
+ * 520-700px wide at 1280-1460px and stays under 1130px until the window passes about 1890px, so the
+ * three-column console (874px minimum) was clipped by its own frame above a 1450px viewport, and the
+ * two-column console squeezed the analysis row at 1366px. The rules below follow the dossier width.
+ */
+
+/* Session details wrap instead of truncating ("Project...", "LAST SAV 09:41:2...") or scrolling
+   sideways on phones. */
+.skeuo-console-meta {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	overflow: hidden;
+}
+
+.skeuo-console-meta span {
+	min-width: 0;
+	overflow: visible;
+	text-overflow: clip;
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+/* Up to 760px the session details take a second header row: beside the brand and the notes action
+   each value had 57px (1280px window) to 110px (1440px). On their own row the three labels stay on
+   one line even when a narrow phone value wraps. */
+@container dossier (max-width: 760px) {
+	.skeuo-console-meta span {
+		align-content: start;
+	}
+}
+
+@container dossier (min-width: 420px) and (max-width: 760px) {
+	.skeuo-console-header {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.skeuo-console-meta {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+}
+
+/* Source cards: the format line wraps at its separators. */
+.skeuo-source-card em {
+	white-space: normal;
+}
+
+@media (min-width: 1361px) {
+	/* Two-column console (source rail beside the main deck), as App.css lays out 1361-1450px viewports.
+	   The rail is under 330px here, so its level strip gives 8px back to the file name. */
+	@container dossier (max-width: 1129px) {
+		.skeuo-console-grid {
+			grid-template-columns: minmax(170px, 0.72fr) minmax(0, 1.7fr);
+		}
+
+		.skeuo-component-rail {
+			grid-column: 1 / -1;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+
+		.skeuo-source-card {
+			grid-template-columns: 8px minmax(0, 1fr) 20px;
+		}
+	}
+
+	/* Single-column console under 680px: beside the source rail, the activity timeline's controls
+	   overflowed its header by 32px and the zoom button ran under the task queue (1366px window). */
+	@container dossier (max-width: 679px) {
+		.skeuo-console-grid,
+		.skeuo-analysis-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.skeuo-component-rail {
+			grid-column: auto;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.skeuo-source-card {
+			grid-template-columns: 8px minmax(0, 1fr) 28px;
+		}
+	}
+}
+
+/* The example board's heading column (200px) cannot hold "interaction." at the board's display size,
+   and three cards beside it fall to 80px at 1280px; under 760px the heading sits above the cards. */
+@container dossier (max-width: 759px) {
+	.skeuo-example-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

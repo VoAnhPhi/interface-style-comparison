@@ -1,0 +1,111 @@
+/* claymorphism renderer: container-width adaptations for the narrow dossier column. */
+
+/*
+ * Bloom Studio switches layout on viewport widths. In the three-column workspace the dossier is only
+ * 520-680px wide at 1280-1440px, and above a 1450px viewport the studio asked for its three-column
+ * workspace (nav, main, study rail) while the dossier stays under 1080px until the window passes
+ * about 1840px. The rules below follow the dossier width instead where those two disagree.
+ */
+
+/* Topic cards: the caption wraps before the 29px arrow chip pinned 11px inside the lower right
+   corner, keeping a 6px gap (the card itself pads 14px). */
+.clay-topic-card small {
+	margin-right: calc(29px + 11px + 6px - 14px);
+}
+
+/* On phones App.css hides the profile label with ".clay-studio-profile span", which also caught the
+   icon (it renders as a span) and left an empty circle; the icon stays visible. */
+.clay-studio-profile .fa-icon {
+	display: inline-flex;
+}
+
+/* One-row topbar: brand and profile columns never shrink below their content, so "Bloom Studio"
+   cannot slide under the segmented control; the control stays centred while there is room. */
+@media (min-width: 851px) {
+	.clay-studio-topbar {
+		grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+	}
+}
+
+/* Above a 1450px viewport, keep the two-column studio (narrow nav, study rail below the main column)
+   until the dossier is 1080px wide: the same layout App.css gives viewports up to 1450px. The three
+   columns need that width for four topic cards beside a study rail of about 260px. */
+@media (min-width: 1451px) {
+	@container dossier (max-width: 1079px) {
+		.clay-bloom-workspace {
+			grid-template-columns: 84px minmax(0, 1fr);
+		}
+
+		.clay-study-rail {
+			grid-column: 1 / -1;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.clay-topic-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 13px;
+		}
+
+		.clay-topic-card {
+			min-height: 194px;
+		}
+
+		.clay-current-course {
+			grid-template-columns: 82px minmax(0, 1fr);
+			gap: 13px;
+		}
+
+		.clay-course-object {
+			width: 82px;
+			height: 82px;
+		}
+
+		.clay-course-actions {
+			grid-column: 1 / -1;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			min-width: 0;
+		}
+
+		.clay-example-board {
+			grid-template-columns: 1fr;
+			gap: 17px;
+		}
+
+		.clay-example-heading h3 {
+			max-width: 25ch;
+		}
+
+		.clay-example-grid {
+			gap: 12px;
+		}
+
+		.clay-studio-nav button {
+			min-height: 54px;
+			font-size: 0.56rem;
+		}
+	}
+}
+
+/* Under 580px the brand, both tabs and the profile no longer fit one row, so the tabs take a second
+   row, as the topbar already does on tablets. The study rail stacks its cards as it does on phones:
+   side by side, the pulse list ran "Productivity" 1.5px into "1.0h". */
+@container dossier (max-width: 579px) {
+	.clay-studio-topbar {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.clay-bloom-tabs {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		justify-self: start;
+	}
+
+	.clay-studio-profile {
+		grid-column: 2;
+		grid-row: 1;
+	}
+
+	.clay-study-rail {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

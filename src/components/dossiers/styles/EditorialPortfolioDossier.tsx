@@ -2,22 +2,22 @@ import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
 import { formatClassification, type DossierRendererProps } from "../types";
 
 const editorialAssets = {
-  hero: "/style-assets/editorial/editorial-furniture-02.jpg",
+  hero: "/style-assets/editorial/editorial-furniture-02.webp",
   gallery: [
     {
       title: "Custom furniture collection",
-      image: "/style-assets/editorial/editorial-furniture-04.jpg",
+      image: "/style-assets/editorial/editorial-furniture-04.webp",
     },
     {
       title: "Material exploration",
-      image: "/style-assets/editorial/editorial-furniture-05.jpg",
+      image: "/style-assets/editorial/editorial-furniture-05.webp",
     },
     {
       title: "Process and craft",
-      image: "/style-assets/editorial/editorial-furniture-01.jpg",
+      image: "/style-assets/editorial/editorial-furniture-01.webp",
     },
   ],
-  footer: "/style-assets/editorial/editorial-furniture-03.jpg",
+  footer: "/style-assets/editorial/editorial-furniture-03.webp",
 } as const;
 
 const projectFacts = [
