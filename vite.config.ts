@@ -1,5 +1,5 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { configDefaults, defineConfig } from "vitest/config";
 
 function chunkFor(id: string): string | undefined {
   const path = id.replace(/\\/g, "/");
@@ -30,5 +30,9 @@ export default defineConfig({
         manualChunks: chunkFor,
       },
     },
+  },
+  test: {
+    // Browser end-to-end specs run under Playwright (`npm run test:e2e`), not Vitest.
+    exclude: [...configDefaults.exclude, "e2e/**"],
   },
 });
