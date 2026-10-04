@@ -86,6 +86,16 @@ function getSearchableText(style: ResearchStyle): string {
   ].join(" ").toLocaleLowerCase();
 }
 
+/** Every whitespace-separated word of the query must appear somewhere in the text. */
+function matchesQuery(text: string, query: string): boolean {
+  const tokens = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+
+  return tokens.every((token) => text.includes(token));
+}
+
+/** Extra searchable text per style, such as the legacy catalog tags. */
+export type ExplorerSearchExtras = (style: ResearchStyle) => string;
+
 function matchesOption<T extends string>(
   selected: T | "all",
   value: T,
@@ -101,27 +111,30 @@ export function filterResearchStyles(
 export function filterResearchStyles(
   styles: readonly ResearchStyle[],
   filters: ExplorerFilterState,
+  searchExtras?: ExplorerSearchExtras,
 ): ResearchStyle[];
 export function filterResearchStyles(
   styles: readonly ResearchStyle[],
   queryOrFilters: string | ExplorerFilterState,
-  classification: ExplorerClassification = "all",
+  classificationOrExtras: ExplorerClassification | ExplorerSearchExtras = "all",
 ): ResearchStyle[] {
+  const searchExtras = typeof classificationOrExtras === "function" ? classificationOrExtras : undefined;
   const filters: ExplorerFilterState = typeof queryOrFilters === "string"
     ? {
       ...DEFAULT_EXPLORER_FILTERS,
       query: queryOrFilters,
-      classification,
+      classification: typeof classificationOrExtras === "string" ? classificationOrExtras : "all",
     }
     : queryOrFilters;
-  const normalizedQuery = filters.query.trim().toLocaleLowerCase();
 
   return styles.filter((style) => {
     const matchesClassification =
       filters.classification === "all"
       || style.classifications.includes(filters.classification);
-    const matchesQuery =
-      !normalizedQuery || getSearchableText(style).includes(normalizedQuery);
+    const searchableText = searchExtras
+      ? `${getSearchableText(style)} ${searchExtras(style).toLocaleLowerCase()}`
+      : getSearchableText(style);
+    const matchesSearch = matchesQuery(searchableText, filters.query);
     const matchesEra = filters.era === "all" || style.eras.includes(filters.era);
     const matchesDensity = matchesOption(
       filters.density,
@@ -134,7 +147,7 @@ export function filterResearchStyles(
     const matchesMaturity = matchesOption(filters.maturity, style.maturity);
 
     return matchesClassification
-      && matchesQuery
+      && matchesSearch
       && matchesEra
       && matchesDensity
       && matchesVisualWeight

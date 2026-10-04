@@ -269,6 +269,14 @@ export function validateResearchAttribution(
         message: "A documented fact requires at least one source.",
       });
     }
+
+    if (value.evidenceStrength === "corroborated" && value.sourceIds.length < 2) {
+      issues.push({
+        code: "invalid-value",
+        path: `${path}.evidenceStrength`,
+        message: "Corroborated evidence requires at least two cited sources; use primary for a single source.",
+      });
+    }
   }
 
   if (

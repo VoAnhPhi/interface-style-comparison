@@ -24,8 +24,8 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
     ).toEqual([]);
   });
 
-  it("validates all 13 normalized records and keeps incomplete migration honest", () => {
-    const normalizedStyles = [modernSaasResearchStyle, ...migratedResearchStyles];
+  it("validates all 13 normalized records and keeps their review status honest", () => {
+    const normalizedStyles: readonly ResearchStyle[] = [modernSaasResearchStyle, ...migratedResearchStyles];
 
     expect(migratedResearchStyles).toHaveLength(12);
     expect(new Set(normalizedStyles.map(({ id }) => id)).size).toBe(13);
@@ -37,18 +37,13 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
       ).issues,
     ).toEqual([]);
 
-    for (const style of migratedResearchStyles) {
-      expect(style.review).toEqual({
-        contentStatus: "incomplete",
-        reviewStatus: "not-reviewed",
-        version: "0.2.0-migration",
-      });
-      expect(style.evaluations.usability.level).toBe("not-evaluated");
-      expect(style.evaluations.accessibility.level).toBe("not-evaluated");
-      expect(style.evaluations.scalability.level).toBe("not-evaluated");
-      expect(style.evaluations["information-density"].level).toBe("not-evaluated");
-      expect(style.evaluations["visual-expression"].level).toBe("not-evaluated");
-      expect(style.productFit.every(({ level }) => level === "not-evaluated")).toBe(true);
+    for (const style of normalizedStyles) {
+      // The research pass is reviewed but not approved: nothing may claim publication yet.
+      expect(style.review.contentStatus).toBe("under-review");
+      expect(style.review.reviewStatus).toBe("research-reviewed");
+      expect(style.review.reviewedBy).toBeTruthy();
+      expect(style.review.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(style.sources.some(({ url }) => url?.startsWith("https://"))).toBe(true);
     }
   });
 

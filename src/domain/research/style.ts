@@ -5,6 +5,7 @@ import {
   type StyleClassification,
   type StyleMaturity,
   type VisualDNADimension,
+  CORE_EVALUATION_CRITERIA,
   PRODUCT_TYPES,
   VISUAL_DNA_DIMENSIONS,
   isVocabularyValue,
@@ -350,6 +351,30 @@ export function validateResearchStyle(
 
   const sourceIds = new Set(value.sources.map(({ id }) => id));
   const evolutionIds = new Set(value.evolution.map(({ id }) => id));
+  const validateEvidenceIds = (evidence: unknown, evidencePath: string) => {
+    if (!isStringArray(evidence)) return;
+
+    evidence.forEach((sourceId, index) => {
+      if (!sourceIds.has(sourceId)) {
+        issues.push({
+          code: "invalid-reference",
+          path: `${evidencePath}[${index}]`,
+          message: `Unknown research source: ${sourceId}.`,
+        });
+      }
+    });
+  };
+
+  CORE_EVALUATION_CRITERIA.forEach((criterion) => {
+    const evaluation: unknown = value.evaluations[criterion];
+
+    if (isRecord(evaluation)) {
+      validateEvidenceIds(evaluation.evidence, `${path}.evaluations.${criterion}.evidence`);
+    }
+  });
+  value.productFit.forEach((fit, index) => {
+    validateEvidenceIds(fit.evidence, `${path}.productFit[${index}].evidence`);
+  });
   issues.push(
     ...validateEvolutionReferences(
       value.evolution,

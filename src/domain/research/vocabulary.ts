@@ -229,6 +229,46 @@ export const COMPLEXITY_LEVELS = [
 
 export type ComplexityLevel = (typeof COMPLEXITY_LEVELS)[number];
 
+export const RISK_TYPES = [
+  "accessibility",
+  "usability",
+  "performance",
+  "maintainability",
+  "scalability",
+  "responsive",
+  "visual-noise",
+  "brand-genericity",
+] as const;
+
+export type RiskType = (typeof RISK_TYPES)[number];
+
+export const RISK_SEVERITIES = [
+  "low",
+  "medium",
+  "high",
+  "critical",
+] as const;
+
+export type RiskSeverity = (typeof RISK_SEVERITIES)[number];
+
+export const COMPARISON_CONTEXTS = [
+  "general",
+  ...PRODUCT_TYPES,
+] as const;
+
+/** `general` compares characteristics only; product-fit claims need a ProductType. */
+export type ComparisonContext = (typeof COMPARISON_CONTEXTS)[number];
+
+export const RECOMMENDATION_LEVELS = [
+  "very-strong-fit",
+  "strong-fit",
+  "conditional-fit",
+  "use-selectively",
+  "low-fit",
+] as const;
+
+export type RecommendationLevel = (typeof RECOMMENDATION_LEVELS)[number];
+
 export const SPEC3_VOCABULARIES = {
   styleClassification: STYLE_CLASSIFICATIONS,
   styleMaturity: STYLE_MATURITIES,
@@ -249,6 +289,10 @@ export const SPEC3_VOCABULARIES = {
   researchSourceType: RESEARCH_SOURCE_TYPES,
   evidenceStrength: EVIDENCE_STRENGTHS,
   complexityLevel: COMPLEXITY_LEVELS,
+  riskType: RISK_TYPES,
+  riskSeverity: RISK_SEVERITIES,
+  comparisonContext: COMPARISON_CONTEXTS,
+  recommendationLevel: RECOMMENDATION_LEVELS,
 } as const;
 
 export type VocabularyName = keyof typeof SPEC3_VOCABULARIES;

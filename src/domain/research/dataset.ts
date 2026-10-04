@@ -39,6 +39,15 @@ export function validateResearchDataset(
       });
     }
     slugs.add(style.slug);
+
+    // Routes and Compare queries use the id as the slug during migration.
+    if (style.slug !== style.id) {
+      issues.push({
+        code: "invalid-value",
+        path: `${path}[${index}].slug`,
+        message: `Style slug must equal its id (${style.id}) while routes and Compare links are built from ids.`,
+      });
+    }
   });
 
   const styleIds = new Set([
