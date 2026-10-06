@@ -1,6 +1,7 @@
 import { VISUAL_DNA_LABELS, type CompareResult } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
-import { DimensionMeter } from "../research/LevelBadges";
+import { Disclosure } from "../research/Disclosure";
+import { DiffMarker, DimensionMeter } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 
@@ -11,19 +12,12 @@ export function CompareVisualDNA({ comparison }: { comparison: CompareResult }) 
     <section aria-labelledby="cmp-dna-title" className="cmp-section" id="visual-dna">
       <CompareSectionHeading
         description={comparison.focus
-          ? `Dimensions marked "Read first" matter most for ${comparison.contextName}.`
-          : "Eight descriptive dimensions of how each direction looks and behaves."}
+          ? `Descriptive, not ranked. "Read first" dimensions matter most for ${comparison.contextName}.`
+          : "Descriptive, not ranked: the right level depends on context."}
         id="cmp-dna-title"
         kicker="Visual DNA"
         title="Visual DNA comparison"
       />
-      <p className="cmp-note">
-        <FontAwesomeIcon name="circle-info" size={15} />
-        <span>
-          Visual DNA describes a direction; it does not rank it. A higher level is not better: the right level depends on
-          the product context.
-        </span>
-      </p>
       <ul className="cmp-dna-grid">
         {comparison.visualDNA.map((row) => (
           <li key={row.dimension}>
@@ -37,7 +31,10 @@ export function CompareVisualDNA({ comparison }: { comparison: CompareResult }) 
                       Read first
                     </span>
                   ) : null}
-                  <span className="cmp-row-status">{row.differs ? "Levels differ" : "Same level"}</span>
+                  <DiffMarker
+                    detail={row.differs ? "Levels differ" : "Same level"}
+                    status={row.differs ? "differs" : "same"}
+                  />
                 </span>
               </div>
               <ul className="cmp-dna-list">
@@ -48,8 +45,11 @@ export function CompareVisualDNA({ comparison }: { comparison: CompareResult }) 
                   </li>
                 ))}
               </ul>
-              <details className="cmp-details">
-                <summary>Why these levels</summary>
+              <Disclosure
+                className="cmp-disclosure cmp-disclosure--compact"
+                memoryKey={`compare:dna-reasons:${row.dimension}`}
+                summary="Why these levels"
+              >
                 <dl className="cmp-reason-list">
                   {row.cells.map((cell) => (
                     <div key={cell.styleId}>
@@ -58,7 +58,7 @@ export function CompareVisualDNA({ comparison }: { comparison: CompareResult }) 
                     </div>
                   ))}
                 </dl>
-              </details>
+              </Disclosure>
             </article>
           </li>
         ))}

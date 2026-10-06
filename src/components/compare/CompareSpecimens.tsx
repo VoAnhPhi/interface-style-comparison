@@ -3,6 +3,7 @@ import {
   type CompareStyleOverview,
 } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
 import { DashboardSpecimen } from "../specimens/DashboardSpecimen";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
@@ -25,18 +26,11 @@ export function CompareSpecimens({ styles }: { styles: readonly CompareStyleOver
   return (
     <section aria-labelledby="cmp-specimens-title" className="cmp-section" id="same-context">
       <CompareSectionHeading
-        description="Only the visual treatment changes. These specimens show implementation choices, not official style definitions."
+        description="Same data and tasks; only the treatment changes."
         id="cmp-specimens-title"
         kicker="Same context"
         title="Same dashboard, different treatment"
       />
-      <p className="cmp-specimen-caption">
-        <FontAwesomeIcon name="table-columns" size={15} />
-        <span>
-          Every specimen renders the same {dashboardScenario?.name.toLowerCase() ?? "dashboard"}: content, data, and
-          tasks are identical ({content}; {actions}).
-        </span>
-      </p>
       <p aria-hidden="true" className="cmp-scroll-hint">
         <FontAwesomeIcon name="arrow-right" size={13} />
         Scroll sideways to see each specimen
@@ -49,6 +43,22 @@ export function CompareSpecimens({ styles }: { styles: readonly CompareStyleOver
           </figure>
         ))}
       </div>
+      <Disclosure
+        className="cmp-disclosure"
+        memoryKey="compare:specimen-scenario"
+        summary={(
+          <>
+            <FontAwesomeIcon name="table-columns" size={15} />
+            What every specimen shares
+          </>
+        )}
+      >
+        <p>
+          Every specimen renders the same {dashboardScenario?.name.toLowerCase() ?? "dashboard"}: content, data, and
+          tasks are identical ({content}; {actions}).
+        </p>
+        <p>These specimens show implementation choices, not official style definitions.</p>
+      </Disclosure>
     </section>
   );
 }

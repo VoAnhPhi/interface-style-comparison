@@ -258,53 +258,13 @@ export default function ComparePage() {
       <SiteHeader />
       <main className="cmp-main" id="main">
         <header className="cmp-hero">
-          <div className="cmp-hero-copy">
-            <span className="cmp-kicker">Contextual comparison</span>
-            <h1>Compare directions</h1>
-            <p>
-              Put two or three interface directions side by side on the same product context. The comparison explains
-              trade-offs and when to choose each direction; it never names a universal winner.
-            </p>
-            <Link className="cmp-text-link" to={getMethodologyRoute(METHODOLOGY_SECTION_IDS.comparisonRules)}>
-              How comparison works
-              <FontAwesomeIcon name="arrow-right" size={14} />
-            </Link>
-          </div>
-          <ul aria-label="Comparison rules" className="cmp-hero-rules">
-            <li>
-              <span aria-hidden="true" className="cmp-rule-icon">
-                <FontAwesomeIcon name="scale-balanced" size={18} />
-              </span>
-              <span>
-                <strong>Trade-offs, not rankings</strong>
-                <span className="cmp-rule-text">
-                  Guidance is conditional: choose a direction when its strengths match the context.
-                </span>
-              </span>
-            </li>
-            <li>
-              <span aria-hidden="true" className="cmp-rule-icon">
-                <FontAwesomeIcon name="table-columns" size={18} />
-              </span>
-              <span>
-                <strong>Same scenario for every style</strong>
-                <span className="cmp-rule-text">
-                  Specimens share content, data, and tasks; only the treatment changes.
-                </span>
-              </span>
-            </li>
-            <li>
-              <span aria-hidden="true" className="cmp-rule-icon">
-                <FontAwesomeIcon name="hourglass-half" size={18} />
-              </span>
-              <span>
-                <strong>Missing research stays visible</strong>
-                <span className="cmp-rule-text">
-                  Values without research show as not evaluated, never as a neutral level.
-                </span>
-              </span>
-            </li>
-          </ul>
+          <span className="cmp-kicker">Compare</span>
+          <h1>Compare directions</h1>
+          <p>Two or three directions, one product context. Trade-offs, never a winner.</p>
+          <Link className="cmp-text-link" to={getMethodologyRoute(METHODOLOGY_SECTION_IDS.comparisonRules)}>
+            How comparison works
+            <FontAwesomeIcon name="arrow-right" size={14} />
+          </Link>
         </header>
 
         <div className={adjustments.length > 0 ? "cmp-adjustment has-message" : "cmp-adjustment"}>

@@ -1,7 +1,6 @@
 import { useId, type Ref, type RefObject } from "react";
 import {
   CLAIM_TYPE_LABELS,
-  CLASSIFICATION_LABELS,
   COMPARE_MAX_STYLES,
   COMPARE_MIN_STYLES,
   CONTEXT_FOCUS,
@@ -12,6 +11,7 @@ import {
   type ResearchStyle,
 } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
 import { formatChipName } from "./compareLabels";
 
 type CompareSetupProps = {
@@ -31,14 +31,12 @@ function getSelectionHint(remaining: number, isFull: boolean): string {
   return "Add a third direction or read the comparison below.";
 }
 
+/** Focus criteria stay visible; the purpose and rationale behind them are one click away. */
 function ContextBrief({ context }: { context: ComparisonContext }) {
   if (context === "general") {
     return (
       <div className="cmp-context-brief">
-        <p>
-          Compares characteristics only, with every core criterion weighted equally. Product-fit guidance needs a
-          product context.
-        </p>
+        <p>Characteristics only, equal weight.</p>
       </div>
     );
   }
@@ -48,21 +46,20 @@ function ContextBrief({ context }: { context: ComparisonContext }) {
 
   return (
     <div className="cmp-context-brief">
-      {productContext ? <p>{productContext.purpose}</p> : null}
-      <div className="cmp-context-focus">
-        <span className="cmp-micro-label">Focus criteria</span>
-        <ul className="cmp-chip-list">
-          {focus.criteria.map((criterion) => (
-            <li className="cmp-chip cmp-chip--focus" key={criterion}>
-              <FontAwesomeIcon name="compass" size={12} />
-              {CRITERION_LABELS[criterion]}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="cmp-context-rationale">
-        {focus.rationale} <span className="cmp-claim">{CLAIM_TYPE_LABELS[focus.claimType]}</span>
-      </p>
+      <ul aria-label="Focus criteria" className="cmp-chip-list">
+        {focus.criteria.map((criterion) => (
+          <li className="cmp-chip cmp-chip--focus" key={criterion}>
+            <FontAwesomeIcon name="compass" size={12} />
+            {CRITERION_LABELS[criterion]}
+          </li>
+        ))}
+      </ul>
+      <Disclosure className="cmp-disclosure" memoryKey="compare:why-these-criteria" summary="Why these criteria">
+        {productContext ? <p>{productContext.purpose}</p> : null}
+        <p>
+          {focus.rationale} <span className="cmp-claim">{CLAIM_TYPE_LABELS[focus.claimType]}</span>
+        </p>
+      </Disclosure>
     </div>
   );
 }
@@ -158,12 +155,7 @@ export function CompareSetup({
                   <span aria-hidden="true" className="cmp-toggle-box">
                     {isSelected ? <FontAwesomeIcon name="check" size={12} /> : null}
                   </span>
-                  <span className="cmp-toggle-text">
-                    <span className="cmp-toggle-name">{formatChipName(style.name)}</span>
-                    <span className="cmp-toggle-meta">
-                      {style.classifications.map((classification) => CLASSIFICATION_LABELS[classification]).join(", ")}
-                    </span>
-                  </span>
+                  <span className="cmp-toggle-name">{formatChipName(style.name)}</span>
                 </button>
               </li>
             );

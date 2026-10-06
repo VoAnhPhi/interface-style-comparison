@@ -1,12 +1,13 @@
-import type { Ref, RefObject } from "react";
+import { useId, type Ref, type RefObject } from "react";
 import { Link } from "react-router";
 import {
   CLASSIFICATION_LABELS,
-  CONTENT_STATUS_LABELS,
+  describeResearchStatus,
   getContentStatusAnchorId,
+  getResearchStatusLabel,
   MATURITY_LABELS,
   PRODUCTION_READINESS_LABELS,
-  REVIEW_STATUS_LABELS,
+  RESEARCH_STATUS_LABELS,
   type CompareResult,
   type CompareStyleOverview,
 } from "../../domain/research";
@@ -16,9 +17,52 @@ import { ProductFitBadge } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 
+/** Characteristics shown on a card; the full list stays on the dossier. */
+const TRAIT_LIMIT = 3;
+
+/**
+ * Maturity, readiness, and one research status. The status pill names a
+ * single state and links to its definition; both raw statuses go into its
+ * accessible description.
+ */
+function GlancePills({ style }: { style: CompareStyleOverview }) {
+  const statusDescriptionId = useId();
+  const statusDescription = describeResearchStatus(style);
+  const status = getResearchStatusLabel(style);
+
+  return (
+    <ul aria-label="Positioning" className="cmp-pill-row">
+      <li className="cmp-pill">
+        <FontAwesomeIcon name="clock-rotate-left" size={12} />
+        <span className="cmp-visually-hidden">Maturity: </span>
+        {MATURITY_LABELS[style.maturity]}
+      </li>
+      <li className="cmp-pill">
+        <FontAwesomeIcon name="rocket" size={12} />
+        <span className="cmp-visually-hidden">Production readiness: </span>
+        {PRODUCTION_READINESS_LABELS[style.productionReadiness]}
+      </li>
+      <li>
+        <Link
+          aria-describedby={statusDescriptionId}
+          className={`cmp-pill cmp-pill--status cmp-pill--${status}`}
+          title={statusDescription}
+          to={getMethodologyRoute(getContentStatusAnchorId(style.contentStatus))}
+        >
+          <FontAwesomeIcon name={status === "approved" ? "circle-check" : "hourglass-half"} size={12} />
+          <span className="cmp-visually-hidden">Research status: </span>
+          {RESEARCH_STATUS_LABELS[status]}
+        </Link>
+        <span hidden id={statusDescriptionId}>{statusDescription}</span>
+      </li>
+    </ul>
+  );
+}
+
 type GlanceCardProps = {
   style: CompareStyleOverview;
-  contextName: string;
+  /** Null in the general context, where product fit is not shown. */
+  contextName: string | null;
   onRemove: (slug: string) => void;
   removeRefs: RefObject<Map<string, HTMLButtonElement>>;
 };
@@ -55,47 +99,16 @@ function GlanceCard({ style, contextName, onRemove, removeRefs }: GlanceCardProp
       <p className="cmp-glance-summary">{style.summary}</p>
       {style.characteristics.length > 0 ? (
         <ul aria-label="Characteristics" className="cmp-trait-list">
-          {style.characteristics.slice(0, 5).map((trait) => <li key={trait}>{trait}</li>)}
+          {style.characteristics.slice(0, TRAIT_LIMIT).map((trait) => <li key={trait}>{trait}</li>)}
         </ul>
       ) : null}
-      <dl className="cmp-facts">
-        <div>
-          <dt>Maturity</dt>
-          <dd>{MATURITY_LABELS[style.maturity]}</dd>
+      <GlancePills style={style} />
+      {contextName && fit ? (
+        <div className="cmp-glance-fit">
+          <span className="cmp-micro-label">Fit for {contextName}</span>
+          <ProductFitBadge level={fit.level} />
         </div>
-        <div>
-          <dt>Production readiness</dt>
-          <dd>{PRODUCTION_READINESS_LABELS[style.productionReadiness]}</dd>
-        </div>
-        <div>
-          <dt>Research status</dt>
-          <dd className="cmp-status">
-            <span>
-              <span className="cmp-status-key">Content:</span>{" "}
-              <Link className="cmp-status-link" to={getMethodologyRoute(getContentStatusAnchorId(style.contentStatus))}>
-                {CONTENT_STATUS_LABELS[style.contentStatus]}
-              </Link>
-            </span>
-            <span>
-              <span className="cmp-status-key">Review:</span>{" "}
-              <Link className="cmp-status-link" to={getMethodologyRoute(getContentStatusAnchorId(style.reviewStatus))}>
-                {REVIEW_STATUS_LABELS[style.reviewStatus]}
-              </Link>
-            </span>
-          </dd>
-        </div>
-      </dl>
-      <div className="cmp-glance-fit">
-        <span className="cmp-micro-label">Fit for {contextName === "General" ? "a product context" : contextName}</span>
-        {fit ? (
-          <>
-            <ProductFitBadge level={fit.level} />
-            <p>{fit.isMissing ? "This research section is still being reviewed." : fit.reason}</p>
-          </>
-        ) : (
-          <p>Choose a product context above to see product fit.</p>
-        )}
-      </div>
+      ) : null}
       <Link className="cmp-text-link cmp-glance-link" to={getStyleRoute(style.slug)}>
         Open dossier
         <span className="cmp-visually-hidden">: {style.name}</span>
@@ -117,7 +130,7 @@ export function CompareGlance({ comparison, onRemove, headingRef, removeRefs }: 
   return (
     <section aria-labelledby="cmp-glance-title" className="cmp-section" id="at-a-glance">
       <CompareSectionHeading
-        description="Positioning, not a verdict: what each direction is, how mature it is, and how settled its research is."
+        description="Positioning, not a verdict."
         headingRef={headingRef}
         id="cmp-glance-title"
         kicker="Positioning"
@@ -127,7 +140,7 @@ export function CompareGlance({ comparison, onRemove, headingRef, removeRefs }: 
         {comparison.styles.map((style) => (
           <li key={style.id}>
             <GlanceCard
-              contextName={comparison.contextName}
+              contextName={comparison.focus ? comparison.contextName : null}
               onRemove={onRemove}
               removeRefs={removeRefs}
               style={style}

@@ -118,74 +118,31 @@
 	white-space: nowrap;
 }
 
-/* Hero */
+/* Hero: one slim band */
 
 .cmp-hero {
 	display: grid;
-	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-	gap: clamp(24px, 4vw, 64px);
-	align-items: center;
+	justify-items: start;
+	gap: 10px;
 }
 
 .cmp-hero h1 {
-	margin-top: 12px;
 	color: var(--text);
-	font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+	font-size: clamp(2rem, 4vw, 3rem);
 	font-weight: 780;
 	letter-spacing: -0.035em;
 	line-height: 1.05;
 }
 
-.cmp-hero-copy > p {
+.cmp-hero > p {
 	max-width: 60ch;
-	margin-top: 16px;
 	color: var(--cmp-ink-2);
 	font-size: 1.02rem;
-	line-height: 1.65;
+	line-height: 1.6;
 }
 
-.cmp-hero-copy > .cmp-text-link {
-	margin-top: 10px;
-}
-
-.cmp-hero-rules {
-	display: grid;
-	gap: 10px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.cmp-hero-rules li {
-	display: grid;
-	grid-template-columns: 36px minmax(0, 1fr);
-	gap: 12px;
-	align-items: start;
-	padding: 14px 16px;
-	border: 1px solid var(--line-soft);
-	border-radius: var(--cmp-card-radius);
-	background: var(--surface);
-	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
-	line-height: 1.5;
-}
-
-.cmp-hero-rules strong {
-	display: block;
-	margin-bottom: 2px;
-	color: var(--text);
-	font-size: 0.9rem;
-	font-weight: 720;
-}
-
-.cmp-rule-icon {
-	display: grid;
-	width: 36px;
-	height: 36px;
-	place-items: center;
-	border-radius: 10px;
-	background: var(--accent-soft);
-	color: var(--accent);
+.cmp-hero > .cmp-text-link {
+	margin-top: -4px;
 }
 
 /* URL adjustment status */
@@ -329,8 +286,8 @@
 
 .cmp-context-brief {
 	display: grid;
-	gap: 12px;
-	padding: 14px;
+	gap: 10px;
+	padding: 12px 14px;
 	border-radius: 12px;
 	background: var(--surface-soft);
 	color: var(--cmp-ink-2);
@@ -338,14 +295,43 @@
 	line-height: 1.55;
 }
 
-.cmp-context-focus {
-	display: grid;
-	gap: 8px;
+.cmp-context-brief p {
+	margin: 0;
 }
 
-.cmp-context-rationale .cmp-claim {
+.cmp-context-brief .cmp-claim {
 	margin-left: 4px;
 	vertical-align: 1px;
+}
+
+/* Shared Disclosure, tuned for Compare's small type. */
+.cmp-disclosure > .disclosure-summary {
+	min-height: 36px;
+	padding: 4px 0;
+	color: var(--accent);
+	font-size: 0.84rem;
+	font-weight: 700;
+}
+
+.cmp-disclosure > .disclosure-summary .disclosure-chevron {
+	color: currentColor;
+}
+
+.cmp-disclosure > .disclosure-body {
+	display: grid;
+	gap: 8px;
+	padding-bottom: 4px;
+	color: var(--cmp-ink-2);
+	font-size: 0.86rem;
+	line-height: 1.55;
+}
+
+.cmp-disclosure > .disclosure-body p {
+	margin: 0;
+}
+
+.cmp-disclosure--compact > .disclosure-summary {
+	font-size: 0.8rem;
 }
 
 .cmp-chip-list {
@@ -437,7 +423,7 @@
 	align-items: center;
 	gap: 10px;
 	min-width: 0;
-	min-height: 54px;
+	min-height: 46px;
 	padding: 8px 12px;
 	border: 1px solid var(--line);
 	border-radius: 12px;
@@ -489,24 +475,12 @@
 	background: transparent;
 }
 
-.cmp-toggle-text {
-	display: grid;
-	gap: 2px;
-	min-width: 0;
-}
-
 .cmp-toggle-name {
 	font-size: 0.88rem;
 	font-weight: 700;
 	line-height: 1.3;
 	overflow-wrap: anywhere;
 	text-wrap: balance;
-}
-
-.cmp-toggle-meta {
-	color: var(--cmp-ink-2);
-	font-size: 0.74rem;
-	line-height: 1.35;
 }
 
 /* Empty state */
@@ -701,24 +675,6 @@
 	background: var(--surface);
 }
 
-.cmp-note {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	margin: 0;
-	padding: 12px 14px;
-	border-radius: 12px;
-	background: var(--surface-tint);
-	color: var(--cmp-ink-2);
-	font-size: 0.88rem;
-	line-height: 1.55;
-}
-
-.cmp-note > .fa-icon {
-	margin-top: 3px;
-	color: var(--accent);
-}
-
 .cmp-footnote {
 	color: var(--cmp-ink-2);
 	font-size: 0.84rem;
@@ -813,70 +769,64 @@
 	line-height: 1.4;
 }
 
-.cmp-facts {
-	display: grid;
+.cmp-pill-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
 	margin: 0;
-	border-top: 1px solid var(--line-soft);
+	padding: 0;
+	list-style: none;
 }
 
-.cmp-facts > div {
-	display: grid;
-	grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-	gap: 12px;
-	padding: 9px 0;
-	border-bottom: 1px solid var(--line-soft);
+.cmp-pill-row > li {
+	display: flex;
 }
 
-.cmp-facts dt {
-	color: var(--cmp-ink-2);
-	font-size: 0.8rem;
-	line-height: 1.45;
-}
-
-.cmp-facts dd {
-	margin: 0;
+.cmp-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 28px;
+	padding: 3px 10px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
 	color: var(--text);
-	font-size: 0.84rem;
+	font-size: 0.76rem;
 	font-weight: 650;
-	line-height: 1.45;
+	line-height: 1.3;
 }
 
-.cmp-status {
-	display: grid;
-	gap: 2px;
-}
-
-.cmp-status-key {
+.cmp-pill > .fa-icon {
 	color: var(--cmp-ink-2);
-	font-weight: 500;
 }
 
-.cmp-status-link {
-	color: inherit;
-	text-decoration: underline;
-	text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-	text-decoration-thickness: 1.5px;
-	text-underline-offset: 3px;
+a.cmp-pill {
+	text-decoration: none;
 }
 
-.cmp-status-link:hover {
+.cmp-pill--research-draft {
+	border-style: dashed;
+}
+
+.cmp-pill--approved > .fa-icon {
+	color: var(--cmp-green-ink);
+}
+
+a.cmp-pill:hover {
+	border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
 	color: var(--accent);
-	text-decoration-color: currentColor;
 }
 
 .cmp-glance-fit {
-	display: grid;
-	gap: 8px;
-	justify-items: start;
-	padding: 14px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 12px;
+	padding: 10px 12px;
 	border-radius: 12px;
 	background: var(--surface-soft);
-}
-
-.cmp-glance-fit p {
-	color: var(--cmp-ink-2);
-	font-size: 0.86rem;
-	line-height: 1.55;
 }
 
 .cmp-glance-link {
@@ -884,20 +834,6 @@
 }
 
 /* Same-context specimens */
-
-.cmp-specimen-caption {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
-	color: var(--cmp-ink-2);
-	font-size: 0.9rem;
-	line-height: 1.55;
-}
-
-.cmp-specimen-caption > .fa-icon {
-	margin-top: 3px;
-	color: var(--accent);
-}
 
 .cmp-scroll-hint {
 	display: none;
@@ -937,7 +873,30 @@
 	content: "";
 }
 
-/* Criteria matrix: table from 720px, stacked cards below */
+/* Criteria matrix: badges only, reasons per row on demand. Table from 720px, cards below (one is mounted). */
+
+.cmp-matrix-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+}
+
+.cmp-legend {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	color: var(--cmp-ink-2);
+	font-size: 0.84rem;
+	line-height: 1.5;
+}
+
+.cmp-legend > .fa-icon {
+	flex: none;
+	color: var(--accent);
+}
 
 /* `clip` rounds the corners without becoming a scroll container, so the header row can stick to the page. */
 .cmp-matrix-wrap {
@@ -1029,62 +988,95 @@
 	text-decoration-color: currentColor;
 }
 
+.cmp-page .cmp-matrix tbody td {
+	vertical-align: middle;
+}
+
+.cmp-why {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 24px;
+	min-height: 32px;
+	margin-top: 6px;
+	padding: 0 10px 0 8px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--accent);
+	font: inherit;
+	font-size: 0.78rem;
+	font-weight: 700;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+/* Row header: markers on the left, the "Why" toggle at the end of the same line. */
+.cmp-row-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 10px;
+	margin-top: 6px;
+}
+
+.cmp-row-foot > .cmp-row-meta {
+	margin-top: 0;
+}
+
+.cmp-row-foot > .cmp-why {
+	margin-top: 0;
+	margin-left: auto;
+}
+
+.cmp-why:hover {
+	border-color: color-mix(in srgb, var(--accent) 50%, var(--line));
+}
+
+.cmp-why[aria-expanded="true"] {
+	border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+	background: var(--accent-soft);
+}
+
+.cmp-why[aria-expanded="true"] .cmp-why-chevron {
+	transform: rotate(180deg);
+}
+
+.cmp-page .cmp-matrix tbody tr:has(+ .cmp-row-detail:not([hidden])) :is(th, td) {
+	border-bottom-color: transparent;
+}
+
+.cmp-page .cmp-matrix .cmp-row-detail :is(th, td) {
+	padding-top: 4px;
+	background: var(--surface-soft);
+	vertical-align: top;
+}
+
+.cmp-card-reason {
+	display: grid;
+	gap: 8px;
+}
+
+.cmp-row-detail td > * + * {
+	margin-top: 8px;
+}
+
 .cmp-cell-text {
-	margin-top: 10px;
+	margin: 0;
 	color: var(--cmp-ink-2);
 	font-size: 0.86rem;
 	line-height: 1.55;
 }
 
-.cmp-cell-text + .cmp-claim {
-	margin-top: 10px;
+.cmp-cell-text.is-missing {
+	color: var(--text);
+	font-weight: 600;
 }
 
-.cmp-details {
-	margin-top: 8px;
-}
-
-.cmp-details summary {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 32px;
-	color: var(--accent);
-	font-size: 0.8rem;
+.cmp-record-note {
+	color: var(--text);
 	font-weight: 700;
-	line-height: 1.3;
-	list-style: none;
-	cursor: pointer;
-}
-
-.cmp-details summary::-webkit-details-marker {
-	display: none;
-}
-
-.cmp-details summary::before {
-	width: 6px;
-	height: 6px;
-	flex: none;
-	margin-top: -3px;
-	border-right: 1.5px solid currentColor;
-	border-bottom: 1.5px solid currentColor;
-	content: "";
-	transform: rotate(45deg);
-}
-
-.cmp-details[open] summary::before {
-	margin-top: 3px;
-	transform: rotate(-135deg);
-}
-
-.cmp-details > :not(summary) {
-	margin-top: 8px;
-}
-
-.cmp-details > p {
-	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
-	line-height: 1.55;
 }
 
 .cmp-detail-list {
@@ -1111,9 +1103,17 @@
 	line-height: 1.5;
 }
 
+.cmp-row-detail .cmp-claim {
+	display: inline-flex;
+}
+
+.cmp-card-reason .cmp-claim {
+	justify-self: start;
+}
+
 .cmp-matrix-cards {
-	display: none;
-	gap: 12px;
+	display: grid;
+	gap: 10px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1128,34 +1128,59 @@
 	background: var(--surface-soft);
 }
 
+.cmp-criterion-card-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.cmp-criterion-card-head .cmp-why {
+	flex: none;
+	margin-top: 4px;
+}
+
 .cmp-criterion-card-title {
-	font-size: 1.05rem;
+	font-size: 1.02rem;
 	line-height: 1.3;
 }
 
+.cmp-criterion-card .cmp-row-meta {
+	margin-top: 2px;
+}
+
+/* One line per style: name, then its badge. */
 .cmp-criterion-entries {
 	display: grid;
+	gap: 8px;
 	margin: 12px 0 0;
-	padding: 0;
+	padding: 10px 0 0;
+	border-top: 1px solid var(--line-soft);
 	list-style: none;
 }
 
 .cmp-criterion-entries > li {
-	padding: 14px 0 0;
-	border-top: 1px solid var(--line-soft);
-}
-
-.cmp-criterion-entries > li + li {
-	margin-top: 14px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 12px;
 }
 
 .cmp-entry-name {
-	display: block;
-	margin-bottom: 8px;
+	min-width: 0;
 	color: var(--text);
-	font-size: 0.88rem;
-	font-weight: 750;
+	font-size: 0.86rem;
+	font-weight: 700;
 	line-height: 1.35;
+}
+
+.cmp-card-reasons:not([hidden]) {
+	display: grid;
+	gap: 14px;
+	margin-top: 12px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line-soft);
 }
 
 /* Visual DNA */
@@ -1377,20 +1402,18 @@
 	line-height: 1.5;
 }
 
-.cmp-guidance-reason {
-	color: var(--cmp-ink-2);
-	font-size: 0.88rem;
-	line-height: 1.6;
+.cmp-basis-label {
+	font-weight: 650;
 }
 
-.cmp-guidance-foot {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
+.cmp-guidance-head {
+	display: grid;
 	gap: 8px;
+}
+
+/* The conditions sit at the card foot, so cards in a row line up. */
+.cmp-guidance-more {
 	margin-top: auto;
-	padding-top: 10px;
 	border-top: 1px solid var(--line-soft);
 }
 
@@ -1399,6 +1422,10 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 16px;
 	align-items: start;
+}
+
+.cmp-decision-grid.is-single {
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .cmp-decision-block {
@@ -1479,7 +1506,20 @@
 .cmp-decision-links {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 10px;
+}
+
+.cmp-decision-note {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 0 auto;
+	font-size: 0.84rem;
+}
+
+.cmp-decision-note > .fa-icon {
+	color: var(--cmp-green-ink);
 }
 
 .cmp-button {
@@ -1523,11 +1563,14 @@
 	.cmp-section-nav a,
 	.cmp-icon-button,
 	.cmp-button,
+	.cmp-pill,
+	.cmp-why,
 	.cmp-select select {
 		transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
 	}
 
 	.cmp-text-link > .fa-icon,
+	.cmp-why-chevron,
 	.cmp-suggestion-arrow {
 		transition: transform 160ms ease;
 	}
@@ -1555,15 +1598,6 @@
 }
 
 @media (max-width: 1023px) {
-	.cmp-hero {
-		grid-template-columns: minmax(0, 1fr);
-		align-items: start;
-	}
-
-	.cmp-hero-rules {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
 	.cmp-setup {
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -1581,23 +1615,6 @@
 }
 
 @media (max-width: 719px) {
-	.cmp-hero-rules {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.cmp-hero-rules li {
-		align-items: center;
-		padding: 10px 14px;
-	}
-
-	.cmp-hero-rules strong {
-		margin-bottom: 0;
-	}
-
-	.cmp-rule-text {
-		display: none;
-	}
-
 	.cmp-setup-context,
 	.cmp-setup-directions {
 		padding: 16px;
@@ -1607,15 +1624,11 @@
 		padding: 16px;
 	}
 
-	.cmp-matrix-wrap {
-		display: none;
+	.cmp-disclosure > .disclosure-summary {
+		min-height: 40px;
 	}
 
-	.cmp-matrix-cards {
-		display: grid;
-	}
-
-	.cmp-details summary {
+	.cmp-why {
 		min-height: 40px;
 	}
 
@@ -1675,10 +1688,6 @@
 		font-size: 0.84rem;
 	}
 
-	.cmp-toggle-meta {
-		display: none;
-	}
-
 	.cmp-empty-intro {
 		flex-direction: column;
 		gap: 12px;
@@ -1687,5 +1696,32 @@
 	.cmp-dna-list li {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 6px;
+	}
+}
+
+/* Phones: Visual DNA in two columns, each style's name above its meter. */
+@media (min-width: 360px) and (max-width: 719px) {
+	.cmp-dna-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.cmp-dna-card {
+		gap: 10px;
+		padding: 12px;
+	}
+
+	.cmp-dna-head {
+		display: grid;
+		gap: 4px;
+	}
+
+	.cmp-dna-head h3 {
+		font-size: 0.92rem;
+	}
+
+	.cmp-dna-list li {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
 	}
 }

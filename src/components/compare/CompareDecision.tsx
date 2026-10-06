@@ -9,8 +9,9 @@ import {
   type CompareResult,
   type CompareStyleGuidance,
 } from "../../domain/research";
-import { APP_ROUTES, getMethodologyRoute, getStyleRoute } from "../../routing/routes";
+import { APP_ROUTES, getMethodologyRoute } from "../../routing/routes";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
 import { ProductFitBadge } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
@@ -51,13 +52,33 @@ type GuidanceCardProps = {
   comparison: CompareResult;
 };
 
+function describeBasis(comparison: CompareResult): string {
+  return comparison.focus
+    ? `Product fit for ${comparison.contextName} is not evaluated yet, so this guidance relies on production readiness and criterion levels.`
+    : "General context: based on production readiness and criterion levels, not product fit.";
+}
+
+/** The statements stay visible; the basis, reason, and conditions behind them open on demand. */
 function GuidanceCard({ guidance, comparison }: GuidanceCardProps) {
-  const overview = comparison.styles.find(({ id }) => id === guidance.styleId);
-  const fit = overview?.contextFit;
+  const fit = comparison.styles.find(({ id }) => id === guidance.styleId)?.contextFit;
+  const restsOnFit = guidance.basis === "product-fit" && fit;
 
   return (
     <article className="cmp-card cmp-guidance-card">
-      <h4 className="cmp-guidance-name">{formatStyleName(guidance.styleName)}</h4>
+      <div className="cmp-guidance-head">
+        <h4 className="cmp-guidance-name">{formatStyleName(guidance.styleName)}</h4>
+        {restsOnFit ? (
+          <span className="cmp-basis">
+            <span className="cmp-visually-hidden">Based on evaluated </span>
+            <span className="cmp-basis-label">Product fit</span>
+            <ProductFitBadge level={fit.level} />
+          </span>
+        ) : (
+          <span className="cmp-basis">
+            <span className="cmp-basis-label">Basis: readiness + levels</span>
+          </span>
+        )}
+      </div>
       <ul className="cmp-statements">
         {guidance.statements.map((statement) => {
           const display = GUIDANCE_KIND_DISPLAY[statement.kind];
@@ -73,33 +94,17 @@ function GuidanceCard({ guidance, comparison }: GuidanceCardProps) {
           );
         })}
       </ul>
-      <div className="cmp-basis">
-        {guidance.basis === "product-fit" && fit ? (
-          <>
-            <span>Based on evaluated product fit</span>
-            <ProductFitBadge level={fit.level} />
-          </>
-        ) : (
-          <span>
-            {comparison.focus
-              ? `Product fit for ${comparison.contextName} is not evaluated yet, so this guidance relies on production readiness and criterion levels.`
-              : "General context: based on production readiness and criterion levels, not product fit."}
-          </span>
-        )}
-      </div>
-      {guidance.reason ? <p className="cmp-guidance-reason">{guidance.reason}</p> : null}
-      <DetailList label="Holds when" values={guidance.conditions} />
-      <DetailList label="Watch for" values={guidance.watchFor} />
-      <div className="cmp-guidance-foot">
+      <Disclosure
+        className="cmp-disclosure cmp-disclosure--compact cmp-guidance-more"
+        memoryKey={`compare:guidance-basis:${guidance.styleId}`}
+        summary="Conditions and basis"
+      >
+        <p>{restsOnFit ? "Based on evaluated product fit." : describeBasis(comparison)}</p>
+        {guidance.reason ? <p>{guidance.reason}</p> : null}
+        <DetailList label="Holds when" values={guidance.conditions} />
+        <DetailList label="Watch for" values={guidance.watchFor} />
         <span className="cmp-claim">{CLAIM_TYPE_LABELS[guidance.claimType]}</span>
-        {overview ? (
-          <Link className="cmp-text-link" to={getStyleRoute(overview.slug)}>
-            Open dossier
-            <span className="cmp-visually-hidden">: {guidance.styleName}</span>
-            <FontAwesomeIcon name="arrow-right" size={14} />
-          </Link>
-        ) : null}
-      </div>
+      </Disclosure>
     </article>
   );
 }
@@ -138,7 +143,7 @@ export function CompareDecision({ comparison }: { comparison: CompareResult }) {
         ))}
       </ul>
 
-      <div className="cmp-decision-grid">
+      <div className={comparison.missingData.length > 0 ? "cmp-decision-grid" : "cmp-decision-grid is-single"}>
         <div className="cmp-card cmp-decision-block">
           <h3 className="cmp-subheading">
             <FontAwesomeIcon name="scale-balanced" size={16} />
@@ -148,8 +153,8 @@ export function CompareDecision({ comparison }: { comparison: CompareResult }) {
             <>
               <p className="cmp-block-note">
                 {comparison.focus
-                  ? `Pairs differ on these ${comparison.contextName} focus criteria. Only evaluated levels are compared.`
-                  : "Pairs differ on these core criteria. Only evaluated levels are compared."}
+                  ? `Where pairs differ on ${comparison.contextName} focus criteria; evaluated levels only.`
+                  : "Where pairs differ on core criteria; evaluated levels only."}
               </p>
               <ul className="cmp-tradeoffs">
                 {comparison.tradeOffs.map((tradeOff) => (
@@ -173,31 +178,27 @@ export function CompareDecision({ comparison }: { comparison: CompareResult }) {
           )}
         </div>
 
-        <div className="cmp-card cmp-decision-block">
-          <h3 className="cmp-subheading">
-            <FontAwesomeIcon name="hourglass-half" size={16} />
-            Not evaluated yet
-          </h3>
-          {comparison.missingData.length > 0 ? (
-            <>
-              <p className="cmp-block-note">
-                Missing research stays missing: these values are not treated as moderate or neutral.
-              </p>
-              <ul className="cmp-missing">
-                {comparison.missingData.map((entry) => (
-                  <li key={entry.styleId}>
-                    <strong>{formatStyleName(entry.styleName)}</strong>
-                    <span>
-                      {entry.items.map((item) => describeMissingItem(item, comparison.contextName)).join(", ")}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="cmp-empty-note">Every criterion in this comparison has an evaluated level.</p>
-          )}
-        </div>
+        {comparison.missingData.length > 0 ? (
+          <div className="cmp-card cmp-decision-block">
+            <h3 className="cmp-subheading">
+              <FontAwesomeIcon name="hourglass-half" size={16} />
+              Not evaluated yet
+            </h3>
+            <p className="cmp-block-note">
+              Missing research stays missing: these values are not treated as moderate or neutral.
+            </p>
+            <ul className="cmp-missing">
+              {comparison.missingData.map((entry) => (
+                <li key={entry.styleId}>
+                  <strong>{formatStyleName(entry.styleName)}</strong>
+                  <span>
+                    {entry.items.map((item) => describeMissingItem(item, comparison.contextName)).join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       <div className="cmp-decision-links">
@@ -209,6 +210,12 @@ export function CompareDecision({ comparison }: { comparison: CompareResult }) {
           <FontAwesomeIcon name="compass" size={15} />
           Browse all directions
         </Link>
+        {comparison.missingData.length === 0 ? (
+          <p className="cmp-empty-note cmp-decision-note">
+            <FontAwesomeIcon name="circle-check" size={14} />
+            Every criterion here has an evaluated level.
+          </p>
+        ) : null}
       </div>
     </section>
   );
