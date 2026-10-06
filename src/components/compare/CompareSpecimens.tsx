@@ -1,10 +1,11 @@
+import { useId } from "react";
 import {
   CANONICAL_SCENARIOS,
   type CompareStyleOverview,
 } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { Disclosure } from "../research/Disclosure";
-import { DashboardSpecimen } from "../specimens/DashboardSpecimen";
+import { DASHBOARD_SPECIMEN_NOTE, DashboardSpecimen } from "../specimens/DashboardSpecimen";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 
@@ -16,6 +17,7 @@ function joinWithAnd(items: readonly string[]): string {
 const dashboardScenario = CANONICAL_SCENARIOS.find(({ id }) => id === "dashboard");
 
 export function CompareSpecimens({ styles }: { styles: readonly CompareStyleOverview[] }) {
+  const noteId = useId();
   const content = dashboardScenario
     ? joinWithAnd(dashboardScenario.content.map(({ label }) => label))
     : "the same metrics";
@@ -39,10 +41,12 @@ export function CompareSpecimens({ styles }: { styles: readonly CompareStyleOver
         {styles.map((style) => (
           <figure className="cmp-specimen" key={style.id}>
             <figcaption>{formatStyleName(style.name)}</figcaption>
-            <DashboardSpecimen label={`${style.name} dashboard specimen`} styleId={style.id} />
+            <DashboardSpecimen label={`${style.name} dashboard specimen`} noteId={noteId} styleId={style.id} />
           </figure>
         ))}
       </div>
+      {/* One note for the whole row: every specimen's controls are described by it. */}
+      <p className="cmp-footnote" id={noteId}>{DASHBOARD_SPECIMEN_NOTE}</p>
       <Disclosure
         className="cmp-disclosure"
         memoryKey="compare:specimen-scenario"

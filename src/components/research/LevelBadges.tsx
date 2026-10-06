@@ -92,18 +92,39 @@ export function CriterionLevel({ cell }: { cell: CompareCriterionCell }) {
     : <EvaluationLevelBadge level={cell.level} />;
 }
 
+type DimensionMeterProps = {
+  level: DimensionLevel;
+  /**
+   * Id of the element that names what is measured, such as a style name in a
+   * legend. With it the meter is exposed as a meter named by that element;
+   * without it the visible label carries the level on its own.
+   */
+  labelledBy?: string;
+};
+
 /** Descriptive Visual DNA bar; the text label carries the level for assistive technology. */
-export function DimensionMeter({ level }: { level: DimensionLevel }) {
+export function DimensionMeter({ level, labelledBy }: DimensionMeterProps) {
   const filled = DIMENSION_LEVELS.indexOf(level) + 1;
+  const label = DIMENSION_LEVEL_LABELS[level];
+  const meter = labelledBy
+    ? {
+      "aria-labelledby": labelledBy,
+      "aria-valuemax": DIMENSION_LEVELS.length,
+      "aria-valuemin": 1,
+      "aria-valuenow": filled,
+      "aria-valuetext": label,
+      role: "meter",
+    }
+    : undefined;
 
   return (
-    <span className="cmp-dna-value">
+    <span className="cmp-dna-value" {...meter}>
       <span aria-hidden="true" className="cmp-dna-bar">
         {DIMENSION_LEVELS.map((segment, index) => (
           <i className={index < filled ? "is-on" : undefined} key={segment} />
         ))}
       </span>
-      <span className="cmp-dna-level">{DIMENSION_LEVEL_LABELS[level]}</span>
+      <span className="cmp-dna-level">{label}</span>
     </span>
   );
 }
@@ -117,17 +138,16 @@ const DIFF_DISPLAY: Record<DiffStatus, { icon: FontAwesomeIconName; word: string
 };
 
 /**
- * Whether the compared styles differ on one row: a glyph and a short word on
- * screen, with the full status for assistive technology. It never ranks.
+ * Whether the compared styles differ on one row: a glyph and a short word
+ * that is also what assistive technology reads. It never ranks.
  */
-export function DiffMarker({ status, detail }: { status: DiffStatus; detail: string }) {
+export function DiffMarker({ status }: { status: DiffStatus }) {
   const display = DIFF_DISPLAY[status];
 
   return (
     <span className={`cmp-diff cmp-diff--${status}`}>
       <FontAwesomeIcon name={display.icon} size={12} />
-      <span aria-hidden="true">{display.word}</span>
-      <span className="visually-hidden">{detail}</span>
+      <span>{display.word}</span>
     </span>
   );
 }

@@ -31,7 +31,10 @@ function getSelectionHint(remaining: number, isFull: boolean): string {
   return "Add a third direction or read the comparison below.";
 }
 
-/** Focus criteria stay visible; the purpose and rationale behind them are one click away. */
+/**
+ * The matrix marks the focus criteria with a tag, so the brief keeps them,
+ * with the purpose and rationale behind them, one click away.
+ */
 function ContextBrief({ context }: { context: ComparisonContext }) {
   if (context === "general") {
     return (
@@ -46,15 +49,15 @@ function ContextBrief({ context }: { context: ComparisonContext }) {
 
   return (
     <div className="cmp-context-brief">
-      <ul aria-label="Focus criteria" className="cmp-chip-list">
-        {focus.criteria.map((criterion) => (
-          <li className="cmp-chip cmp-chip--focus" key={criterion}>
-            <FontAwesomeIcon name="compass" size={12} />
-            {CRITERION_LABELS[criterion]}
-          </li>
-        ))}
-      </ul>
       <Disclosure className="cmp-disclosure" memoryKey="compare:why-these-criteria" summary="Why these criteria">
+        <ul aria-label="Focus criteria" className="cmp-chip-list">
+          {focus.criteria.map((criterion) => (
+            <li className="cmp-chip cmp-chip--focus" key={criterion}>
+              <FontAwesomeIcon name="compass" size={12} />
+              {CRITERION_LABELS[criterion]}
+            </li>
+          ))}
+        </ul>
         {productContext ? <p>{productContext.purpose}</p> : null}
         <p>
           {focus.rationale} <span className="cmp-claim">{CLAIM_TYPE_LABELS[focus.claimType]}</span>

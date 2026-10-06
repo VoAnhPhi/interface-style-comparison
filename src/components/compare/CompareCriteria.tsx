@@ -62,11 +62,9 @@ function useReasonsOpen(rowKey: string) {
   return useRememberedOpen(`compare:reasons:${rowKey}`);
 }
 
-function getDiffStatus(row: CompareCriterionRow): { status: DiffStatus; detail: string } {
-  if (!row.comparable) return { status: "not-comparable", detail: "Not comparable yet" };
-  return row.differs
-    ? { status: "differs", detail: "Levels differ" }
-    : { status: "same", detail: "Same evaluated level" };
+function getDiffStatus(row: CompareCriterionRow): DiffStatus {
+  if (!row.comparable) return "not-comparable";
+  return row.differs ? "differs" : "same";
 }
 
 function DetailList({ label, values }: { label: string; values: readonly string[] }) {
@@ -275,35 +273,27 @@ function FocusTag({ children }: { children: ReactNode }) {
 }
 
 function buildRows(comparison: CompareResult): MatrixRow[] {
-  const rows: MatrixRow[] = comparison.criteria.map((row) => {
-    const diff = getDiffStatus(row);
-
-    return {
-      key: row.criterion,
-      label: CRITERION_LABELS[row.criterion],
-      className: row.isFocus ? "is-focus" : undefined,
-      title: (
-        <Link className="cmp-criterion-link" to={getMethodologyRoute(getCriterionAnchorId(row.criterion))}>
-          {CRITERION_LABELS[row.criterion]}
-        </Link>
-      ),
-      meta: (
-        <span className="cmp-row-meta">
-          {row.isFocus ? (
-            <FocusTag>
-              Focus
-              <span className="cmp-visually-hidden"> for {comparison.contextName}</span>
-            </FocusTag>
-          ) : null}
-          <DiffMarker detail={diff.detail} status={diff.status} />
-          {row.criterion === "implementation-complexity" ? (
-            <span className="cmp-row-status">Cost, not quality</span>
-          ) : null}
-        </span>
-      ),
-      cells: row.cells.map((cell) => ({ styleId: cell.styleId, badge: <CriterionLevel cell={cell} />, detail: cell })),
-    };
-  });
+  const rows: MatrixRow[] = comparison.criteria.map((row) => ({
+    key: row.criterion,
+    label: CRITERION_LABELS[row.criterion],
+    className: row.isFocus ? "is-focus" : undefined,
+    title: (
+      <Link className="cmp-criterion-link" to={getMethodologyRoute(getCriterionAnchorId(row.criterion))}>
+        {CRITERION_LABELS[row.criterion]}
+      </Link>
+    ),
+    meta: (
+      <span className="cmp-row-meta">
+        {/* The caption and the section heading already name the context Focus refers to. */}
+        {row.isFocus ? <FocusTag>Focus</FocusTag> : null}
+        <DiffMarker status={getDiffStatus(row)} />
+        {row.criterion === "implementation-complexity" ? (
+          <span className="cmp-row-status">Cost, not quality</span>
+        ) : null}
+      </span>
+    ),
+    cells: row.cells.map((cell) => ({ styleId: cell.styleId, badge: <CriterionLevel cell={cell} />, detail: cell })),
+  }));
 
   if (comparison.productFit) {
     rows.push({

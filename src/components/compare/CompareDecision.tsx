@@ -2,14 +2,13 @@ import { Link } from "react-router";
 import {
   CLAIM_TYPE_LABELS,
   CRITERION_LABELS,
-  METHODOLOGY_SECTION_IDS,
   type CompareGuidanceKind,
   type CompareMissingItem,
   type CompareNoticeKind,
   type CompareResult,
   type CompareStyleGuidance,
 } from "../../domain/research";
-import { APP_ROUTES, getMethodologyRoute } from "../../routing/routes";
+import { APP_ROUTES } from "../../routing/routes";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
 import { Disclosure } from "../research/Disclosure";
 import { ProductFitBadge } from "../research/LevelBadges";
@@ -202,10 +201,7 @@ export function CompareDecision({ comparison }: { comparison: CompareResult }) {
       </div>
 
       <div className="cmp-decision-links">
-        <Link className="cmp-button" to={getMethodologyRoute(METHODOLOGY_SECTION_IDS.comparisonRules)}>
-          <FontAwesomeIcon name="book-open" size={15} />
-          How comparison works
-        </Link>
+        {/* "How comparison works" sits in the page hero; the footer only leads on. */}
         <Link className="cmp-button cmp-button--quiet" to={APP_ROUTES.explorer}>
           <FontAwesomeIcon name="compass" size={15} />
           Browse all directions

@@ -16,7 +16,15 @@ export type DashboardSpecimenProps = {
   label: string;
   /** Heading level of the specimen title; its section titles use the next level. Defaults to 3. */
   headingLevel?: 3 | 4;
+  /**
+   * Id of a note the host renders once for several specimens. The controls
+   * are described by it, and the specimen leaves out its own copy.
+   */
+  noteId?: string;
 };
+
+/** Describes every specimen control: the data is fixed and the controls only show styling. */
+export const DASHBOARD_SPECIMEN_NOTE = "Fixed specimen data. Controls show interaction styling only.";
 
 function getDashboardScenario(): SharedScenario {
   const scenario = CANONICAL_SCENARIOS.find(({ id }) => id === "dashboard");
@@ -50,12 +58,12 @@ function preventSubmit(event: FormEvent<HTMLFormElement>) {
  * The controls are harmless demo controls: they are labelled and focusable,
  * never submit, never trap focus, and never change the shared data.
  */
-export function DashboardSpecimen({ styleId, label, headingLevel = 3 }: DashboardSpecimenProps) {
+export function DashboardSpecimen({ styleId, label, headingLevel = 3, noteId: sharedNoteId }: DashboardSpecimenProps) {
   const TitleTag = headingLevel === 4 ? "h4" : "h3";
   const SectionTag = headingLevel === 4 ? "h5" : "h4";
   const baseId = useId();
   const dateRangeId = `${baseId}-date-range`;
-  const noteId = `${baseId}-note`;
+  const noteId = sharedNoteId ?? `${baseId}-note`;
   const activityTitleId = `${baseId}-activity`;
 
   return (
@@ -166,9 +174,11 @@ export function DashboardSpecimen({ styleId, label, headingLevel = 3 }: Dashboar
           </div>
         </section>
 
-        <p className="dash-specimen-note" id={noteId}>
-          Fixed specimen data. Controls show interaction styling only.
-        </p>
+        {sharedNoteId ? null : (
+          <p className="dash-specimen-note" id={noteId}>
+            {DASHBOARD_SPECIMEN_NOTE}
+          </p>
+        )}
       </div>
     </article>
   );
