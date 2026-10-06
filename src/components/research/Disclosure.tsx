@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useRememberedOpen } from "../../routing/disclosureMemory";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import "../../styles/disclosure.css";
@@ -24,8 +24,10 @@ type DisclosureProps = {
  * A native <details> row: summary first, the rest one keyboard press away.
  * The element stays uncontrolled: its open attribute is set once, from the
  * remembered state, so the browser, Expand all, find in page, and deep links
- * can all open it without React closing it again. Keep anchor ids on an
- * always-visible wrapper, never inside the closed body.
+ * can all open it without React closing it again. Only a change of the
+ * remembered state itself (Back or Forward to an entry left in the other
+ * state) is written to the element. Keep anchor ids on an always-visible
+ * wrapper, never inside the closed body.
  */
 export function Disclosure({
   summary,
@@ -38,6 +40,12 @@ export function Disclosure({
 }: DisclosureProps) {
   const [open, setOpen] = useRememberedOpen(memoryKey, defaultOpen);
   const [initialOpen] = useState(open);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const details = detailsRef.current;
+    if (details && details.open !== open) details.open = open;
+  }, [open]);
 
   const handleToggle = (event: SyntheticEvent<HTMLDetailsElement>) => {
     const next = event.currentTarget.open;
@@ -54,6 +62,7 @@ export function Disclosure({
       data-open-on-target={openOnTarget ? "" : undefined}
       onToggle={handleToggle}
       open={initialOpen}
+      ref={detailsRef}
     >
       <summary className="disclosure-summary">
         <span className="disclosure-summary-content">{summary}</span>
