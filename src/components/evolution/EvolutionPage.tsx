@@ -4,6 +4,7 @@ import {
   EVOLUTION_SECTION_IDS,
   METHODOLOGY_SECTION_IDS,
   collectStyleRelationships,
+  getContentStatusAnchorId,
   evolutionDataset,
   getMovementsInTimelineOrder,
   normalizedResearchStyles,
@@ -187,16 +188,17 @@ export default function EvolutionPage() {
             ))}
           </nav>
 
-          <p className="evo-hero-meta" data-evo-intro="">
-            <span>Also on this page:</span>
-            <Link to={getEvolutionRoute(EVOLUTION_SECTION_IDS.taxonomy)}>Taxonomy guide</Link>
-            <Link to={getEvolutionRoute(EVOLUTION_SECTION_IDS.sources)}>
-              {evolutionDataset.sources.length} sources
-            </Link>
-            {evolutionDataset.review ? (
-              <span className="evo-hero-review">{describeReview(evolutionDataset.review)}</span>
-            ) : null}
-          </p>
+          {/* The section bar lists Taxonomy and Sources; the review status is shown here only. */}
+          {evolutionDataset.review ? (
+            <p className="evo-hero-meta" data-evo-intro="">
+              <Link
+                className="evo-hero-review"
+                to={getMethodologyRoute(getContentStatusAnchorId(evolutionDataset.review.contentStatus))}
+              >
+                {describeReview(evolutionDataset.review)}
+              </Link>
+            </p>
+          ) : null}
         </header>
 
         <EvolutionSectionNav groupId={DISCLOSURE_GROUP_ID} />
@@ -220,7 +222,7 @@ export default function EvolutionPage() {
             stylesById={stylesById}
           />
           <TaxonomyGuide styles={normalizedResearchStyles} stylesById={stylesById} />
-          <EvolutionSources review={evolutionDataset.review} sources={evolutionDataset.sources} />
+          <EvolutionSources sources={evolutionDataset.sources} />
         </DisclosureGroup>
         <HashTargetSync />
       </main>

@@ -60,15 +60,14 @@ export function TaxonomyGuide({
                   <FontAwesomeIcon name={guide.icon} size={16} />
                 </span>
                 {CLASSIFICATION_LABELS[classification]}
+                {/* The chip list below is named "In this catalog" and announces its own length. */}
+                <span aria-hidden="true" className="evo-legend-count">{members.length}</span>
               </h3>
               <p className="evo-taxonomy-meaning">{guide.meaning}</p>
               <div className="evo-taxonomy-members">
-                <span className="evo-kicker">
-                  In this catalog
-                  <span className="evo-legend-count">{members.length}</span>
-                </span>
                 <StyleChips
                   emptyText="No catalog style is classified here yet; patterns are layered on top of styles."
+                  label="In this catalog"
                   styleIds={members}
                   stylesById={stylesById}
                 />

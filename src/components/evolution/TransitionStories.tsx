@@ -95,7 +95,8 @@ function TransitionCard({
         memoryKey={`evolution:${transition.id}`}
         onToggle={requestScrollTriggerRefresh}
         openOnTarget
-        summary="Why it changed"
+        summary="Why"
+        summaryLabel={`Why: ${transition.name}`}
       >
         <div className="evo-transition-drivers">
           <h4>Drivers</h4>

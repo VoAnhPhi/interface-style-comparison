@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import {
   CLAIM_TYPE_LABELS,
-  CLASSIFICATION_LABELS,
   EVOLUTION_SECTION_IDS,
   getClaimTypeAnchorId,
   STYLE_RELATIONSHIP_TYPES,
@@ -423,7 +422,6 @@ export function RelationshipMap({
           onPointerLeave={() => setPreviewId(null)}
           ref={mapRef}
         >
-          <p className="evo-visually-hidden" id="evo-map-summary">{summary}</p>
           {geometry ? (
             <svg
               aria-labelledby="evo-map-summary"
@@ -495,11 +493,8 @@ export function RelationshipMap({
                     <Link className="evo-map-name" to={getStyleRoute(style.slug)}>
                       {style.name}
                     </Link>
+                    {/* The year orders the rows; each style's classification is in the Taxonomy guide. */}
                     <span className="evo-map-meta">
-                      <span className="evo-map-meta-class">
-                        {style.classifications.map((value) => CLASSIFICATION_LABELS[value]).join(", ")}
-                        {year !== null ? " · " : ""}
-                      </span>
                       {year !== null ? (yearSource === "era" ? `${year}s` : String(year)) : null}
                     </span>
                   </div>
@@ -557,9 +552,9 @@ export function RelationshipMap({
         <summary>
           Text version of the map: all {edges.length} relationships grouped by type
         </summary>
-        {typesInUse.length === 0 ? (
-          <p>No relationships are recorded on the style records yet.</p>
-        ) : (
+        {/* Also the map's accessible name: aria-labelledby reads it while the details is closed. */}
+        <p className="evo-map-text-summary" id="evo-map-summary">{summary}</p>
+        {typesInUse.length === 0 ? null : (
           <div className="evo-map-text-groups">
             {typesInUse.map((type) => {
               const typeEdges = edges.filter((edge) => edge.type === type);

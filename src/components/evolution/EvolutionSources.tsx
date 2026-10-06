@@ -1,17 +1,15 @@
 import { Link } from "react-router";
 import {
   EVOLUTION_SECTION_IDS,
-  getContentStatusAnchorId,
   getSourceTypeAnchorId,
   SOURCE_TYPE_LABELS,
   type ResearchSource,
-  type ReviewMetadata,
 } from "../../domain/research";
 import { getMethodologyRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { Disclosure } from "../research/Disclosure";
 import { requestScrollTriggerRefresh } from "./motion";
-import { describeReview, formatIsoDate, getSourceAnchorId } from "./sources";
+import { formatIsoDate, getSourceAnchorId } from "./sources";
 import { YearText } from "./YearText";
 
 /** One shared description for every external link, instead of a hidden note per link. */
@@ -34,7 +32,8 @@ function SourceDetails({ source }: { source: ResearchSource }) {
       memoryKey={`evolution:${getSourceAnchorId(source.id)}`}
       onToggle={requestScrollTriggerRefresh}
       openOnTarget
-      summary="Notes and limits"
+      summary="Notes"
+      summaryLabel={`Notes: ${source.title}`}
     >
       {byline ? <p className="evo-source-byline">{byline}</p> : null}
       {source.notes ? (
@@ -53,13 +52,8 @@ function SourceDetails({ source }: { source: ResearchSource }) {
   );
 }
 
-export function EvolutionSources({
-  review,
-  sources,
-}: {
-  review?: ReviewMetadata;
-  sources: readonly ResearchSource[];
-}) {
+/** The ordered list announces each source's number; the review status sits once, in the page hero. */
+export function EvolutionSources({ sources }: { sources: readonly ResearchSource[] }) {
   return (
     <section
       aria-labelledby="evo-sources-title"
@@ -75,13 +69,6 @@ export function EvolutionSources({
           {sources.length} external sources, each checked for title, author, and date. The
           numbers on the cards above point here.
         </p>
-        {review ? (
-          <p className="evo-review-line">
-            <Link to={getMethodologyRoute(getContentStatusAnchorId(review.contentStatus))}>
-              {describeReview(review)}
-            </Link>
-          </p>
-        ) : null}
         <p className="evo-visually-hidden" id={NEW_TAB_NOTE_ID}>Opens in a new tab</p>
       </header>
       <ol className="evo-source-list">
@@ -97,7 +84,6 @@ export function EvolutionSources({
             <span className="evo-source-number" aria-hidden="true">{index + 1}</span>
             <div className="evo-source-body">
               <p className="evo-source-title">
-                <span className="evo-visually-hidden">Source {index + 1}: </span>
                 {source.url ? (
                   <a aria-describedby={NEW_TAB_NOTE_ID} href={source.url} rel="noreferrer" target="_blank">
                     {/* One inline box, so the icon follows the last word when the link is a flex box. */}

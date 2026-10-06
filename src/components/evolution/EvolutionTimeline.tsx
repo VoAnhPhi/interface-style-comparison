@@ -192,7 +192,8 @@ function MovementDetails({
       memoryKey={`evolution:${movement.id}`}
       onToggle={requestScrollTriggerRefresh}
       openOnTarget
-      summary="Context, traits, and limits"
+      summary="Details"
+      summaryLabel={`Details: ${movement.name}`}
     >
       <p className="evo-movement-context"><YearText text={movement.context} /></p>
       <div className="evo-movement-columns">
@@ -250,9 +251,9 @@ function MovementCard({
         </p>
         <h3 className="evo-movement-title" id={titleId}>{movement.name}</h3>
         <div className="evo-movement-styles">
-          <span className="evo-kicker">In the catalog</span>
           <StyleChips
             emptyText="Not represented by a catalog style yet."
+            label="In the catalog"
             styleIds={movement.styleIds}
             stylesById={stylesById}
           />
