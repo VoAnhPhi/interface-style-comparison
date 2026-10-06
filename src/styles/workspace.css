@@ -371,10 +371,18 @@
 	font-size: 0.53rem;
 }
 
-/* The stacked catalog (one or two columns) keeps the full 104px thumbnail. */
+/*
+ * In the single-column layout the catalog would stack every style above the
+ * dossier and repeat the gallery the reader came from. It shrinks to its
+ * title row: the count and "View all", which opens that gallery.
+ */
 @media (max-width: 920px) {
-	.style-row {
-		grid-template-columns: 104px minmax(0, 1fr);
+	.catalog-panel .style-list {
+		display: none;
+	}
+
+	.catalog-panel .panel-title-row {
+		padding-block: 14px;
 	}
 }
 
