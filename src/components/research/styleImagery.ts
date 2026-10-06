@@ -33,6 +33,13 @@ export const STYLE_IMAGES: Readonly<Record<StyleId, StyleImage>> = {
   "web20-gloss": image("/style-assets/web20/web20-gloss-layout-option-b-eco-tech-promo.webp", 1672, 941),
 };
 
+/** Per-style crops for the style cards, where the default centred crop cuts the subject. */
+export const STYLE_CARD_OBJECT_POSITIONS: Readonly<Partial<Record<StyleId, string>>> = {
+  "editorial-portfolio": "50% 30%",
+  // The layout reference reads from its title at the left; a centred crop cuts the title and the first column.
+  "flat-design": "0% 50%",
+};
+
 /**
  * Two-to-three-word editorial labels shown under a style's name on the
  * landing strip and the Explorer gallery. They are not research

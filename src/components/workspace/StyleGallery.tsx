@@ -1,4 +1,4 @@
-import { getGalleryStyles } from "../landing/landingData";
+import { getGalleryStyles } from "../research/galleryStyles";
 import { StyleCard } from "../research/StyleCard";
 import {
   CLASSIFICATION_LABELS,

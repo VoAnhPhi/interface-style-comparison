@@ -16,10 +16,3 @@ export const LANDING_COMPARISON: { styles: readonly StyleId[]; context: ProductT
   styles: ["modern-saas", "glassmorphism"],
   context: "marketing-landing",
 };
-
-/** Per-style crops for the strip cards, where the default centred crop cuts the subject. */
-export const STRIP_OBJECT_POSITIONS: Readonly<Partial<Record<StyleId, string>>> = {
-  "editorial-portfolio": "50% 30%",
-  // The layout reference reads from its title at the left; a centred crop cuts the title and the first column.
-  "flat-design": "0% 50%",
-};

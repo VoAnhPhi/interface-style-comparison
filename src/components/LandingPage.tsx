@@ -9,13 +9,9 @@ import { LandingFacts } from "./landing/LandingFacts";
 import { LandingHero } from "./landing/LandingHero";
 import { LandingStyleStrip } from "./landing/LandingStyleStrip";
 import { HERO_IMAGE } from "./landing/landingContent";
-import {
-  getGalleryStyles,
-  getResearchIndex,
-  getStyleName,
-  LANDING_COMPARE_HREF,
-} from "./landing/landingData";
+import { getResearchIndex, getStyleName, LANDING_COMPARE_HREF } from "./landing/landingData";
 import { useLandingHashTarget } from "./landing/useLandingHashTarget";
+import { getGalleryStyles } from "./research/galleryStyles";
 
 const researchIndex = getResearchIndex(normalizedResearchStyles);
 const galleryStyles = getGalleryStyles(normalizedResearchStyles);
