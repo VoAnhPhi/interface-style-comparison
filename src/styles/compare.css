@@ -1724,4 +1724,16 @@ a.cmp-pill:hover {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 4px;
 	}
+
+	/* A half-width card is narrower than the full meter: the bar's segments give way, the level label keeps its width. */
+	.cmp-dna-value {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 8px;
+	}
+
+	.cmp-dna-bar {
+		grid-template-columns: repeat(5, minmax(0, 16px));
+		gap: 2px;
+	}
 }
