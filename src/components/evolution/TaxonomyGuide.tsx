@@ -7,7 +7,9 @@ import {
 } from "../../domain/research";
 import { getStyleRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
 import { CLASSIFICATION_GUIDE } from "./labels";
+import { requestScrollTriggerRefresh } from "./motion";
 import { StyleChips } from "./StyleChips";
 
 /** Styles used to show that classifications combine instead of compete. */
@@ -32,6 +34,7 @@ export function TaxonomyGuide({
     <section
       aria-labelledby="evo-taxonomy-title"
       className="evo-section evo-anchor-target"
+      data-in-page-target=""
       id={EVOLUTION_SECTION_IDS.taxonomy}
       tabIndex={-1}
     >
@@ -39,10 +42,8 @@ export function TaxonomyGuide({
         <p className="evo-section-index">04 · What kind of thing</p>
         <h2 id="evo-taxonomy-title">Taxonomy guide</h2>
         <p>
-          Glassmorphism is not the same kind of concept as an enterprise dashboard. The five
-          classifications say what kind of thing a style is, so directions can be combined
-          instead of treated as rivals. A style may hold more than one classification when the
-          research supports it.
+          {STYLE_CLASSIFICATIONS.length} classifications say what kind of thing a style is, so
+          directions combine instead of competing.
         </p>
       </header>
       <ul className="evo-taxonomy-grid">
@@ -61,10 +62,6 @@ export function TaxonomyGuide({
                 {CLASSIFICATION_LABELS[classification]}
               </h3>
               <p className="evo-taxonomy-meaning">{guide.meaning}</p>
-              <p className="evo-taxonomy-examples">
-                <span className="evo-kicker">Vocabulary examples</span>
-                {guide.examples}
-              </p>
               <div className="evo-taxonomy-members">
                 <span className="evo-kicker">
                   In this catalog
@@ -76,6 +73,14 @@ export function TaxonomyGuide({
                   stylesById={stylesById}
                 />
               </div>
+              <Disclosure
+                className="evo-disclosure evo-taxonomy-examples"
+                memoryKey={`evolution:taxonomy-${classification}`}
+                onToggle={requestScrollTriggerRefresh}
+                summary="Vocabulary examples"
+              >
+                <p>{guide.examples}</p>
+              </Disclosure>
             </li>
           );
         })}
@@ -84,12 +89,23 @@ export function TaxonomyGuide({
         <aside className="evo-composition" data-evo-reveal="">
           <div className="evo-composition-copy">
             <h3>Classifications combine</h3>
-            <p>
-              A real product may combine several categories. An enterprise dashboard can take its
-              structure from an interface direction, its interaction rules from a design language,
-              and its surface from a minimal treatment. Enterprise and Material are not mutually
-              exclusive choices.
-            </p>
+            <Disclosure
+              className="evo-disclosure"
+              memoryKey="evolution:taxonomy-composition"
+              onToggle={requestScrollTriggerRefresh}
+              summary="How one product combines them"
+            >
+              <p>
+                Glassmorphism is not the same kind of concept as an enterprise dashboard, and a
+                style may hold more than one classification when the research supports it.
+              </p>
+              <p>
+                A real product may combine several categories. An enterprise dashboard can take
+                its structure from an interface direction, its interaction rules from a design
+                language, and its surface from a minimal treatment. Enterprise and Material are
+                not mutually exclusive choices.
+              </p>
+            </Disclosure>
           </div>
           <ol className="evo-composition-stack">
             {composition.map(({ role, style }, index) => (

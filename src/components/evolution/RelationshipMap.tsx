@@ -362,6 +362,7 @@ export function RelationshipMap({
     <section
       aria-labelledby="evo-map-title"
       className="evo-section evo-anchor-target"
+      data-in-page-target=""
       id={EVOLUTION_SECTION_IDS.relationshipMap}
       tabIndex={-1}
     >
@@ -369,17 +370,13 @@ export function RelationshipMap({
         <p className="evo-section-index">03 · What influenced it</p>
         <h2 id="evo-map-title">Relationship map</h2>
         <p>
-          Every relationship stored on a catalog style, drawn as an arrow that reads like a
-          sentence from its start to its tip. Styles run from oldest at the top to newest at the
-          bottom. A "related to" link never implies cause; only influence, reaction, and revival
-          describe change over time.
+          Every recorded relationship, oldest style at the top. "Related to" never implies cause.
         </p>
       </header>
 
       <div className="evo-map-layout">
         <div className="evo-map-legend" role="group" aria-labelledby="evo-map-legend-title">
           <h3 className="evo-map-legend-title" id="evo-map-legend-title">Relationship types</h3>
-          <p className="evo-map-legend-hint">Turn a type off to thin out the map.</p>
           <ul>
             {RELATIONSHIP_FAMILIES.map((family) => {
               const count = familyCounts.get(family) ?? 0;
@@ -548,10 +545,7 @@ export function RelationshipMap({
               </button>
             </>
           ) : (
-            <p className="evo-map-hint">
-              Select a style's dot to isolate its relationships. On a pointer device, hovering a
-              row previews them.
-            </p>
+            <p className="evo-map-hint">Select a style's dot to isolate its relationships.</p>
           )}
         </div>
       </div>

@@ -3,6 +3,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router";
+import { decodeHashId } from "../../routing/hash";
+import { revealInPageTarget } from "../../routing/revealInPageTarget";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -12,12 +14,6 @@ const REVEAL_LINE = 0.88;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 /** Anchor jumps longer than this many viewport heights skip smooth scrolling. */
 const MAX_SMOOTH_SCROLL_SCREENS = 3;
-
-/**
- * Disclosures with this attribute open when the anchor target that owns them
- * is linked, such as a movement card's collapsed details on small screens.
- */
-const OPEN_ON_TARGET_ATTRIBUTE = "data-evo-open-on-target";
 
 function isBelowRevealLine(element: Element, line = REVEAL_LINE): boolean {
   return element.getBoundingClientRect().top > window.innerHeight * line;
@@ -31,23 +27,6 @@ function isBelowRevealLine(element: Element, line = REVEAL_LINE): boolean {
  */
 export function requestScrollTriggerRefresh() {
   ScrollTrigger.refresh(true);
-}
-
-/** Opens the collapsed disclosures a deep link should show: its own and any around it. */
-function openTargetDisclosures(target: HTMLElement) {
-  for (
-    let details = target.parentElement?.closest("details");
-    details;
-    details = details.parentElement?.closest("details")
-  ) {
-    details.open = true;
-  }
-
-  target.querySelectorAll<HTMLDetailsElement>(`details[${OPEN_ON_TARGET_ATTRIBUTE}]`).forEach((details) => {
-    if (details.closest(".evo-anchor-target") === target) {
-      details.open = true;
-    }
-  });
 }
 
 /**
@@ -214,18 +193,6 @@ export function useEvolutionMotion(scope: RefObject<HTMLElement | null>) {
   }, { scope });
 }
 
-function readHashId(hash: string): string | null {
-  if (hash.length <= 1) {
-    return null;
-  }
-
-  try {
-    return decodeURIComponent(hash.slice(1));
-  } catch {
-    return null;
-  }
-}
-
 /** Set by the first Evolution render in this document. */
 let hasRenderedInDocument = false;
 
@@ -251,7 +218,7 @@ export function useHashTarget() {
     hasRenderedInDocument = true;
 
     const isInitial = location.key === initialKeyRef.current;
-    const id = readHashId(location.hash);
+    const id = decodeHashId(location.hash);
 
     if (!id) {
       if (navigationType === "PUSH") {
@@ -280,9 +247,12 @@ export function useHashTarget() {
       && !window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
     // A target still waiting for its scroll reveal must be visible on arrival,
-    // with the details it collapses on small screens already open.
+    // with its collapsed details already open. Opening them changes the page
+    // height, so the scroll triggers below it re-measure.
     gsap.set(target, { clearProps: "opacity,transform" });
-    openTargetDisclosures(target);
+    if (revealInPageTarget(target)) {
+      requestScrollTriggerRefresh();
+    }
     target.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
 
     if (target.hasAttribute("tabindex")) {

@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import {
   EVOLUTION_SECTION_IDS,
@@ -9,7 +9,8 @@ import {
   type ResearchStyle,
 } from "../../domain/research";
 import { getEvolutionRoute, getStyleRoute } from "../../routing/routes";
-import { AttributionMeta } from "./Attribution";
+import { Disclosure } from "../research/Disclosure";
+import { AttributionPills, InterpretationNote } from "./Attribution";
 import { requestScrollTriggerRefresh } from "./motion";
 import type { SourceLookup } from "./sources";
 import { TRANSITION_KIND_DETAILS } from "./labels";
@@ -17,22 +18,6 @@ import { StyleChips } from "./StyleChips";
 import { YearText } from "./YearText";
 
 const TICK_STEP_YEARS = 5;
-/** Matches the stylesheet breakpoint where the timeline collapses to one column. */
-const COMPACT_QUERY = "(max-width: 899px)";
-
-function subscribeToCompact(onChange: () => void) {
-  const query = window.matchMedia(COMPACT_QUERY);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
-
-function readCompact() {
-  return window.matchMedia(COMPACT_QUERY).matches;
-}
-
-function readServerCompact() {
-  return false;
-}
 
 /** Breaks a period label only between words, never inside "2000s-2013". */
 function PeriodLabel({ label }: { label: string }) {
@@ -188,34 +173,28 @@ function TransitionLinks({
 }
 
 /**
- * Characteristics and limitations. Small screens collapse them behind a
- * disclosure that a deep link to the movement opens; wider screens always show
- * them and hide the summary.
+ * Context, characteristics, limitations, the transitions around the movement,
+ * and the interpretation note, one disclosure away. A deep link to the
+ * movement opens it (see revealInPageTarget).
  */
 function MovementDetails({
-  isCompact,
+  dataset,
   movement,
 }: {
-  isCompact: boolean;
+  dataset: EvolutionDataset;
   movement: EvolutionMovement;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const { incoming, outgoing } = getTransitionsForMovement(dataset, movement.id);
 
   return (
-    <details
-      className="evo-movement-more"
-      data-evo-open-on-target=""
-      onToggle={(event) => {
-        if (!isCompact) {
-          return;
-        }
-
-        setIsOpen(event.currentTarget.open);
-        requestScrollTriggerRefresh();
-      }}
-      open={!isCompact || isOpen}
+    <Disclosure
+      className="evo-disclosure"
+      memoryKey={`evolution:${movement.id}`}
+      onToggle={requestScrollTriggerRefresh}
+      openOnTarget
+      summary="Context, traits, and limits"
     >
-      <summary className="evo-movement-more-summary">Characteristics and limitations</summary>
+      <p className="evo-movement-context"><YearText text={movement.context} /></p>
       <div className="evo-movement-columns">
         <div className="evo-movement-list is-characteristics">
           <h4>Characteristics</h4>
@@ -230,31 +209,37 @@ function MovementDetails({
           </ul>
         </div>
       </div>
-    </details>
+      {incoming.length > 0 || outgoing.length > 0 ? (
+        <div className="evo-movement-transitions">
+          <TransitionLinks label="Grew out of" transitions={incoming} />
+          <TransitionLinks label="Led to" transitions={outgoing} />
+        </div>
+      ) : null}
+      <InterpretationNote attribution={movement.attribution} />
+    </Disclosure>
   );
 }
 
+/** The movement in summary form: period, name, catalog styles, impact, and attribution. */
 function MovementCard({
   dataset,
-  isCompact,
   lookup,
   movement,
   stylesById,
 }: {
   dataset: EvolutionDataset;
-  isCompact: boolean;
   lookup: SourceLookup;
   movement: EvolutionMovement;
   stylesById: ReadonlyMap<string, ResearchStyle>;
 }) {
   const titleId = `${movement.id}-title`;
-  const { incoming, outgoing } = getTransitionsForMovement(dataset, movement.id);
 
   return (
     <article
       aria-labelledby={titleId}
       className="evo-movement evo-anchor-target"
       data-evo-reveal=""
+      data-in-page-target=""
       id={movement.id}
       tabIndex={-1}
     >
@@ -273,19 +258,9 @@ function MovementCard({
           />
         </div>
       </header>
-      <p className="evo-movement-context"><YearText text={movement.context} /></p>
-      <MovementDetails isCompact={isCompact} movement={movement} />
-      <div className="evo-movement-impact">
-        <h4>Impact</h4>
-        <p><YearText text={movement.impact} /></p>
-      </div>
-      {incoming.length > 0 || outgoing.length > 0 ? (
-        <div className="evo-movement-transitions">
-          <TransitionLinks label="Grew out of" transitions={incoming} />
-          <TransitionLinks label="Led to" transitions={outgoing} />
-        </div>
-      ) : null}
-      <AttributionMeta attribution={movement.attribution} lookup={lookup} />
+      <p className="evo-movement-impact"><YearText text={movement.impact} /></p>
+      <AttributionPills attribution={movement.attribution} lookup={lookup} />
+      <MovementDetails dataset={dataset} movement={movement} />
     </article>
   );
 }
@@ -305,12 +280,12 @@ export function EvolutionTimeline({
 }) {
   const placedStyleIds = new Set(movements.flatMap(({ styleIds }) => styleIds));
   const unplacedStyles = styles.filter(({ id }) => !placedStyleIds.has(id));
-  const isCompact = useSyncExternalStore(subscribeToCompact, readCompact, readServerCompact);
 
   return (
     <section
       aria-labelledby="evo-timeline-title"
       className="evo-section evo-anchor-target"
+      data-in-page-target=""
       id={EVOLUTION_SECTION_IDS.timeline}
       tabIndex={-1}
     >
@@ -318,9 +293,8 @@ export function EvolutionTimeline({
         <p className="evo-section-index">01 · What changed</p>
         <h2 id="evo-timeline-title">Timeline of movements</h2>
         <p>
-          {movements.length} movements in order of first appearance. Each card says what the
-          movement was, what it was good and bad at, and what it changed. Pale bars and
-          "approximate" labels mark periods that no cited source dates.
+          {movements.length} movements in order of first appearance, each with what it changed.
+          Pale bars mark periods no source dates.
         </p>
       </header>
 
@@ -342,7 +316,6 @@ export function EvolutionTimeline({
               </div>
               <MovementCard
                 dataset={dataset}
-                isCompact={isCompact}
                 lookup={lookup}
                 movement={movement}
                 stylesById={stylesById}
@@ -355,10 +328,7 @@ export function EvolutionTimeline({
       {unplacedStyles.length > 0 ? (
         <aside className="evo-unplaced" data-evo-reveal="">
           <h3>Not yet placed on the timeline</h3>
-          <p>
-            No dated source has been reviewed for these catalog styles in this research pass, so
-            they have no movement yet. Their dossiers still describe the style itself.
-          </p>
+          <p>No dated source reviewed yet; their dossiers still describe each style.</p>
           <ul className="evo-chips">
             {unplacedStyles.map((style) => (
               <li key={style.id}>

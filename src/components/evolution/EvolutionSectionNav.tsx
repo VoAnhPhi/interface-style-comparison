@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { EVOLUTION_SECTION_IDS } from "../../domain/research";
 import { getEvolutionRoute } from "../../routing/routes";
+import { ExpandAllButton } from "../research/Disclosure";
 
 const SECTIONS = [
   { id: EVOLUTION_SECTION_IDS.timeline, label: "Timeline" },
@@ -60,11 +61,12 @@ function useCurrentSection(): string | null {
 }
 
 /**
- * Compact bar that keeps the five sections one tap away on small screens,
- * where the page runs to dozens of screens. It sits after the hero, sticks
- * under the shared site header, and is hidden on wider screens.
+ * Compact bar that keeps the five sections one tap away across a page that
+ * runs to dozens of screens. It sits after the hero and sticks under the
+ * shared site header at every width. Its Expand all button opens every
+ * disclosure in `groupId`, for reading straight through or searching the page.
  */
-export function EvolutionSectionNav() {
+export function EvolutionSectionNav({ groupId }: { groupId: string }) {
   const currentId = useCurrentSection();
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -80,20 +82,23 @@ export function EvolutionSectionNav() {
   }, [currentId]);
 
   return (
-    <nav aria-label="On this page" className="evo-section-nav">
-      <ol className="evo-section-nav-list" ref={listRef}>
-        {SECTIONS.map(({ id, label }) => (
-          <li key={id}>
-            <Link
-              aria-current={currentId === id ? "location" : undefined}
-              data-section={id}
-              to={getEvolutionRoute(id)}
-            >
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </nav>
+    <div className="evo-section-nav">
+      <nav aria-label="On this page" className="evo-section-nav-links">
+        <ol className="evo-section-nav-list" ref={listRef}>
+          {SECTIONS.map(({ id, label }) => (
+            <li key={id}>
+              <Link
+                aria-current={currentId === id ? "location" : undefined}
+                data-section={id}
+                to={getEvolutionRoute(id)}
+              >
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <ExpandAllButton className="evo-expand-all" groupId={groupId} />
+    </div>
   );
 }

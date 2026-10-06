@@ -8,7 +8,9 @@ import {
 } from "../../domain/research";
 import { getEvolutionRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
-import { AttributionMeta } from "./Attribution";
+import { Disclosure } from "../research/Disclosure";
+import { AttributionPills, InterpretationNote } from "./Attribution";
+import { requestScrollTriggerRefresh } from "./motion";
 import type { SourceLookup } from "./sources";
 import { TRANSITION_KIND_DETAILS } from "./labels";
 import { YearText } from "./YearText";
@@ -55,6 +57,7 @@ function TransitionCard({
       aria-labelledby={titleId}
       className="evo-transition evo-anchor-target"
       data-evo-reveal=""
+      data-in-page-target=""
       data-kind={transition.kind}
       id={transition.id}
       tabIndex={-1}
@@ -87,14 +90,23 @@ function TransitionCard({
           </span>
         </span>
       </p>
-      <div className="evo-transition-drivers">
-        <h4>Why it changed</h4>
-        <ul>
-          {transition.drivers.map((driver) => <li key={driver}><YearText text={driver} /></li>)}
-        </ul>
-      </div>
-      <p className="evo-transition-explanation"><YearText text={transition.explanation} /></p>
-      <AttributionMeta attribution={transition.attribution} lookup={lookup} />
+      <Disclosure
+        className="evo-disclosure"
+        memoryKey={`evolution:${transition.id}`}
+        onToggle={requestScrollTriggerRefresh}
+        openOnTarget
+        summary="Why it changed"
+      >
+        <div className="evo-transition-drivers">
+          <h4>Drivers</h4>
+          <ul>
+            {transition.drivers.map((driver) => <li key={driver}><YearText text={driver} /></li>)}
+          </ul>
+        </div>
+        <p className="evo-transition-explanation"><YearText text={transition.explanation} /></p>
+        <AttributionPills attribution={transition.attribution} lookup={lookup} />
+        <InterpretationNote attribution={transition.attribution} />
+      </Disclosure>
     </article>
   );
 }
@@ -116,6 +128,7 @@ export function TransitionStories({
     <section
       aria-labelledby="evo-transitions-title"
       className="evo-section evo-anchor-target"
+      data-in-page-target=""
       id={EVOLUTION_SECTION_IDS.transitions}
       tabIndex={-1}
     >
@@ -123,22 +136,37 @@ export function TransitionStories({
         <p className="evo-section-index">02 · Why it changed</p>
         <h2 id="evo-transitions-title">Transition stories</h2>
         <p>
-          A style is rarely just replaced. Each story names the drivers behind a change and
-          labels it as one of {kindsInUse.length} kinds of transition, so cause, reaction, and
-          influence stay separate.
+          Styles are rarely just replaced: each story names its drivers and one of{" "}
+          {kindsInUse.length} kinds of change.
         </p>
       </header>
-      <ul className="evo-kind-legend" aria-label="Kinds of transition">
-        {kindsInUse.map((kind) => (
-          <li key={kind}>
-            <span className="evo-kind-badge" data-kind={kind}>
-              <FontAwesomeIcon name={TRANSITION_KIND_DETAILS[kind].icon} size={13} />
-              {TRANSITION_KIND_DETAILS[kind].label}
-            </span>
-            <span>{TRANSITION_KIND_DETAILS[kind].description}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="evo-kind-legend" data-evo-reveal="">
+        <ul className="evo-kind-legend-badges" aria-label="Kinds of transition">
+          {kindsInUse.map((kind) => (
+            <li key={kind}>
+              <span className="evo-kind-badge" data-kind={kind}>
+                <FontAwesomeIcon name={TRANSITION_KIND_DETAILS[kind].icon} size={13} />
+                {TRANSITION_KIND_DETAILS[kind].label}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Disclosure
+          className="evo-disclosure evo-kind-legend-more"
+          memoryKey="evolution:transition-kinds"
+          onToggle={requestScrollTriggerRefresh}
+          summary="What the kinds mean"
+        >
+          <dl className="evo-kind-definitions">
+            {kindsInUse.map((kind) => (
+              <div key={kind}>
+                <dt>{TRANSITION_KIND_DETAILS[kind].label}</dt>
+                <dd>{TRANSITION_KIND_DETAILS[kind].description}</dd>
+              </div>
+            ))}
+          </dl>
+        </Disclosure>
+      </div>
       <div className="evo-transition-grid">
         {transitions.map((transition) => (
           <TransitionCard

@@ -4,7 +4,7 @@
 	--evo-gutter: clamp(16px, 4vw, 40px);
 	/* Measured by usePublishedHeight; these are the fallbacks. */
 	--evo-header-height: 64px;
-	--evo-section-nav-height: 0px;
+	--evo-section-nav-height: 45px;
 	--evo-anchor-gap: 24px;
 	/* Anchors land below the sticky header and the section bar. */
 	--evo-scroll-offset: calc(var(--evo-header-height) + var(--evo-section-nav-height) + var(--evo-anchor-gap));
@@ -123,19 +123,11 @@
 
 .evo-note {
 	display: flex;
-	gap: 12px;
-	max-width: 62ch;
-	padding: 14px 16px;
-	border: 1px solid var(--line);
-	border-left: 3px solid var(--accent);
-	border-radius: 12px;
-	background: var(--surface);
+	gap: 10px;
+	max-width: 72ch;
+	color: var(--evo-muted-strong);
 	font-size: 0.9375rem;
 	line-height: 1.55;
-}
-
-.evo-note p {
-	margin: 0;
 }
 
 .evo-note a {
@@ -146,7 +138,7 @@
 }
 
 .evo-note-icon {
-	margin-top: 2px;
+	margin-top: 3px;
 	color: var(--accent);
 }
 
@@ -240,7 +232,7 @@
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 14px;
-	min-height: 84px;
+	min-height: 76px;
 	padding: 16px 18px;
 	border: 1px solid var(--line);
 	border-radius: 16px;
@@ -279,9 +271,10 @@
 	letter-spacing: -0.02em;
 }
 
-.evo-question-answer {
+.evo-question-count {
 	color: var(--muted);
-	font-size: 0.875rem;
+	font-family: var(--evo-mono);
+	font-size: 0.8125rem;
 	line-height: 1.45;
 }
 
@@ -326,23 +319,43 @@
 	font-size: 0.75rem;
 }
 
-/* Section bar: below 900px it sticks under the shared header (see Responsive). */
+/*
+ * Section bar: sticks under the shared header at every width. Its measured
+ * height is part of --evo-scroll-offset, so anchors land below it.
+ */
 
 .evo-section-nav {
-	display: none;
+	position: sticky;
+	top: var(--evo-header-height);
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	border-bottom: 1px solid var(--line);
+	background: color-mix(in srgb, var(--bg) 94%, transparent);
+	backdrop-filter: blur(12px);
+}
+
+.evo-section-nav-links {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .evo-section-nav-list {
 	/* Positioned so link offsets are measured from the list it scrolls. */
 	position: relative;
 	display: flex;
-	justify-content: space-between;
-	margin: 0;
-	/* The first label lines up with the page gutter; below 340px the list scrolls. */
-	padding: 0 calc(var(--evo-gutter) - 6px);
+	gap: 0 clamp(8px, 2vw, 24px);
+	/* The first label lines up with the content edge. */
+	margin: 0 0 0 -6px;
+	padding: 0;
 	overflow-x: auto;
 	list-style: none;
 	scrollbar-width: none;
+}
+
+.evo-expand-all {
+	flex: 0 0 auto;
 }
 
 .evo-section-nav-list::-webkit-scrollbar {
@@ -527,50 +540,40 @@
 	font-weight: 500;
 }
 
-/* Attribution */
+/* Attribution: claim type, evidence strength, and numbered sources on one line. */
 
-.evo-attribution {
-	padding-top: 16px;
-	border-top: 1px solid var(--line-soft);
-}
-
-.evo-attribution-list {
+.evo-attribution-pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px 28px;
-	margin: 0;
+	align-items: center;
+	gap: 8px;
 }
 
-.evo-attribution-list > div {
-	display: grid;
-	align-content: start;
-	gap: 4px;
-}
-
-.evo-attribution-list dt {
-	color: var(--muted);
-	font-size: 0.6875rem;
-	font-weight: 700;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-}
-
-.evo-attribution-list dd {
-	margin: 0;
-	font-size: 0.875rem;
-	font-weight: 600;
-}
-
-.evo-claim-link {
+.evo-pill {
+	display: inline-flex;
+	align-items: center;
+	min-height: 30px;
+	padding: 0 11px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
 	color: var(--text);
-	text-decoration: underline;
-	text-decoration-color: var(--line);
-	text-underline-offset: 3px;
+	font-size: 0.75rem;
+	font-weight: 650;
+	line-height: 1.3;
+	text-decoration: none;
+	transition: border-color 160ms ease, color 160ms ease;
 }
 
-.evo-claim-link:hover {
+/* Evidence reads as the dashed companion of the claim type. */
+.evo-pill.is-evidence {
+	border-style: dashed;
+	border-color: var(--muted);
+}
+
+.evo-pill:hover {
+	border-color: var(--accent);
 	color: var(--accent);
-	text-decoration-color: currentColor;
 }
 
 .evo-interpretation {
@@ -584,6 +587,21 @@
 .evo-interpretation-label {
 	color: var(--text);
 	font-weight: 700;
+}
+
+/* Disclosures: the full research text behind each summary. */
+
+.evo-disclosure {
+	margin-top: 16px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.evo-disclosure > .disclosure-summary {
+	font-size: 0.875rem;
+}
+
+.evo-disclosure > .disclosure-body {
+	padding-top: 6px;
 }
 
 /* Period chart */
@@ -887,7 +905,7 @@
 
 .evo-movement-context {
 	max-width: 74ch;
-	margin-bottom: 22px;
+	margin-bottom: 20px;
 	color: var(--text);
 	font-size: 1rem;
 	line-height: 1.7;
@@ -898,11 +916,6 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 24px;
 	margin-bottom: 20px;
-}
-
-/* Wide screens always show the details, so the summary only exists below 900px. */
-.evo-movement-more-summary {
-	display: none;
 }
 
 .evo-movement h4,
@@ -951,21 +964,15 @@
 }
 
 .evo-movement-impact {
-	margin-bottom: 20px;
-	padding: 16px 18px;
+	max-width: 74ch;
+	margin-bottom: 16px;
+	padding: 14px 18px;
 	border-left: 3px solid var(--accent);
 	border-radius: 0 12px 12px 0;
 	background: var(--surface-tint);
-}
-
-.evo-movement-impact h4 {
-	/* Muted ink drops below 4.5:1 on the tinted panel. */
 	color: var(--text);
-}
-
-.evo-movement-impact p {
-	font-size: 0.9375rem;
-	line-height: 1.65;
+	font-size: 1rem;
+	line-height: 1.6;
 }
 
 .evo-movement-transitions {
@@ -1038,26 +1045,46 @@
 /* Transition stories */
 
 .evo-kind-legend {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
-	gap: 12px;
 	margin: 0 0 28px;
+}
+
+.evo-kind-legend-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.evo-kind-legend li {
+.evo-kind-legend-more {
+	margin-top: 8px;
+	border-top: 0;
+}
+
+/* A standalone row: the chevron follows its label instead of the far edge. */
+.evo-kind-legend-more > .disclosure-summary,
+.evo-composition .evo-disclosure > .disclosure-summary {
+	justify-content: flex-start;
+}
+
+.evo-kind-definitions {
 	display: grid;
-	align-content: start;
-	justify-items: start;
-	gap: 8px;
-	padding: 14px;
-	border: 1px solid var(--line-soft);
-	border-radius: 14px;
-	background: var(--surface);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+	gap: 10px 24px;
+	margin: 0;
+}
+
+.evo-kind-definitions dt {
+	font-size: 0.875rem;
+	font-weight: 700;
+}
+
+.evo-kind-definitions dd {
+	margin: 2px 0 0;
 	color: var(--muted);
-	font-size: 0.8125rem;
-	line-height: 1.45;
+	font-size: 0.875rem;
+	line-height: 1.5;
 }
 
 .evo-kind-badge {
@@ -1190,12 +1217,14 @@
 }
 
 .evo-transition-explanation {
+	margin: 14px 0;
 	color: var(--text);
 	font-size: 0.9375rem;
 	line-height: 1.65;
 }
 
-.evo-transition .evo-attribution {
+/* Summaries line up across a row of cards; an open disclosure grows below them. */
+.evo-transition .evo-disclosure {
 	margin-top: auto;
 }
 
@@ -1235,13 +1264,6 @@
 	font-size: 1.05rem;
 	font-weight: 650;
 	letter-spacing: -0.015em;
-}
-
-.evo-map-legend-hint {
-	margin-bottom: 12px;
-	color: var(--muted);
-	font-size: 0.8125rem;
-	line-height: 1.5;
 }
 
 .evo-map-legend ul {
@@ -1707,9 +1729,12 @@
 	line-height: 1.6;
 }
 
-.evo-taxonomy-examples {
-	display: grid;
-	gap: 4px;
+/* The examples row sits at the card's foot, so the rows line up across a grid row. */
+.evo-taxonomy-card .evo-taxonomy-examples {
+	margin-top: auto;
+}
+
+.evo-taxonomy-examples > .disclosure-body {
 	color: var(--muted);
 	font-size: 0.8125rem;
 	line-height: 1.5;
@@ -1718,7 +1743,6 @@
 .evo-taxonomy-members {
 	display: grid;
 	gap: 8px;
-	margin-top: auto;
 	padding-top: 12px;
 	border-top: 1px solid var(--line-soft);
 }
@@ -1736,16 +1760,25 @@
 }
 
 .evo-composition-copy h3 {
-	margin-bottom: 8px;
+	margin-bottom: 0;
 	font-family: var(--evo-display);
 	font-size: 1.15rem;
 	font-weight: 650;
 }
 
-.evo-composition-copy p {
+.evo-composition-copy .disclosure-body p {
 	max-width: 66ch;
 	font-size: 0.9375rem;
 	line-height: 1.6;
+}
+
+.evo-composition-copy .disclosure-body p + p {
+	margin-top: 10px;
+}
+
+.evo-composition .evo-disclosure {
+	margin-top: 4px;
+	border-top: 0;
 }
 
 .evo-composition-stack {
@@ -1866,17 +1899,42 @@
 }
 
 .evo-source-meta {
-	margin-bottom: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
 	color: var(--muted);
 	font-size: 0.8125rem;
 	line-height: 1.5;
 }
 
-.evo-source-meta a {
+.evo-source-type {
+	display: inline-flex;
+	align-items: center;
+	min-height: 26px;
+	padding: 0 9px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--evo-muted-strong);
+	font-size: 0.75rem;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.evo-source-type:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.evo-source-more {
+	margin-top: 10px;
+}
+
+.evo-source-byline {
+	margin-bottom: 8px;
 	color: var(--muted);
-	text-decoration: underline;
-	text-decoration-color: var(--line);
-	text-underline-offset: 3px;
+	font-size: 0.8125rem;
+	line-height: 1.5;
 }
 
 .evo-source-notes {
@@ -1979,63 +2037,17 @@
 		--evo-anchor-gap: 16px;
 	}
 
+	/* The bar runs edge to edge; the labels spread across it. */
 	.evo-section-nav {
-		position: sticky;
-		top: var(--evo-header-height);
-		z-index: 20;
-		display: block;
+		gap: 8px;
 		margin-inline: calc(var(--evo-gutter) * -1);
-		border-bottom: 1px solid var(--line);
-		background: color-mix(in srgb, var(--bg) 94%, transparent);
-		backdrop-filter: blur(12px);
+		padding-inline: calc(var(--evo-gutter) - 6px) calc(var(--evo-gutter) - 4px);
 	}
 
-	.evo-movement-more-summary {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		min-height: 44px;
-		margin-bottom: 20px;
-		padding: 8px 14px;
-		border: 1px solid var(--line);
-		border-radius: 12px;
-		background: var(--surface-soft);
-		color: var(--text);
-		cursor: pointer;
-		font-size: 0.875rem;
-		font-weight: 650;
-		line-height: 1.35;
-		list-style: none;
-		transition: border-color 160ms ease;
-	}
-
-	.evo-movement-more-summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.evo-movement-more-summary::before {
-		display: inline-block;
-		flex: 0 0 auto;
-		width: 7px;
-		height: 7px;
-		margin-inline: 1px 2px;
-		border-right: 2px solid var(--accent);
-		border-bottom: 2px solid var(--accent);
-		content: "";
-		transform: rotate(-45deg);
-		transition: transform 180ms ease;
-	}
-
-	.evo-movement-more-summary:hover {
-		border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
-	}
-
-	.evo-movement-more[open] > .evo-movement-more-summary {
-		margin-bottom: 18px;
-	}
-
-	.evo-movement-more[open] > .evo-movement-more-summary::before {
-		transform: rotate(45deg);
+	.evo-section-nav-list {
+		justify-content: space-between;
+		gap: 0;
+		margin-left: 0;
 	}
 
 	.evo-hero {
@@ -2146,9 +2158,10 @@
 
 	.evo-chip,
 	.evo-ref,
+	.evo-pill,
+	.evo-source-type,
 	.evo-hero-meta a,
 	.evo-movement-links a,
-	.evo-claim-link,
 	.evo-map-name {
 		min-height: 40px;
 	}
@@ -2159,7 +2172,6 @@
 	}
 
 	.evo-movement-links a,
-	.evo-claim-link,
 	.evo-map-name,
 	.evo-relation-meta > a {
 		display: inline-flex;
@@ -2215,13 +2227,32 @@
 		display: none;
 	}
 
-	.evo-kind-legend {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 10px;
+	/* Tighter labels leave room for the icon-only Expand all button. */
+	.evo-section-nav-list a {
+		padding-inline: 4px;
 	}
 
-	.evo-kind-legend li {
-		padding: 12px;
+	.evo-section-nav-list a::after {
+		right: 4px;
+		left: 4px;
+	}
+
+	/* Icon only: the label stays the button's accessible name. */
+	.evo-expand-all {
+		min-width: 40px;
+		min-height: 40px;
+		justify-content: center;
+		padding: 0;
+	}
+
+	.evo-expand-all > span:last-child {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 
 	.evo-map-text-groups {
@@ -2236,9 +2267,18 @@
 }
 
 @media (max-width: 380px) {
-	/* Keeps all five section labels on screen at 360px, as the site nav tightens here too. */
+	/*
+	 * Keeps all five section labels and Expand all on screen at 360px, as the
+	 * site nav tightens here too. Below 340px the list scrolls sideways.
+	 */
 	.evo-section-nav-list a {
+		padding-inline: 2px;
 		font-size: 0.78125rem;
+	}
+
+	.evo-section-nav-list a::after {
+		right: 2px;
+		left: 2px;
 	}
 }
 
@@ -2256,7 +2296,7 @@
 	.evo-map-dot,
 	.evo-section-nav-list a,
 	.evo-section-nav-list a::after,
-	.evo-movement-more-summary::before {
+	.evo-pill {
 		transition: none;
 	}
 
@@ -2281,7 +2321,8 @@
 		transform: none !important;
 	}
 
-	.evo-rail-fill {
+	.evo-rail-fill,
+	.evo-section-nav {
 		display: none;
 	}
 }

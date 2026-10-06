@@ -13,6 +13,7 @@ import {
 import { getEvolutionRoute, getMethodologyRoute } from "../../routing/routes";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
+import { DisclosureGroup } from "../research/Disclosure";
 import { SiteHeader } from "../SiteHeader";
 import { usePublishedHeight } from "../usePublishedHeight";
 import { EvolutionSectionNav } from "./EvolutionSectionNav";
@@ -41,29 +42,32 @@ const spanEnd = movements.reduce(
   spanStart,
 );
 
+/** Every disclosure on the page, for Expand all and printing. */
+const DISCLOSURE_GROUP_ID = "evolution-research";
+
 const questions: ReadonlyArray<{
   anchorId: string;
   icon: FontAwesomeIconName;
   question: string;
-  answer: string;
+  count: string;
 }> = [
   {
     anchorId: EVOLUTION_SECTION_IDS.timeline,
     icon: "timeline",
     question: "What changed",
-    answer: `A timeline of ${movements.length} movements, with periods, characteristics, and limits.`,
+    count: `${movements.length} movements`,
   },
   {
     anchorId: EVOLUTION_SECTION_IDS.transitions,
     icon: "route",
     question: "Why it changed",
-    answer: `${transitions.length} transition stories, each with the drivers behind it.`,
+    count: `${transitions.length} transitions`,
   },
   {
     anchorId: EVOLUTION_SECTION_IDS.relationshipMap,
     icon: "diagram-project",
     question: "What influenced it",
-    answer: `A map of ${relationshipEdges.length} relationships across ${normalizedResearchStyles.length} catalog styles.`,
+    count: `${relationshipEdges.length} relationships`,
   },
 ];
 
@@ -106,7 +110,7 @@ export default function EvolutionPage() {
   useDocumentTitle("Evolution");
 
   // Anchors land below the real sticky chrome: the header wraps onto two rows on
-  // phones, and the section bar is hidden (0px) on wide screens.
+  // phones, and the section bar sticks under it at every width.
   usePublishedHeight(pageRef, ":scope > .site-header", "--evo-header-height");
   usePublishedHeight(pageRef, ".evo-section-nav", "--evo-section-nav-height");
   useEvolutionMotion(pageRef);
@@ -121,24 +125,20 @@ export default function EvolutionPage() {
               <FontAwesomeIcon name="timeline" size={14} />
               Evolution
             </p>
-            <h1 data-evo-intro="">Why interface styles changed, not only when.</h1>
+            <h1 data-evo-intro="">Why interface styles changed.</h1>
             <p className="evo-lead" data-evo-intro="">
-              Styles do not simply replace one another. They emerge, react, adapt, and revive as
-              devices, tools, and expectations shift. This page follows {movements.length} movements
-              from the early 2000s to {spanEnd}, the transitions between them, and the
-              relationships recorded on each catalog style.
+              {movements.length} movements from {spanStart} to {spanEnd}, the transitions between
+              them, and how catalog styles relate.
             </p>
-            <aside className="evo-note" data-evo-intro="">
-              <FontAwesomeIcon className="evo-note-icon" name="circle-info" size={18} />
-              <p>
-                <strong>History here is interpretation unless a source says otherwise.</strong>{" "}
-                Every movement and transition shows its claim type and evidence strength and links
-                to its sources. No style is ranked as better than another.{" "}
+            <p className="evo-note" data-evo-intro="">
+              <FontAwesomeIcon className="evo-note-icon" name="circle-info" size={16} />
+              <span>
+                Interpretation unless a source says otherwise; no style is ranked.{" "}
                 <Link to={getMethodologyRoute(METHODOLOGY_SECTION_IDS.claimTypes)}>
                   How claim types work
                 </Link>
-              </p>
-            </aside>
+              </span>
+            </p>
           </div>
 
           <figure className="evo-hero-span" aria-hidden="true" data-evo-intro="">
@@ -180,7 +180,7 @@ export default function EvolutionPage() {
                 <span className="evo-question-text">
                   <span className="evo-question-title">{item.question}</span>
                   <span className="evo-visually-hidden">: </span>
-                  <span className="evo-question-answer">{item.answer}</span>
+                  <span className="evo-question-count">{item.count}</span>
                 </span>
                 <FontAwesomeIcon className="evo-question-arrow" name="arrow-right" size={14} />
               </Link>
@@ -199,27 +199,29 @@ export default function EvolutionPage() {
           </p>
         </header>
 
-        <EvolutionSectionNav />
-        <EvolutionTimeline
-          dataset={evolutionDataset}
-          lookup={sourceLookup}
-          movements={movements}
-          styles={normalizedResearchStyles}
-          stylesById={stylesById}
-        />
-        <TransitionStories
-          lookup={sourceLookup}
-          movementsById={movementsById}
-          transitions={transitions}
-        />
-        <RelationshipMap
-          dataset={evolutionDataset}
-          edges={relationshipEdges}
-          styles={normalizedResearchStyles}
-          stylesById={stylesById}
-        />
-        <TaxonomyGuide styles={normalizedResearchStyles} stylesById={stylesById} />
-        <EvolutionSources review={evolutionDataset.review} sources={evolutionDataset.sources} />
+        <EvolutionSectionNav groupId={DISCLOSURE_GROUP_ID} />
+        <DisclosureGroup id={DISCLOSURE_GROUP_ID}>
+          <EvolutionTimeline
+            dataset={evolutionDataset}
+            lookup={sourceLookup}
+            movements={movements}
+            styles={normalizedResearchStyles}
+            stylesById={stylesById}
+          />
+          <TransitionStories
+            lookup={sourceLookup}
+            movementsById={movementsById}
+            transitions={transitions}
+          />
+          <RelationshipMap
+            dataset={evolutionDataset}
+            edges={relationshipEdges}
+            styles={normalizedResearchStyles}
+            stylesById={stylesById}
+          />
+          <TaxonomyGuide styles={normalizedResearchStyles} stylesById={stylesById} />
+          <EvolutionSources review={evolutionDataset.review} sources={evolutionDataset.sources} />
+        </DisclosureGroup>
         <HashTargetSync />
       </main>
     </div>
