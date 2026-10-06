@@ -12,6 +12,7 @@ export * from "./explorer";
 export * from "./labels";
 export * from "./evaluation";
 export * from "./methodology";
+export * from "./qualitativeText";
 export * from "./relationships";
 export * from "./researchStatus";
 export * from "./scenarios";

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { normalizedResearchStyles } from "./catalog";
 import type { ResearchClaim, ResearchSource, ReviewMetadata } from "./evidence";
 import { filterResearchStyles, parseExplorerFilters } from "./explorer";
+import { SCORE_PATTERNS } from "./qualitativeText";
 import type { StyleRelationship } from "./relationships";
 import { type ResearchStyle, validateResearchStyle } from "./style";
 import {
@@ -30,16 +31,6 @@ const IMPLIES_CAUSATION = {
   "often-combined-with": false,
   "evolved-alongside": false,
 } as const satisfies Record<StyleRelationshipType, boolean>;
-
-// Score phrasing only: contrast ratios (4.5:1), standard versions (WCAG 2.2), and
-// token values ("an 8% hover layer") are legitimate research text.
-const SCORE_PATTERNS: readonly RegExp[] = [
-  /\b\d+(?:\.\d+)?\s*(?:\/|out of)\s*(?:5|10|100)\b/i,
-  /\b(?:scores?|scored|scoring|ratings?|rated)\b/i,
-  /\b\d+(?:\.\d+)?\s*%\s*(?:fit|match|suitab\w*|quality|usab\w*|accessib\w*|confiden\w*|better|worse)\b/i,
-  /\b(?:fit|match|suitability|quality|usability|accessibility|confidence)\s*(?:of|at|is|:)?\s*\d+(?:\.\d+)?\s*%/i,
-  /\b\d+\.\d+\s*(?:stars?|points?)\b/i,
-];
 
 type Assessment = {
   path: string;
