@@ -473,7 +473,9 @@
 		top: calc(var(--methodology-header-height) + 24px);
 		display: block;
 		max-height: calc(100vh - var(--methodology-header-height) - 48px);
-		padding: 2px 4px 12px 0;
+		/* The scroll box clips at its padding edge: 6px holds the links' and Expand all's focus rings, and the margin keeps the text where it was. */
+		margin-left: -6px;
+		padding: 2px 4px 12px 6px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
