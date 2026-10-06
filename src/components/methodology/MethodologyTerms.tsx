@@ -1,8 +1,9 @@
 import { type ReactNode } from "react";
 import type { MethodologyLink, MethodologyRule, MethodologyTerm } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
+import { getMemoryKey, IN_PAGE_TARGET_PROPS } from "./methodologyNavigation";
 import { MethodologyTargetContext, useAnchorTarget } from "./methodologyTarget";
-
 
 /** Shares the URL fragment target so the matching definition can highlight itself. */
 export function MethodologyTargetProvider({
@@ -74,27 +75,37 @@ export function SeeAlso({ links }: { links?: readonly MethodologyLink[] }) {
 
 type TermItemProps = {
   term: MethodologyTerm;
-  /** Tags rendered next to the term, such as Core, Deferred, or Priority 1. */
+  /** Tags rendered next to the term, such as Deferred or Priority 1. */
   tags?: ReactNode;
-  /** Rendered before the meaning, such as a criterion's guiding question. */
-  lead?: ReactNode;
+  /** A short line kept visible under the label, such as a criterion's guiding question. */
+  hint?: ReactNode;
   children?: ReactNode;
 };
 
-/** One `<dt>`/`<dd>` pair with its stable anchor; render inside `TermList`. */
-export function TermItem({ term, tags, lead, children }: TermItemProps) {
+/**
+ * One definition with its stable anchor; render inside `TermList`. The label
+ * stays visible and the meaning sits one press away. The id lives on the
+ * always-visible row, so a deep link lands on it and opens it.
+ */
+export function TermItem({ term, tags, hint, children }: TermItemProps) {
   const { isTargeted, anchorProps } = useAnchorTarget(term.anchorId);
 
   return (
-    <div className="methodology-term" {...anchorProps}>
-      <dt>
-        <span className="methodology-term-label">{term.label}</span>{" "}
-        <code className="methodology-code">{term.value}</code>
-        {tags ? <> {tags}</> : null}
-        {isTargeted ? <> <LinkedTag /></> : null}
-      </dt>
-      <dd>
-        {lead ? <p className="methodology-term-lead">{lead}</p> : null}
+    <li className="methodology-term" {...IN_PAGE_TARGET_PROPS} {...anchorProps}>
+      <Disclosure
+        className="methodology-term-disclosure"
+        memoryKey={getMemoryKey(term.anchorId)}
+        openOnTarget
+        summary={
+          <>
+            <span className="methodology-term-label">{term.label}</span>
+            <code className="methodology-code">{term.value}</code>
+            {tags}
+            {isTargeted ? <LinkedTag /> : null}
+            {hint ? <span className="methodology-summary-hint">{hint}</span> : null}
+          </>
+        }
+      >
         <p>
           <InlineText text={term.meaning} />
         </p>
@@ -105,13 +116,17 @@ export function TermItem({ term, tags, lead, children }: TermItemProps) {
           </p>
         ) : null}
         <SeeAlso links={term.seeAlso} />
-      </dd>
-    </div>
+      </Disclosure>
+    </li>
   );
 }
 
 export function TermList({ children }: { children: ReactNode }) {
-  return <dl className="methodology-terms">{children}</dl>;
+  return (
+    <ul className="methodology-terms" role="list">
+      {children}
+    </ul>
+  );
 }
 
 export function TermValues({
@@ -141,15 +156,23 @@ function RuleItem({ rule }: { rule: MethodologyRule }) {
   const { isTargeted, anchorProps } = useAnchorTarget(rule.anchorId);
 
   return (
-    <li className="methodology-rule" {...anchorProps}>
-      <h3>
-        <span>{rule.title}</span>
-        {isTargeted ? <> <LinkedTag /></> : null}
-      </h3>
-      <p>
-        <InlineText text={rule.detail} />
-      </p>
-      <SeeAlso links={rule.seeAlso} />
+    <li className="methodology-rule" {...IN_PAGE_TARGET_PROPS} {...anchorProps}>
+      <Disclosure
+        className="methodology-rule-disclosure"
+        memoryKey={getMemoryKey(rule.anchorId)}
+        openOnTarget
+        summary={
+          <>
+            <span className="methodology-rule-title">{rule.title}</span>
+            {isTargeted ? <LinkedTag /> : null}
+          </>
+        }
+      >
+        <p>
+          <InlineText text={rule.detail} />
+        </p>
+        <SeeAlso links={rule.seeAlso} />
+      </Disclosure>
     </li>
   );
 }

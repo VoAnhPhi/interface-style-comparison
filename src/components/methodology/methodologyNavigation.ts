@@ -8,10 +8,19 @@ import {
 } from "react";
 import { useLocation, useNavigationType } from "react-router";
 import { decodeHashId } from "../../routing/hash";
+import { IN_PAGE_TARGET_ATTRIBUTE, revealInPageTarget } from "../../routing/revealInPageTarget";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 
 /** Marks an element as a scroll-spy section; its id is the section anchor. */
 export const SECTION_ATTRIBUTE = "data-methodology-section";
+
+/** Marks an always-visible anchor wrapper that owns the disclosure inside it (see revealInPageTarget). */
+export const IN_PAGE_TARGET_PROPS = { [IN_PAGE_TARGET_ATTRIBUTE]: "" };
+
+/** Remembers a methodology disclosure per history entry, keyed by a stable id. */
+export function getMemoryKey(id: string) {
+  return `methodology:${id}`;
+}
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -137,8 +146,10 @@ function focusTarget(element: HTMLElement) {
  * sticky chrome. The browser's own fragment scroll runs before this lazy
  * route renders, so the page scrolls once on mount, moves focus to the
  * target for keyboard and screen reader users, and scrolls again after web
- * fonts settle unless the reader has already started scrolling. Back and
- * forward navigation keep the position the browser restores instead.
+ * fonts settle unless the reader has already started scrolling. A collapsed
+ * definition opens before the first scroll, so the page measures its real
+ * height. Back and forward navigation keep the position the browser restores
+ * and the disclosures the reader left open instead.
  */
 export function useInitialHashScroll(targetId: string | null) {
   const navigationType = useNavigationType();
@@ -164,6 +175,8 @@ export function useInitialHashScroll(targetId: string | null) {
       return undefined;
     }
 
+    revealInPageTarget(target);
+
     let interrupted = false;
     const reveal = () => target.scrollIntoView({ block: "start", behavior: "instant" });
     const interrupt = () => {
@@ -184,6 +197,30 @@ export function useInitialHashScroll(targetId: string | null) {
       USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, interrupt));
     };
   }, []);
+}
+
+/**
+ * Opens a collapsed definition when the fragment changes while the page is
+ * open: a See also link, a contents link, or back and forward between two
+ * fragments. The browser's own fragment scroll has already landed on the
+ * always-visible row, and the opened body grows below it, so nothing moves.
+ * The first render is left to `useInitialHashScroll`.
+ */
+export function useRevealHashTarget(targetId: string | null) {
+  const lastTargetIdRef = useRef(targetId);
+
+  useLayoutEffect(() => {
+    if (lastTargetIdRef.current === targetId) {
+      return;
+    }
+
+    lastTargetIdRef.current = targetId;
+    const target = targetId ? document.getElementById(targetId) : null;
+
+    if (target) {
+      revealInPageTarget(target);
+    }
+  }, [targetId]);
 }
 
 type ActiveSectionOptions = {

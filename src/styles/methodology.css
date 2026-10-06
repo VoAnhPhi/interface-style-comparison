@@ -222,13 +222,9 @@
 .methodology-dataset-head {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
+	align-items: center;
 	justify-content: space-between;
-	gap: 4px 28px;
-}
-
-.methodology-dataset-heading {
-	max-width: 64ch;
+	gap: 4px 24px;
 }
 
 .methodology-dataset[data-targeted="true"] {
@@ -250,11 +246,73 @@
 	color: var(--accent);
 }
 
-.methodology-dataset-head p {
-	margin-top: 6px;
+.methodology-dataset-head > a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	font-size: 14px;
+}
+
+/* Record counts by content status: dataset counts, never style scores. */
+.methodology-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px clamp(20px, 3vw, 40px);
+	margin: 10px 0 0;
+}
+
+.methodology-stat {
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 2px;
+	min-width: 0;
+}
+
+.methodology-stat dd {
+	margin: 0;
+	color: var(--text);
+	font-size: 1.625rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 750;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.methodology-stat dt {
 	color: var(--methodology-muted);
-	font-size: 13.5px;
-	line-height: 1.5;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.methodology-stat[data-kind="total"] {
+	padding-right: clamp(20px, 3vw, 40px);
+	border-right: 1px solid var(--line);
+}
+
+.methodology-stat[data-kind="total"] dd {
+	color: var(--accent);
+}
+
+.methodology-stat[data-zero="true"] dd {
+	color: var(--methodology-muted);
+	font-weight: 500;
+}
+
+.methodology-dataset-breakdown {
+	margin-top: 14px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.methodology-dataset-breakdown > .disclosure-summary {
+	justify-content: flex-start;
+	padding-bottom: 0;
+	color: var(--accent);
+	font-size: 14px;
+}
+
+.methodology-dataset-breakdown > .disclosure-body > .methodology-dataset-note {
+	margin-top: 4px;
 }
 
 .methodology-dataset-groups {
@@ -274,7 +332,7 @@
 
 @media (min-width: 1024px) {
 	.methodology-dataset-groups {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		column-gap: clamp(24px, 2.6vw, 36px);
 	}
 }
@@ -390,19 +448,6 @@
 	overflow-wrap: anywhere;
 }
 
-.methodology-dataset-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0 20px;
-	font-size: 14px;
-}
-
-.methodology-dataset-links a {
-	display: inline-flex;
-	align-items: center;
-	min-height: 40px;
-}
-
 /* Layout and contents */
 
 .methodology-layout {
@@ -445,6 +490,14 @@
 	letter-spacing: 0.08em;
 	line-height: 1.4;
 	text-transform: uppercase;
+}
+
+.methodology-toc .methodology-expand-all {
+	margin-top: 12px;
+}
+
+.methodology-toc-mobile-panel .methodology-expand-all {
+	margin: 6px 0 4px;
 }
 
 .methodology-toc-list {
@@ -702,6 +755,36 @@
 	color: var(--accent);
 }
 
+/* A section's supporting rules and notes, collapsed under its definitions. */
+.methodology-more {
+	margin-top: 14px;
+}
+
+.methodology-more + .methodology-more {
+	margin-top: 0;
+}
+
+.methodology-more > .disclosure-summary {
+	justify-content: flex-start;
+	color: var(--accent);
+	font-size: 0.9375rem;
+}
+
+.methodology-more > .disclosure-body {
+	display: grid;
+	gap: 12px;
+}
+
+.methodology-more > .disclosure-body > :first-child,
+.methodology-more .methodology-prose {
+	margin-top: 0;
+}
+
+.methodology-more-note {
+	color: var(--text);
+	line-height: 1.6;
+}
+
 .methodology-section-links {
 	display: flex;
 	flex-wrap: wrap;
@@ -739,14 +822,16 @@
 
 .methodology-terms {
 	margin: 0;
+	padding: 0;
 	border: 1px solid var(--line);
 	border-radius: var(--methodology-card-radius);
 	background: var(--surface);
+	list-style: none;
 }
 
 .methodology-term {
 	position: relative;
-	padding: 16px 18px;
+	padding: 0 18px;
 	border-top: 1px solid var(--line-soft);
 }
 
@@ -761,36 +846,41 @@
 	border-bottom-right-radius: calc(var(--methodology-card-radius) - 1px);
 }
 
-.methodology-term > dt {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px 10px;
+:is(.methodology-term, .methodology-rule, .methodology-layer, .methodology-domain) > .disclosure > .disclosure-summary {
+	padding-block: 10px;
 }
 
-.methodology-term-label {
+.methodology-term-label,
+.methodology-rule-title,
+.methodology-layer-label,
+.methodology-domain-label {
 	color: var(--text);
 	font-size: 1rem;
 	font-weight: 700;
 	line-height: 1.4;
 }
 
-.methodology-term > dd {
-	display: grid;
-	gap: 8px;
-	margin: 8px 0 0;
+/* A short line kept visible under a label, such as a guiding question. */
+.methodology-summary-hint {
+	flex-basis: 100%;
+	color: var(--methodology-muted);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.5;
 }
 
-.methodology-term > dd p {
+:is(.methodology-term, .methodology-rule, .methodology-layer, .methodology-domain) .disclosure-body {
+	display: grid;
+	gap: 8px;
+	padding-bottom: 14px;
+}
+
+:is(.methodology-term, .methodology-rule, .methodology-layer, .methodology-domain) .disclosure-body p {
 	color: var(--text);
 	line-height: 1.6;
 }
 
-.methodology-term > dd .methodology-term-lead {
-	font-weight: 600;
-}
-
-.methodology-term > dd .methodology-term-note {
+.methodology-term .disclosure-body .methodology-term-note {
 	color: var(--methodology-muted);
 	font-size: 0.9375rem;
 }
@@ -888,8 +978,9 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: 36px minmax(0, 1fr);
+	align-items: start;
 	column-gap: 16px;
-	padding-bottom: 26px;
+	padding-bottom: 6px;
 }
 
 .methodology-step:last-child {
@@ -898,8 +989,8 @@
 
 .methodology-step::before {
 	position: absolute;
-	top: 40px;
-	bottom: 4px;
+	top: 44px;
+	bottom: 2px;
 	left: 17px;
 	width: 2px;
 	border-radius: 1px;
@@ -916,6 +1007,7 @@
 	place-items: center;
 	width: 36px;
 	height: 36px;
+	margin-top: 4px;
 	border: 2px solid var(--accent);
 	border-radius: 50%;
 	background: var(--surface);
@@ -925,25 +1017,25 @@
 	font-weight: 750;
 }
 
-.methodology-step-body {
+.methodology-step-disclosure {
 	min-width: 0;
-	padding-top: 6px;
 }
 
-.methodology-step-body h3 {
-	color: var(--text);
+.methodology-step-disclosure > .disclosure-summary {
 	font-size: 1.0625rem;
 	font-weight: 720;
-	line-height: 1.35;
 }
 
-.methodology-step-body p {
-	margin-top: 6px;
+.methodology-step-disclosure > .disclosure-body p {
 	color: var(--text);
 	line-height: 1.6;
 }
 
-.methodology-step-body .methodology-step-output {
+.methodology-step-disclosure > .disclosure-body p + p {
+	margin-top: 6px;
+}
+
+.methodology-step-disclosure .methodology-step-output {
 	color: var(--methodology-muted);
 	font-size: 0.9375rem;
 }
@@ -970,8 +1062,9 @@
 	position: relative;
 	display: grid;
 	grid-template-columns: 40px minmax(0, 1fr);
+	align-items: start;
 	column-gap: 16px;
-	padding: 18px;
+	padding: 4px 18px;
 	border: 1px solid var(--line);
 	border-radius: var(--methodology-card-radius);
 	background: var(--surface);
@@ -982,6 +1075,7 @@
 	place-items: center;
 	width: 40px;
 	height: 40px;
+	margin-top: 10px;
 	border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
 	border-radius: 10px;
 	background: var(--accent-soft);
@@ -990,34 +1084,16 @@
 	font-weight: 800;
 }
 
-.methodology-layer-body {
-	display: grid;
-	gap: 8px;
+.methodology-layer-disclosure {
 	min-width: 0;
 }
 
-.methodology-layer-body h3 {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px 10px;
-	padding-top: 2px;
-	color: var(--text);
+.methodology-layer-label {
 	font-size: 1.0625rem;
 	font-weight: 720;
-	line-height: 1.35;
 }
 
-.methodology-layer-body p {
-	color: var(--text);
-	line-height: 1.6;
-}
-
-.methodology-layer-body .methodology-layer-question {
-	font-weight: 600;
-}
-
-.methodology-layer-body .methodology-layer-example {
+.methodology-layer-disclosure .methodology-layer-example {
 	color: var(--methodology-muted);
 	font-size: 0.9375rem;
 }
@@ -1032,39 +1108,17 @@
 
 .methodology-domains {
 	display: grid;
-	gap: 14px;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 .methodology-domain {
-	display: grid;
-	gap: 10px;
-	padding: 16px 18px;
+	padding: 0 18px;
 	border: 1px solid var(--line);
 	border-radius: var(--methodology-card-radius);
 	background: var(--surface);
-}
-
-.methodology-domain h4 {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 4px 10px;
-	margin: 0;
-	color: var(--text);
-	font-size: 1rem;
-	font-weight: 700;
-	line-height: 1.4;
-}
-
-.methodology-domain-question {
-	color: var(--methodology-muted);
-	font-size: 0.9375rem;
-	font-weight: 500;
-}
-
-.methodology-domain p {
-	color: var(--text);
-	line-height: 1.6;
 }
 
 .methodology-domain .methodology-domain-example {
@@ -1086,7 +1140,7 @@
 
 .methodology-rule {
 	position: relative;
-	padding: 16px 18px 16px 60px;
+	padding: 0 18px 0 60px;
 	border-top: 1px solid var(--line-soft);
 	counter-increment: methodology-rule;
 }
@@ -1104,7 +1158,7 @@
 
 .methodology-rule::before {
 	position: absolute;
-	top: 15px;
+	top: 8px;
 	left: 18px;
 	display: grid;
 	place-items: center;
@@ -1120,26 +1174,8 @@
 	font-weight: 700;
 }
 
-.methodology-rule h3 {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px 10px;
-	min-height: 28px;
-	color: var(--text);
-	font-size: 1rem;
-	font-weight: 700;
-	line-height: 1.4;
-}
-
-.methodology-rule p {
-	margin-top: 6px;
-	color: var(--text);
-	line-height: 1.6;
-}
-
 .methodology-rule .methodology-see-also {
-	margin-top: 8px;
+	margin-top: 2px;
 }
 
 .methodology-bullets {
@@ -1310,9 +1346,9 @@
 
 .methodology-continue a {
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	align-items: start;
-	gap: 4px 12px;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
 	height: 100%;
 	padding: 16px 18px;
 	border: 1px solid var(--line);
@@ -1328,9 +1364,8 @@
 	box-shadow: var(--shadow);
 }
 
-.methodology-continue-icon {
-	grid-row: span 2;
-	margin-top: 2px;
+.methodology-continue-icon,
+.methodology-continue-arrow {
 	color: var(--accent);
 }
 
@@ -1338,12 +1373,6 @@
 	font-size: 1rem;
 	font-weight: 700;
 	line-height: 1.35;
-}
-
-.methodology-continue-description {
-	color: var(--methodology-muted);
-	font-size: 0.9375rem;
-	line-height: 1.5;
 }
 
 .methodology-end {
@@ -1380,9 +1409,17 @@
 	}
 
 	.methodology-layer {
-		grid-template-columns: 1fr;
-		row-gap: 12px;
-		padding: 16px 14px;
+		grid-template-columns: 32px minmax(0, 1fr);
+		column-gap: 12px;
+		padding-inline: 14px;
+	}
+
+	.methodology-layer-marker {
+		width: 32px;
+		height: 32px;
+		margin-top: 12px;
+		border-radius: 8px;
+		font-size: 14px;
 	}
 
 	.methodology-dataset {

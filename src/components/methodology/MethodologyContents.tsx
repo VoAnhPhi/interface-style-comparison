@@ -7,6 +7,7 @@ import {
 } from "react";
 import { METHODOLOGY_SECTIONS } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { ExpandAllButton } from "../research/Disclosure";
 import { formatSectionIndex } from "./methodologyTarget";
 
 function ContentsList({ activeId }: { activeId: string | null }) {
@@ -32,14 +33,18 @@ function ContentsList({ activeId }: { activeId: string | null }) {
 type MethodologyContentsProps = {
   activeId: string | null;
   mobileContentsRef: RefObject<HTMLDetailsElement | null>;
+  /** The DisclosureGroup holding every definition, opened at once by Expand all. */
+  disclosureGroupId: string;
 };
 
 /**
  * Desktop: a sticky table of contents beside the article. Below 1024px: a
  * sticky, collapsible bar that names the current section and closes after a
- * section is chosen, on Escape, or on a tap outside it.
+ * section is chosen, on Escape, or on a tap outside it. Both start with one
+ * Expand all button, so a reader can open every definition for find in page
+ * instead of tabbing through them; the section links stay the way to jump.
  */
-export function MethodologyContents({ activeId, mobileContentsRef }: MethodologyContentsProps) {
+export function MethodologyContents({ activeId, mobileContentsRef, disclosureGroupId }: MethodologyContentsProps) {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const activeSection = METHODOLOGY_SECTIONS.find(({ id }) => id === activeId);
 
@@ -95,6 +100,7 @@ export function MethodologyContents({ activeId, mobileContentsRef }: Methodology
         <p className="methodology-toc-title" id="methodology-toc-title">
           On this page
         </p>
+        <ExpandAllButton className="methodology-expand-all" groupId={disclosureGroupId} />
         <ContentsList activeId={activeId} />
       </nav>
 
@@ -118,6 +124,7 @@ export function MethodologyContents({ activeId, mobileContentsRef }: Methodology
           className="methodology-toc-mobile-panel"
           onClick={handlePanelClick}
         >
+          <ExpandAllButton className="methodology-expand-all" groupId={disclosureGroupId} />
           <ContentsList activeId={activeId} />
         </nav>
       </details>

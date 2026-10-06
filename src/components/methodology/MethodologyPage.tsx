@@ -10,6 +10,7 @@ import {
 import { APP_ROUTES, getCompareRoute, getEvolutionRoute } from "../../routing/routes";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
+import { DisclosureGroup } from "../research/Disclosure";
 import { SiteHeader } from "../SiteHeader";
 import { DatasetStatusPanel } from "./MethodologyDatasetStatus";
 import { MethodologyContents } from "./MethodologyContents";
@@ -19,41 +20,26 @@ import {
   useActiveSection,
   useHashTarget,
   useInitialHashScroll,
+  useRevealHashTarget,
   useStickyChrome,
 } from "./methodologyNavigation";
 import "../../styles/methodology.css";
 
 const SECTION_IDS: readonly string[] = METHODOLOGY_SECTIONS.map(({ id }) => id);
 
+const DISCLOSURE_GROUP_ID = "methodology-definitions";
+
 type ContinueLink = {
   to: string;
   icon: FontAwesomeIconName;
   title: string;
-  description: string;
 };
 
-function getContinueLinks(recordCount: number): readonly ContinueLink[] {
-  return [
-    {
-      to: APP_ROUTES.explorer,
-      icon: "compass",
-      title: "Explore the styles",
-      description: `Open the ${recordCount} style dossiers and their evidence.`,
-    },
-    {
-      to: getCompareRoute(),
-      icon: "scale-balanced",
-      title: "Compare in context",
-      description: "Place two or three directions in one product context.",
-    },
-    {
-      to: getEvolutionRoute(),
-      icon: "timeline",
-      title: "Trace the evolution",
-      description: "See how directions reacted to, influenced, and revived each other.",
-    },
-  ];
-}
+const CONTINUE_LINKS: readonly ContinueLink[] = [
+  { to: APP_ROUTES.explorer, icon: "compass", title: "Explore the styles" },
+  { to: getCompareRoute(), icon: "scale-balanced", title: "Compare in context" },
+  { to: getEvolutionRoute(), icon: "timeline", title: "Trace the evolution" },
+];
 
 /** `/methodology`: the public research contract (S3-MET-002). */
 export default function MethodologyPage() {
@@ -64,10 +50,10 @@ export default function MethodologyPage() {
   const chrome = useStickyChrome(rootRef, mobileContentsRef);
   const activeSectionId = useActiveSection({ sectionIds: SECTION_IDS, targetId, endRef, chrome });
   const datasetStatus = useMemo(() => summarizeMethodologyDataset(normalizedResearchStyles), []);
-  const continueLinks = getContinueLinks(datasetStatus.recordCount);
 
   useDocumentTitle("Methodology");
   useInitialHashScroll(targetId);
+  useRevealHashTarget(targetId);
 
   return (
     <div className="site-page methodology-page" ref={rootRef}>
@@ -104,21 +90,27 @@ export default function MethodologyPage() {
             <DatasetStatusPanel status={datasetStatus} />
 
             <div className="methodology-layout">
-              <MethodologyContents activeId={activeSectionId} mobileContentsRef={mobileContentsRef} />
+              <MethodologyContents
+                activeId={activeSectionId}
+                disclosureGroupId={DISCLOSURE_GROUP_ID}
+                mobileContentsRef={mobileContentsRef}
+              />
               <article aria-label="Research methodology" className="methodology-article">
-                <MethodologySections />
+                <DisclosureGroup id={DISCLOSURE_GROUP_ID}>
+                  <MethodologySections />
+                </DisclosureGroup>
               </article>
             </div>
 
             <section aria-labelledby="methodology-continue-title" className="methodology-footer">
               <h2 id="methodology-continue-title">Continue the research</h2>
               <ul className="methodology-continue" role="list">
-                {continueLinks.map((link) => (
+                {CONTINUE_LINKS.map((link) => (
                   <li key={link.to}>
                     <Link to={link.to}>
                       <FontAwesomeIcon className="methodology-continue-icon" name={link.icon} size={18} />
-                      <span className="methodology-continue-title">{link.title}</span>{" "}
-                      <span className="methodology-continue-description">{link.description}</span>
+                      <span className="methodology-continue-title">{link.title}</span>
+                      <FontAwesomeIcon className="methodology-continue-arrow" name="arrow-right" size={14} />
                     </Link>
                   </li>
                 ))}

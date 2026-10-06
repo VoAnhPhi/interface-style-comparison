@@ -39,8 +39,8 @@ import {
 } from "../../domain/research";
 import { APP_ROUTES, getCompareRoute, getEvolutionRoute } from "../../routing/routes";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
-import { formatSectionIndex } from "./methodologyTarget";
-import { SECTION_ATTRIBUTE } from "./methodologyNavigation";
+import { Disclosure } from "../research/Disclosure";
+import { getMemoryKey, IN_PAGE_TARGET_PROPS, SECTION_ATTRIBUTE } from "./methodologyNavigation";
 import {
   BulletList,
   InlineText,
@@ -51,7 +51,7 @@ import {
   TermList,
   TermValues,
 } from "./MethodologyTerms";
-import { useAnchorTarget } from "./methodologyTarget";
+import { formatSectionIndex, useAnchorTarget } from "./methodologyTarget";
 
 function SectionFrame({ id, children }: { id: MethodologySectionId; children: ReactNode }) {
   const index = METHODOLOGY_SECTIONS.findIndex((section) => section.id === id);
@@ -105,6 +105,15 @@ function Callout({ icon, children }: { icon: FontAwesomeIconName; children: Reac
   );
 }
 
+/** A section's supporting prose (rules, notes, examples), collapsed under its definitions. */
+function SectionMore({ id, summary, children }: { id: string; summary: ReactNode; children: ReactNode }) {
+  return (
+    <Disclosure className="methodology-more" memoryKey={getMemoryKey(id)} summary={summary}>
+      {children}
+    </Disclosure>
+  );
+}
+
 const claimTypeLabels = new Map(METHODOLOGY_CLAIM_TYPES.map(({ value, label }) => [value, label]));
 const layerLabels = new Map(METHODOLOGY_RESEARCH_LAYERS.map(({ id, label }) => [id, label]));
 
@@ -117,13 +126,16 @@ function WorkflowSection() {
             <span aria-hidden="true" className="methodology-step-marker">
               {index + 1}
             </span>
-            <div className="methodology-step-body">
-              <h3>{step.label}</h3>
+            <Disclosure
+              className="methodology-step-disclosure"
+              memoryKey={getMemoryKey(`step-${step.id}`)}
+              summary={step.label}
+            >
               <p>{step.description}</p>
               <p className="methodology-step-output">
                 <span>Output</span> {step.output}
               </p>
-            </div>
+            </Disclosure>
           </li>
         ))}
       </ol>
@@ -135,16 +147,22 @@ function LayerItem({ layer }: { layer: MethodologyResearchLayer }) {
   const { isTargeted, anchorProps } = useAnchorTarget(layer.anchorId);
 
   return (
-    <li className="methodology-layer" {...anchorProps}>
+    <li className="methodology-layer" {...IN_PAGE_TARGET_PROPS} {...anchorProps}>
       <span aria-hidden="true" className="methodology-layer-marker">
         {layer.marker}
       </span>
-      <div className="methodology-layer-body">
-        <h3>
-          <span>{layer.label}</span>
-          {isTargeted ? <> <LinkedTag /></> : null}
-        </h3>
-        <p className="methodology-layer-question">{layer.question}</p>
+      <Disclosure
+        className="methodology-layer-disclosure"
+        memoryKey={getMemoryKey(layer.anchorId)}
+        openOnTarget
+        summary={
+          <>
+            <span className="methodology-layer-label">{layer.label}</span>
+            {isTargeted ? <LinkedTag /> : null}
+            <span className="methodology-summary-hint">{layer.question}</span>
+          </>
+        }
+      >
         <p>{layer.description}</p>
         <p className="methodology-layer-example">
           <span>Example</span> {layer.example}
@@ -159,7 +177,7 @@ function LayerItem({ layer }: { layer: MethodologyResearchLayer }) {
             ))}
           </ul>
         </div>
-      </div>
+      </Disclosure>
     </li>
   );
 }
@@ -172,7 +190,9 @@ function ThreeLayerSection() {
           <LayerItem key={layer.id} layer={layer} />
         ))}
       </ol>
-      <Callout icon="layer-group">{METHODOLOGY_LAYER_RULE}</Callout>
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.threeLayerRule}-rule`} summary="Why the layers stay apart">
+        <Callout icon="layer-group">{METHODOLOGY_LAYER_RULE}</Callout>
+      </SectionMore>
       <SectionLinks>
         <RouteLink icon="compass" to={APP_ROUTES.explorer}>
           See the layers in the style dossiers
@@ -191,12 +211,7 @@ function CriteriaSection() {
       <SubHeading>Six core criteria</SubHeading>
       <TermList>
         {coreCriteria.map((criterion) => (
-          <TermItem
-            key={criterion.value}
-            lead={criterion.question}
-            tags={<MethodologyTag>Core</MethodologyTag>}
-            term={criterion}
-          >
+          <TermItem hint={criterion.question} key={criterion.value} term={criterion}>
             <TermValues
               label="Considers"
               values={criterion.considers.map((aspect) => ({ value: aspect, label: aspect }))}
@@ -209,8 +224,8 @@ function CriteriaSection() {
       <TermList>
         {deferredCriteria.map((criterion) => (
           <TermItem
+            hint={criterion.question}
             key={criterion.value}
-            lead={criterion.question}
             tags={<MethodologyTag tone="dashed">Deferred</MethodologyTag>}
             term={criterion}
           />
@@ -229,9 +244,6 @@ function ComplexityScale() {
         <span>Implementation complexity scale</span>
         {isTargeted ? <> <LinkedTag /></> : null}
       </h3>
-      <p className="methodology-subheading-note">
-        Implementation complexity describes cost, not quality, so it uses its own scale. {METHODOLOGY_COMPLEXITY_NOTE}
-      </p>
       <TermList>
         {METHODOLOGY_COMPLEXITY_LEVELS.map((level) => (
           <TermItem key={level.value} term={level} />
@@ -255,9 +267,6 @@ function EvaluationLevelsSection() {
       </TermList>
 
       <SubHeading>States that record no conclusion</SubHeading>
-      <p className="methodology-subheading-note">
-        These two values say honestly that there is no level. They are never shown as a neutral result.
-      </p>
       <TermList>
         {withoutConclusion.map((level) => (
           <TermItem
@@ -270,8 +279,16 @@ function EvaluationLevelsSection() {
 
       <ComplexityScale />
 
-      <SubHeading>Rules</SubHeading>
-      <BulletList items={METHODOLOGY_EVALUATION_RULES} />
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.evaluationLevels}-rules`} summary="Rules for levels">
+        <p className="methodology-more-note">
+          The two states without a conclusion say honestly that there is no level. They are never shown as a
+          neutral result.
+        </p>
+        <p className="methodology-more-note">
+          Implementation complexity describes cost, not quality, so it uses its own scale. {METHODOLOGY_COMPLEXITY_NOTE}
+        </p>
+        <BulletList items={METHODOLOGY_EVALUATION_RULES} />
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -289,29 +306,38 @@ function ProductContextsSection() {
       </TermList>
 
       <SubHeading>Three separate context domains</SubHeading>
-      <div className="methodology-domains">
+      <ul className="methodology-domains" role="list">
         {METHODOLOGY_CONTEXT_DOMAINS.map((domain) => (
-          <article className="methodology-domain" key={domain.id}>
-            <h4>
-              <span>{domain.label}</span>{" "}
-              <span className="methodology-domain-question">{domain.question}</span>
-            </h4>
-            <p>{domain.meaning}</p>
-            <TermValues label={`${domain.values.length} values`} values={domain.values} />
-            <p className="methodology-domain-example">
-              <span>Example</span> {domain.example}
-            </p>
-          </article>
+          <li className="methodology-domain" key={domain.id}>
+            <Disclosure
+              className="methodology-domain-disclosure"
+              memoryKey={getMemoryKey(`domain-${domain.id}`)}
+              summary={
+                <>
+                  <span className="methodology-domain-label">{domain.label}</span>
+                  <span className="methodology-summary-hint">{domain.question}</span>
+                </>
+              }
+            >
+              <p>{domain.meaning}</p>
+              <TermValues label={`${domain.values.length} values`} values={domain.values} />
+              <p className="methodology-domain-example">
+                <span>Example</span> {domain.example}
+              </p>
+            </Disclosure>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <div className="methodology-prose">
-        {METHODOLOGY_CONTEXT_NOTES.map((note) => (
-          <p key={note}>
-            <InlineText text={note} />
-          </p>
-        ))}
-      </div>
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.productContexts}-notes`} summary="How contexts are used">
+        <div className="methodology-prose">
+          {METHODOLOGY_CONTEXT_NOTES.map((note) => (
+            <p key={note}>
+              <InlineText text={note} />
+            </p>
+          ))}
+        </div>
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -330,8 +356,9 @@ function ProductFitSection() {
           />
         ))}
       </TermList>
-      <SubHeading>Rules</SubHeading>
-      <BulletList items={METHODOLOGY_PRODUCT_FIT_RULES} />
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.productFitLevels}-rules`} summary="Rules for product fit">
+        <BulletList items={METHODOLOGY_PRODUCT_FIT_RULES} />
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -359,7 +386,9 @@ function ClaimTypesSection() {
           </TermItem>
         ))}
       </TermList>
-      <Callout icon="quote-left">{METHODOLOGY_CLAIM_TYPE_NOTE}</Callout>
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.claimTypes}-rule`} summary="When a claim type is required">
+        <Callout icon="quote-left">{METHODOLOGY_CLAIM_TYPE_NOTE}</Callout>
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -376,8 +405,9 @@ function SourceTypesSection() {
           />
         ))}
       </TermList>
-      <SubHeading>Rules</SubHeading>
-      <BulletList items={METHODOLOGY_SOURCE_RULES} />
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.sourceTypes}-rules`} summary="Rules for sources">
+        <BulletList items={METHODOLOGY_SOURCE_RULES} />
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -461,36 +491,47 @@ function SameContextSpecimensSection() {
         </article>
       </div>
 
-      <Callout icon="triangle-exclamation">{METHODOLOGY_SPECIMEN_RULES.boundary}</Callout>
-      <div className="methodology-prose">
-        <p>{METHODOLOGY_SPECIMEN_RULES.example}</p>
-        <p>{METHODOLOGY_SPECIMEN_RULES.note}</p>
-      </div>
-
-      <SubHeading>Shared scenarios defined today</SubHeading>
-      <dl className="methodology-scenarios">
-        {CANONICAL_SCENARIOS.map((scenario) => (
-          <div key={scenario.id}>
-            <dt>
-              <span>{scenario.name}</span>{" "}
-              <code className="methodology-code">{scenario.id}</code>
-            </dt>
-            <dd>{scenario.userGoal}</dd>
-          </div>
-        ))}
-      </dl>
-      {reservedScenarioIds.length > 0 ? (
-        <div className="methodology-reserved">
-          <span className="methodology-mini-label">Reserved scenario ids, not defined yet</span>
-          <ul className="methodology-code-list">
-            {reservedScenarioIds.map((id) => (
-              <li key={id}>
-                <code className="methodology-code">{id}</code>
-              </li>
-            ))}
-          </ul>
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.sameContextSpecimens}-boundary`} summary="Where the boundary sits">
+        <Callout icon="triangle-exclamation">{METHODOLOGY_SPECIMEN_RULES.boundary}</Callout>
+        <div className="methodology-prose">
+          <p>{METHODOLOGY_SPECIMEN_RULES.example}</p>
+          <p>{METHODOLOGY_SPECIMEN_RULES.note}</p>
         </div>
-      ) : null}
+      </SectionMore>
+
+      <SectionMore
+        id={`${METHODOLOGY_SECTION_IDS.sameContextSpecimens}-scenarios`}
+        summary={
+          <>
+            <span>Shared scenarios defined today</span>
+            <MethodologyTag>{CANONICAL_SCENARIOS.length}</MethodologyTag>
+          </>
+        }
+      >
+        <dl className="methodology-scenarios">
+          {CANONICAL_SCENARIOS.map((scenario) => (
+            <div key={scenario.id}>
+              <dt>
+                <span>{scenario.name}</span>{" "}
+                <code className="methodology-code">{scenario.id}</code>
+              </dt>
+              <dd>{scenario.userGoal}</dd>
+            </div>
+          ))}
+        </dl>
+        {reservedScenarioIds.length > 0 ? (
+          <div className="methodology-reserved">
+            <span className="methodology-mini-label">Reserved scenario ids, not defined yet</span>
+            <ul className="methodology-code-list">
+              {reservedScenarioIds.map((id) => (
+                <li key={id}>
+                  <code className="methodology-code">{id}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </SectionMore>
     </SectionFrame>
   );
 }
@@ -519,13 +560,15 @@ function VersioningSection() {
           />
         ))}
       </TermList>
-      <div className="methodology-prose">
-        {METHODOLOGY_VERSIONING_NOTES.map((note) => (
-          <p key={note}>
-            <InlineText text={note} />
-          </p>
-        ))}
-      </div>
+      <SectionMore id={`${METHODOLOGY_SECTION_IDS.versioning}-notes`} summary="How versions change">
+        <div className="methodology-prose">
+          {METHODOLOGY_VERSIONING_NOTES.map((note) => (
+            <p key={note}>
+              <InlineText text={note} />
+            </p>
+          ))}
+        </div>
+      </SectionMore>
       <p className="methodology-version-stamp">
         <FontAwesomeIcon name="clock-rotate-left" size={14} />
         <span>

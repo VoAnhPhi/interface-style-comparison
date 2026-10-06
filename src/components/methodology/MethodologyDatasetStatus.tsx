@@ -9,7 +9,9 @@ import {
   type MethodologyTerm,
 } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { Disclosure } from "../research/Disclosure";
 import { useAnchorTarget } from "./methodologyTarget";
+import { getMemoryKey, IN_PAGE_TARGET_PROPS } from "./methodologyNavigation";
 import { LinkedTag } from "./MethodologyTerms";
 
 function pluralize(count: number, singular: string, plural = `${singular}s`) {
@@ -79,7 +81,8 @@ function getVersionNote(status: MethodologyDatasetStatus) {
 /**
  * Live status of the normalized research records. Every number is a count
  * of records, so the panel stays honest as research content changes and
- * never turns into a score.
+ * never turns into a score. The content-status counts stay visible; the
+ * review, coverage, and version breakdown sits one press away.
  */
 export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatus }) {
   const { isTargeted, anchorProps } = useAnchorTarget(METHODOLOGY_DATASET_STATUS_ID);
@@ -95,75 +98,87 @@ export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatu
     <section
       aria-labelledby="dataset-status-title"
       className="methodology-dataset"
+      {...IN_PAGE_TARGET_PROPS}
       {...anchorProps}
     >
       <div className="methodology-dataset-head">
-        <div className="methodology-dataset-heading">
-          <h2 id="dataset-status-title">
-            <FontAwesomeIcon name="database" size={15} />
-            <span>Current dataset status</span>
-            {isTargeted ? <> <LinkedTag /></> : null}
-          </h2>
-          <p>
-            Computed from the {pluralize(status.recordCount, "normalized style record")} this page loads,
-            so it changes whenever the research changes.
-          </p>
+        <h2 id="dataset-status-title">
+          <FontAwesomeIcon name="database" size={15} />
+          <span>Current dataset status</span>
+          {isTargeted ? <> <LinkedTag /></> : null}
+        </h2>
+        <a className="methodology-inline-link" href={`#${METHODOLOGY_SECTION_IDS.contentStatus}`}>
+          What the statuses mean
+        </a>
+      </div>
+
+      <dl aria-label="Records by content status" className="methodology-stats">
+        <div className="methodology-stat" data-kind="total">
+          <dt>{status.recordCount === 1 ? "Record" : "Records"}</dt>
+          <dd>{status.recordCount}</dd>
         </div>
-        <p className="methodology-dataset-links">
-          <a className="methodology-inline-link" href={`#${METHODOLOGY_SECTION_IDS.contentStatus}`}>
-            What the statuses mean
-          </a>
+        {status.contentStatuses.map(({ value, count }) => (
+          <div className="methodology-stat" data-zero={count === 0 ? "true" : undefined} key={value}>
+            <dt>{METHODOLOGY_CONTENT_STATUSES.find((term) => term.value === value)?.label ?? value}</dt>
+            <dd>{count}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <Disclosure
+        className="methodology-dataset-breakdown"
+        memoryKey={getMemoryKey("dataset-breakdown")}
+        openOnTarget
+        summary="Full breakdown"
+      >
+        <p className="methodology-dataset-note">
+          Computed from the {pluralize(status.recordCount, "normalized style record")} this page loads, so it
+          changes whenever the research changes.{" "}
           <a className="methodology-inline-link" href={`#${getEvaluationLevelAnchorId("not-evaluated")}`}>
             Why gaps stay not evaluated
           </a>
         </p>
-      </div>
+        <div className="methodology-dataset-groups">
+          <section aria-labelledby="dataset-review-status-title" className="methodology-dataset-group">
+            <h3 id="dataset-review-status-title">Review status</h3>
+            <StatusCounts counts={status.reviewStatuses} terms={METHODOLOGY_REVIEW_STATUSES} />
+          </section>
 
-      <div className="methodology-dataset-groups">
-        <section aria-labelledby="dataset-content-status-title" className="methodology-dataset-group">
-          <h3 id="dataset-content-status-title">Content status</h3>
-          <StatusCounts counts={status.contentStatuses} terms={METHODOLOGY_CONTENT_STATUSES} />
-        </section>
+          <section aria-labelledby="dataset-coverage-title" className="methodology-dataset-group">
+            <h3 id="dataset-coverage-title">Research coverage</h3>
+            <h4 className="methodology-dataset-subhead">
+              Core evaluations{" "}
+              <span>{status.coreEvaluationCount} in total</span>
+            </h4>
+            <dl className="methodology-counts">
+              <CountRow count={assessedCoreCount} label="With a level" />
+              <CountRow count={status.notEvaluatedCoreEvaluationCount} label="Not evaluated" />
+              <CountRow count={status.notApplicableCoreEvaluationCount} label="Not applicable" />
+            </dl>
+            <h4 className="methodology-dataset-subhead">
+              Product fit{" "}
+              <span>{status.productFitCount} in total</span>
+            </h4>
+            <dl className="methodology-counts">
+              <CountRow count={assessedFitCount} label="With a level" />
+              <CountRow count={status.notEvaluatedProductFitCount} label="Not evaluated" />
+            </dl>
+          </section>
 
-        <section aria-labelledby="dataset-review-status-title" className="methodology-dataset-group">
-          <h3 id="dataset-review-status-title">Review status</h3>
-          <StatusCounts counts={status.reviewStatuses} terms={METHODOLOGY_REVIEW_STATUSES} />
-        </section>
-
-        <section aria-labelledby="dataset-coverage-title" className="methodology-dataset-group">
-          <h3 id="dataset-coverage-title">Research coverage</h3>
-          <h4 className="methodology-dataset-subhead">
-            Core evaluations{" "}
-            <span>{status.coreEvaluationCount} in total</span>
-          </h4>
-          <dl className="methodology-counts">
-            <CountRow count={assessedCoreCount} label="With a level" />
-            <CountRow count={status.notEvaluatedCoreEvaluationCount} label="Not evaluated" />
-            <CountRow count={status.notApplicableCoreEvaluationCount} label="Not applicable" />
-          </dl>
-          <h4 className="methodology-dataset-subhead">
-            Product fit{" "}
-            <span>{status.productFitCount} in total</span>
-          </h4>
-          <dl className="methodology-counts">
-            <CountRow count={assessedFitCount} label="With a level" />
-            <CountRow count={status.notEvaluatedProductFitCount} label="Not evaluated" />
-          </dl>
-        </section>
-
-        <section aria-labelledby="dataset-versions-title" className="methodology-dataset-group">
-          <h3 id="dataset-versions-title">Versions</h3>
-          <dl className="methodology-counts">
-            <ValueRow label="Schema" value={formatVersions(status.schemaVersions)} />
-            <ValueRow label="Content" value={formatVersions(status.contentVersions)} />
-            <ValueRow label="Latest update" value={status.latestUpdatedAt ?? "None recorded"} />
-            {hasDateRange && status.earliestUpdatedAt ? (
-              <ValueRow label="Earliest update" value={status.earliestUpdatedAt} />
-            ) : null}
-          </dl>
-          <p className="methodology-dataset-note">{getVersionNote(status)}</p>
-        </section>
-      </div>
+          <section aria-labelledby="dataset-versions-title" className="methodology-dataset-group">
+            <h3 id="dataset-versions-title">Versions</h3>
+            <dl className="methodology-counts">
+              <ValueRow label="Schema" value={formatVersions(status.schemaVersions)} />
+              <ValueRow label="Content" value={formatVersions(status.contentVersions)} />
+              <ValueRow label="Latest update" value={status.latestUpdatedAt ?? "None recorded"} />
+              {hasDateRange && status.earliestUpdatedAt ? (
+                <ValueRow label="Earliest update" value={status.earliestUpdatedAt} />
+              ) : null}
+            </dl>
+            <p className="methodology-dataset-note">{getVersionNote(status)}</p>
+          </section>
+        </div>
+      </Disclosure>
     </section>
   );
 }
