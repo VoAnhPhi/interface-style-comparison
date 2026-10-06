@@ -10,6 +10,12 @@ function joinClassNames(...names: (string | false | undefined)[]) {
 type DisclosureProps = {
   /** Plain text and badges only: never a link or a button, which a summary cannot hold. */
   summary: ReactNode;
+  /**
+   * Accessible name of the summary when a short visible summary repeats on
+   * every row ("Notes", "Why"). It starts with the visible text, so speech
+   * input still matches it, and names the row it belongs to.
+   */
+  summaryLabel?: string;
   children: ReactNode;
   /** Remembers the open state per history entry (see useRememberedOpen). */
   memoryKey?: string;
@@ -31,6 +37,7 @@ type DisclosureProps = {
  */
 export function Disclosure({
   summary,
+  summaryLabel,
   children,
   memoryKey,
   openOnTarget = false,
@@ -64,7 +71,7 @@ export function Disclosure({
       open={initialOpen}
       ref={detailsRef}
     >
-      <summary className="disclosure-summary">
+      <summary aria-label={summaryLabel} className="disclosure-summary">
         <span className="disclosure-summary-content">{summary}</span>
         <FontAwesomeIcon className="disclosure-chevron" name="chevron-down" size={14} />
       </summary>

@@ -62,12 +62,8 @@ export function CompareVisualDNA({ comparison }: { comparison: CompareResult }) 
               <Disclosure
                 className="cmp-disclosure cmp-disclosure--compact"
                 memoryKey={`compare:dna-reasons:${row.dimension}`}
-                summary={(
-                  <>
-                    Why
-                    <span className="cmp-visually-hidden">: {VISUAL_DNA_LABELS[row.dimension]}</span>
-                  </>
-                )}
+                summary="Why"
+                summaryLabel={`Why: ${VISUAL_DNA_LABELS[row.dimension]}`}
               >
                 <dl className="cmp-reason-list">
                   {row.cells.map((cell) => (
