@@ -51,6 +51,11 @@ export function useLandingHashTarget(rootRef: RefObject<HTMLElement | null>) {
 
     const align = () => target.scrollIntoView({ block: "start", behavior: "instant" });
 
+    // A font starts loading only once laid-out text asks for it, and this runs
+    // before the first layout, so the status would still read "loaded" here.
+    // Reading a box lays the page out first.
+    root.getBoundingClientRect();
+
     if (!document.fonts || document.fonts.status === "loaded") {
       align();
       return undefined;
