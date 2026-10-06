@@ -71,12 +71,13 @@ describe("ResearchWorkspace routes", () => {
     expect(currentLocation()).toBe("/styles/glassmorphism?classification=visual-aesthetic");
   });
 
-  it("reads All 13 styles in the catalog subtitle and lists every style when no filter is applied", () => {
+  it("reads All 13 styles in the gallery and links every style when no filter is applied", () => {
     renderWorkspaceAt(APP_ROUTES.explorer);
 
-    const catalog = screen.getByRole("complementary", { name: "Style catalog" });
-    expect(within(catalog).getByText("All 13 styles")).toBeTruthy();
-    expect(within(catalog).getAllByRole("button")).toHaveLength(13);
+    const gallery = screen.getByRole("region", { name: "Styles" });
+    expect(within(gallery).getByRole("heading", { level: 1, name: "Styles" })).toBeTruthy();
+    expect(within(gallery).getByText("All 13 styles")).toBeTruthy();
+    expect(within(gallery).getAllByRole("link")).toHaveLength(13);
     expect(currentLocation()).toBe("/styles");
   });
 });

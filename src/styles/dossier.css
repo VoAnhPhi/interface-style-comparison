@@ -1,0 +1,608 @@
+/*
+ * Summary-first dossier (src/components/dossiers): the at-a-glance block,
+ * research rows and matrices, chips, swatches, and the dossier's look for the
+ * shared disclosures and level badges. Everything reads the per-style
+ * --dossier-* tokens, so the same markup works on light and dark dossiers.
+ */
+
+.dossier-panel {
+	--dossier-level-text: var(--dossier-ink, var(--text));
+	--dossier-level-muted: var(--dossier-muted, var(--muted));
+	--dossier-level-surface: var(--dossier-surface, var(--surface));
+	--dossier-level-line: var(--dossier-line, var(--line));
+	--dossier-level-line-soft: var(--dossier-line, var(--line-soft));
+	--dossier-level-accent: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
+}
+
+/* Glass surfaces are translucent; badges and pills sit on a solid dark fill so their text keeps its contrast. */
+.dossier-style-glassmorphism {
+	--dossier-level-surface: #17332b;
+}
+
+/* The shared badges, meters, and Expand all read the page tokens; here they follow the dossier's. */
+.dossier-panel :is(.cmp-level, .cmp-dna-value, .disclosure-expand-all, .dossier-pill, .dossier-chip) {
+	--text: var(--dossier-level-text);
+	--muted: var(--dossier-level-muted);
+	--surface: var(--dossier-level-surface);
+	--surface-soft: var(--dossier-level-surface);
+	--line: var(--dossier-level-line);
+	--line-soft: var(--dossier-level-line-soft);
+	--soft: var(--dossier-level-muted);
+	--accent: var(--dossier-level-accent);
+}
+
+/* Disclosures take the color of the text around them, so renderer themes carry over. */
+.dossier-panel .disclosure-summary,
+.dossier-panel .disclosure-chevron {
+	color: inherit;
+}
+
+.dossier-panel .disclosure-summary:hover .disclosure-chevron {
+	color: var(--dossier-level-accent);
+}
+
+.dossier-panel .disclosure-summary:focus-visible,
+.dossier-panel .disclosure-expand-all:focus-visible {
+	outline: 2px solid var(--dossier-level-accent);
+	outline-offset: 2px;
+}
+
+.dossier-panel .disclosure-expand-all {
+	min-height: 32px;
+	padding: 0 12px;
+	font-size: 0.76rem;
+	white-space: nowrap;
+}
+
+/* At a glance: the summary, the record's status, and the fit groups. */
+
+.dossier-glance {
+	display: grid;
+	gap: 14px;
+	margin-top: 24px;
+}
+
+.dossier-glance-lede {
+	max-width: 62ch;
+	color: var(--dossier-level-text);
+	font-size: 1rem;
+	line-height: 1.55;
+}
+
+.dossier-glance-pills,
+.dossier-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dossier-pill,
+.dossier-chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 26px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--text);
+	padding: 3px 10px;
+	font-size: 0.74rem;
+	font-weight: 680;
+	line-height: 1.3;
+}
+
+.dossier-pill {
+	color: var(--muted);
+}
+
+.dossier-pill.is-status {
+	border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+	color: var(--accent);
+	font-weight: 780;
+	text-decoration: none;
+}
+
+.dossier-pill.is-status:hover {
+	border-color: var(--accent);
+}
+
+.dossier-glance-fit {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.dossier-glance-fit-row {
+	display: grid;
+	grid-template-columns: 11.5rem minmax(0, 1fr);
+	gap: 6px 12px;
+	align-items: baseline;
+}
+
+.dossier-glance-fit-row dt {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--dossier-level-text);
+	font-size: 0.78rem;
+	font-weight: 780;
+}
+
+.dossier-glance-fit-row.is-positive dt svg {
+	color: color-mix(in srgb, var(--green) 70%, var(--dossier-level-text));
+}
+
+.dossier-glance-fit-row.is-caution dt svg {
+	color: color-mix(in srgb, var(--orange) 58%, var(--dossier-level-text));
+}
+
+.dossier-glance-fit-row.is-negative dt svg {
+	color: color-mix(in srgb, var(--red) 82%, var(--dossier-level-text));
+}
+
+.dossier-glance-fit-row dd {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0;
+}
+
+.dossier-glance-none,
+.dossier-glance-empty {
+	color: var(--dossier-level-muted);
+	font-size: 0.82rem;
+}
+
+/* Research record: section headings carry a count chip instead of a subtitle. */
+
+.dossier-record-title {
+	border-top: 1px solid var(--dossier-level-line-soft);
+	padding-top: 24px;
+	font-size: clamp(1.35rem, 2vw, 2rem);
+	letter-spacing: -0.03em;
+}
+
+.normalized-section-heading {
+	flex-wrap: wrap;
+}
+
+.dossier-section-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+}
+
+.dossier-count {
+	color: var(--dossier-level-muted);
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.dossier-section-lede {
+	max-width: 68ch;
+	margin: -4px 0 14px;
+	color: var(--dossier-level-muted);
+	font-size: 0.84rem;
+	line-height: 1.55;
+}
+
+.dossier-lede {
+	margin-top: 0 !important;
+	font-size: 0.96rem !important;
+}
+
+/* Rows: one line per item, the full record one press away. */
+
+.dossier-rows,
+.dossier-matrix {
+	display: grid;
+	align-items: start;
+}
+
+.dossier-rows > *,
+.dossier-matrix > * {
+	min-width: 0;
+	border-top: 1px solid var(--dossier-level-line-soft);
+}
+
+.dossier-rows > :last-child,
+.dossier-matrix > :last-child {
+	border-bottom: 1px solid var(--dossier-level-line-soft);
+}
+
+/* Wide dossier columns fit two Visual DNA rows side by side. */
+@container dossier (min-width: 820px) {
+	.dossier-matrix {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 28px;
+	}
+
+	.dossier-matrix > :nth-last-child(2):nth-child(odd) {
+		border-bottom: 1px solid var(--dossier-level-line-soft);
+	}
+}
+
+.dossier-row > .disclosure-summary {
+	padding: 10px 0;
+}
+
+.dossier-row .disclosure-summary-content {
+	flex: 1 1 auto;
+	justify-content: space-between;
+}
+
+.dossier-row-title {
+	display: grid;
+	flex: 1 1 14rem;
+	gap: 3px;
+	min-width: 0;
+}
+
+.dossier-row-label {
+	min-width: 0;
+	font-size: 0.9rem;
+	font-weight: 720;
+	overflow-wrap: anywhere;
+}
+
+.dossier-row-note {
+	color: var(--dossier-level-muted);
+	font-size: 0.82rem;
+	font-weight: 450;
+	line-height: 1.5;
+}
+
+.dossier-row.is-flagged .dossier-row-note {
+	color: var(--dossier-level-text);
+}
+
+.dossier-row.is-not-evaluated > .disclosure-summary {
+	color: var(--dossier-level-muted);
+}
+
+.dossier-row > .disclosure-summary:hover .dossier-row-label {
+	color: var(--dossier-level-accent);
+}
+
+.dossier-row > .disclosure-body {
+	display: grid;
+	gap: 12px;
+	max-width: 74ch;
+	padding: 2px 0 16px;
+	color: var(--dossier-level-text);
+	font-size: 0.86rem;
+	line-height: 1.6;
+}
+
+.dossier-row > .disclosure-body > .normalized-related-cta {
+	margin-top: 0;
+}
+
+/* A row inside a card or source: a quieter toggle in the accent color. */
+.dossier-row-inline {
+	margin-top: 12px;
+	border-top: 1px solid var(--dossier-level-line-soft);
+}
+
+.dossier-row-inline > .disclosure-summary {
+	min-height: 40px;
+	padding: 6px 0;
+	color: var(--dossier-level-accent);
+}
+
+.dossier-row-inline .dossier-row-label {
+	font-size: 0.82rem;
+}
+
+.dossier-detail-list {
+	display: grid;
+	gap: 4px;
+}
+
+.dossier-detail-list > strong {
+	color: var(--dossier-level-muted);
+	font-size: 0.68rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.dossier-detail-list .normalized-list {
+	margin-top: 2px;
+}
+
+.dossier-evidence {
+	display: grid;
+	gap: 4px;
+	color: var(--dossier-level-muted);
+	font-size: 0.76rem;
+	line-height: 1.5;
+}
+
+.dossier-evidence ul {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding-left: 17px;
+	overflow-wrap: anywhere;
+}
+
+.dossier-row-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	color: var(--dossier-level-muted);
+	font-size: 0.78rem;
+}
+
+/* Overview */
+
+.dossier-overview-lists {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: 16px 22px;
+}
+
+.dossier-updated {
+	color: var(--dossier-level-muted);
+	font-size: 0.74rem;
+}
+
+/* Implementation */
+
+.dossier-implementation {
+	display: grid;
+	gap: 14px;
+}
+
+.dossier-implementation .dossier-section-lede {
+	margin: 0;
+}
+
+.dossier-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dossier-swatches li {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 30px;
+	border: 1px solid var(--dossier-level-line-soft);
+	border-radius: 999px;
+	padding: 3px 10px 3px 3px;
+}
+
+.dossier-swatches code {
+	color: var(--dossier-level-text);
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+}
+
+.dossier-swatch {
+	width: 22px;
+	height: 22px;
+	border: 1px solid color-mix(in srgb, var(--dossier-level-text) 18%, transparent);
+	border-radius: 999px;
+}
+
+.dossier-token-rows {
+	display: grid;
+	margin: 0;
+}
+
+.dossier-token-rows > div {
+	display: grid;
+	grid-template-columns: 6.5rem minmax(0, 1fr);
+	gap: 12px;
+	border-top: 1px solid var(--dossier-level-line-soft);
+	padding: 8px 0;
+}
+
+.dossier-token-rows dt {
+	color: var(--dossier-level-muted);
+	font-size: 0.74rem;
+	font-weight: 780;
+}
+
+.dossier-token-rows dd {
+	min-width: 0;
+	margin: 0;
+	color: var(--dossier-level-text);
+	font-size: 0.8rem;
+	line-height: 1.45;
+	overflow-wrap: break-word;
+}
+
+.dossier-implementation .dossier-row-inline {
+	margin-top: 0;
+}
+
+/* Specimens */
+
+.dossier-scenario-columns {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+	gap: 16px;
+}
+
+.dossier-scenario-columns .normalized-list {
+	font-size: 0.78rem;
+}
+
+.dossier-scenario-structure {
+	display: grid;
+	gap: 4px;
+	color: var(--dossier-level-muted);
+	font-family: var(--font-mono);
+	font-size: 0.68rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+/* Related */
+
+.dossier-related-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding-top: 12px;
+}
+
+.dossier-related-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 0.92rem;
+}
+
+.dossier-related-arrow {
+	color: var(--dossier-level-muted);
+}
+
+.dossier-related-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+}
+
+.dossier-related-actions .normalized-related-cta {
+	min-height: 24px;
+	margin-top: 0;
+}
+
+.dossier-related .dossier-row-inline,
+.dossier-source .dossier-row-inline {
+	margin-top: 4px;
+	border-top: 0;
+}
+
+/* Sources */
+
+.dossier-source {
+	padding-top: 14px;
+}
+
+.dossier-source-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 14px;
+}
+
+.dossier-source h4 {
+	margin-top: 6px;
+	font-size: 0.96rem;
+	line-height: 1.35;
+}
+
+.dossier-source-review {
+	border: 1px solid var(--dossier-level-line);
+	border-radius: 999px;
+	color: var(--dossier-level-muted);
+	padding: 3px 8px;
+	font-size: 0.68rem;
+	font-weight: 750;
+}
+
+.dossier-source-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	margin-top: 6px;
+	color: var(--dossier-level-muted);
+	font-size: 0.78rem;
+}
+
+.dossier-source-meta a {
+	min-height: 24px;
+	color: var(--dossier-level-accent);
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.dossier-source-meta a:hover {
+	text-decoration: underline;
+}
+
+.dossier-source-provenance {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	color: var(--dossier-level-muted);
+	font-size: 0.74rem;
+}
+
+.dossier-source-provenance code {
+	max-width: 100%;
+	font-family: var(--font-mono);
+	overflow-wrap: anywhere;
+}
+
+/* Visual reference */
+
+.dossier-reference-intro {
+	display: grid;
+	gap: 6px;
+	border-top: 1px solid var(--dossier-level-line-soft);
+	padding-top: 24px;
+	color: var(--dossier-level-text);
+}
+
+.dossier-reference-intro h2 {
+	font-size: clamp(1.35rem, 2vw, 2rem);
+	letter-spacing: -0.03em;
+}
+
+.dossier-reference-intro p {
+	color: var(--dossier-level-muted);
+	font-size: 0.86rem;
+	line-height: 1.5;
+}
+
+/* Reference sections: disclosures wrap only the leaf content the renderers theme. */
+
+.dossier-reference-more {
+	margin-top: 8px;
+}
+
+.dossier-reference-more > .disclosure-summary {
+	min-height: 36px;
+	padding: 4px 0;
+	font-size: 0.84rem;
+}
+
+.dossier-reference-more > .disclosure-body > ul {
+	margin-top: 4px;
+}
+
+.dossier-example > .disclosure-summary {
+	min-height: 24px;
+	padding: 0;
+}
+
+.patterns-view.is-single {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 640px) {
+	.dossier-glance-fit-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -1,4 +1,4 @@
-/* Research workspace additions: primary navigation, normalized decision rail, empty-state recovery.
+/* Research workspace additions: header, Explorer gallery, catalog links, decision rail, empty-state recovery.
    Renderer adaptations load last so they win over the base renderer rules in App.css. */
 @import "./renderers/editorial-portfolio.css";
 @import "./renderers/minimal-clean.css";
@@ -13,23 +13,18 @@
 @import "./renderers/flat-design.css";
 @import "./renderers/glassmorphism.css";
 
-.app-header {
-	grid-template-columns: auto minmax(0, 1fr) minmax(260px, 360px);
+/* Desktop order: brand, navigation, then the search box, which takes what is left up to 360px. */
+.app-header .site-header-actions {
+	flex: 0 1 360px;
+	min-width: 0;
+	margin-left: auto;
 }
 
-.app-header .brand-lockup {
-	color: inherit;
-	text-decoration: none;
-	border-radius: 8px;
-}
-
-.app-header .brand-lockup:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 3px;
-}
-
-.app-header-nav {
-	justify-self: start;
+/* On one row the links keep their width and the search shrinks; phones give the links a row of their own. */
+@media (min-width: 721px) {
+	.app-header-nav {
+		flex: 0 0 auto;
+	}
 }
 
 .rail-fit-list,
@@ -41,109 +36,37 @@
 	list-style: none;
 }
 
-.rail-fit-list li {
-	display: grid;
-	gap: 6px;
-	border: 1px solid var(--line-soft);
-	border-radius: var(--radius);
-	background: var(--surface-soft);
-	padding: 12px;
+/* One row per context: the name, then its level badge and, for strong fits, a Compare link. */
+.rail-fit-list {
+	gap: 8px;
 }
 
-.rail-fit-head {
+.rail-fit-list li {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
 	gap: 6px 10px;
+	border: 1px solid var(--line-soft);
+	border-radius: var(--radius);
+	background: var(--surface-soft);
+	padding: 10px 12px;
 }
 
-.rail-fit-head strong {
+.rail-fit-list strong {
+	flex: 1 1 100%;
 	color: var(--text);
 	font-size: 0.84rem;
 	line-height: 1.3;
 }
 
-.rail-fit-list p,
+.rail-fit-list .rail-link {
+	margin-left: auto;
+}
+
 .rail-note {
 	color: var(--muted);
 	font-size: 0.8rem;
 	line-height: 1.5;
-}
-
-.rail-fit-badge {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	border: 1px solid transparent;
-	border-radius: 999px;
-	padding: 3px 9px;
-	font-size: 0.7rem;
-	font-weight: 800;
-	line-height: 1.35;
-	white-space: nowrap;
-}
-
-/* Shape markers keep fit levels distinguishable without color. */
-.rail-fit-badge::before {
-	content: "";
-	width: 7px;
-	height: 7px;
-	flex: 0 0 auto;
-	background: currentColor;
-}
-
-.rail-fit-badge.is-strong {
-	border-color: #a7dcc2;
-	background: #e9f8f0;
-	color: #0d6b41;
-}
-
-.rail-fit-badge.is-strong::before {
-	border-radius: 50%;
-}
-
-.rail-fit-badge.is-neutral {
-	border-color: #c9d6ee;
-	background: #eef3fc;
-	color: #2c4a86;
-}
-
-.rail-fit-badge.is-neutral::before {
-	width: 8px;
-	height: 3px;
-}
-
-.rail-fit-badge.is-caution {
-	border-color: #f3cf9c;
-	background: #fff4e5;
-	color: #8a4b00;
-}
-
-.rail-fit-badge.is-caution::before {
-	clip-path: polygon(50% 0, 100% 100%, 0 100%);
-}
-
-.rail-fit-badge.is-avoid {
-	border-color: #f2b8b8;
-	background: #fdecec;
-	color: #9b1c1c;
-}
-
-.rail-fit-badge.is-avoid::before {
-	clip-path: polygon(15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%, 0 15%);
-}
-
-.rail-fit-badge.is-unknown {
-	border-color: var(--line);
-	background: var(--surface);
-	color: var(--muted);
-}
-
-.rail-fit-badge.is-unknown::before {
-	border: 1.5px solid currentColor;
-	border-radius: 50%;
-	background: transparent;
 }
 
 .rail-link {
@@ -187,30 +110,9 @@
 	outline-offset: 2px;
 }
 
-.rail-status {
-	display: inline-block;
-	border-radius: 999px;
-	background: var(--surface-tint);
-	color: var(--accent);
-	font-size: 0.7rem;
-	font-weight: 800;
-	padding: 2px 8px;
-	text-transform: capitalize;
-}
-
-@media (max-width: 1260px) {
-	.app-header {
-		grid-template-columns: auto minmax(0, 1fr) minmax(240px, 340px);
-	}
-}
-
-/* Down to 921px the header stays one 74px row (the dossier tabs stick below it):
+/* Down to 921px the header stays one row (the dossier tabs stick below it):
    the brand and the four links keep their width and the search takes the rest. */
 @media (min-width: 921px) and (max-width: 1100px) {
-	.app-header {
-		grid-template-columns: auto auto minmax(0, 1fr);
-	}
-
 	.app-header-nav a {
 		padding: 0 11px;
 	}
@@ -221,11 +123,9 @@
 }
 
 @media (max-width: 920px) {
-	/* The header wraps to two or three rows here; keeping it sticky would cover the sticky dossier tabs. */
+	/* Keeping the header sticky here would cover the sticky dossier tabs. */
 	.app-header {
 		position: relative;
-		grid-template-columns: minmax(0, 1fr) minmax(220px, 320px);
-		row-gap: 8px;
 	}
 
 	.dossier-tabs {
@@ -236,28 +136,39 @@
 	.normalized-section {
 		scroll-margin-top: var(--dossier-tabs-offset, 72px);
 	}
-
-	.app-header-nav {
-		grid-column: 1 / -1;
-		grid-row: 2;
-	}
 }
 
+/* The search shares the brand row on phones, so it shrinks to its icon; the copy stays its accessible name. */
 @media (max-width: 640px) {
-	.app-header {
-		grid-template-columns: 1fr;
+	.app-header .site-header-actions {
+		flex: 0 0 auto;
 	}
 
-	.app-header-nav {
-		grid-row: auto;
-		justify-self: stretch;
-		justify-content: space-between;
+	.app-header .search-trigger {
+		width: auto;
+		grid-template-columns: 20px auto;
+		gap: 6px;
+		padding: 0 10px;
+	}
+
+	.app-header .search-trigger-copy {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.app-header .search-trigger kbd {
+		display: none;
 	}
 }
 
+/* The brand and the search button share one row down to 320px. */
 @media (max-width: 380px) {
-	.brand-lockup .brand-name {
-		font-size: 1.05rem;
+	.app-header .site-brand strong {
+		font-size: 14px;
 	}
 }
 
@@ -310,7 +221,6 @@
 
 .dossier-action:focus-visible,
 .normalized-method-link:focus-visible,
-.normalized-status-list a:focus-visible,
 .dossier-panel a:focus-visible,
 .dossier-panel button:focus-visible {
 	outline: 2px solid var(--dossier-accent-text, var(--dossier-ink, var(--accent)));
@@ -328,28 +238,11 @@
 	text-decoration-color: currentColor;
 }
 
-.normalized-status-list a {
-	border: 1px solid color-mix(in srgb, var(--dossier-accent, var(--accent)) 24%, var(--line-soft));
-	border-radius: 999px;
-	background: var(--dossier-surface, #ffffff);
-	color: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
-	padding: 6px 9px;
-	font-size: 0.67rem;
-	font-weight: 750;
-	text-decoration: none;
-}
-
 .normalized-claim-note {
 	display: block;
 	margin-top: 10px;
 	color: var(--dossier-muted, var(--muted));
 	font-size: 0.68rem;
-}
-
-.normalized-related-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 18px;
 }
 
 .normalized-section-cta {
@@ -358,8 +251,8 @@
 
 .normalized-live-specimen {
 	display: grid;
-	gap: 12px;
-	margin: 18px 0 0;
+	gap: 10px;
+	margin: 0 0 16px;
 }
 
 .normalized-live-specimen figcaption {
@@ -388,7 +281,7 @@
 /* Skip link target: below the sticky header on wide layouts. */
 @media (min-width: 921px) {
 	.workspace-grid {
-		scroll-margin-top: 74px;
+		scroll-margin-top: var(--workspace-header-height);
 	}
 }
 
@@ -399,9 +292,38 @@
 	}
 }
 
-/* Catalog rows: the focus ring sits inside the scrolling list so it is never clipped. */
+/* Catalog rows are links to each dossier. The focus ring sits inside the scrolling list so it is never clipped. */
+.style-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.style-row {
+	text-decoration: none;
+}
+
 .style-row:focus-visible {
+	outline: 2px solid var(--accent);
 	outline-offset: -3px;
+}
+
+.catalog-view-all {
+	flex: 0 0 auto;
+	border-radius: 6px;
+	color: var(--accent);
+	font-size: 0.78rem;
+	font-weight: 750;
+	text-decoration: none;
+}
+
+.catalog-view-all:hover {
+	text-decoration: underline;
+}
+
+.catalog-view-all:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
 /* Touch layouts: 40px targets and no keyboard shortcut hint. */
@@ -410,7 +332,6 @@
 		display: none;
 	}
 
-	.app-header .brand-lockup,
 	.rail-link,
 	.command-clear {
 		display: inline-flex;
@@ -450,13 +371,6 @@
 	}
 }
 
-/* Glass sits on a gradient: pills and badges get a dark fill so the amber text keeps its contrast. */
-.dossier-style-glassmorphism .normalized-status-list :is(span, a),
-.dossier-style-glassmorphism .normalized-implementation-meta span,
-.dossier-style-glassmorphism .normalized-source-review {
-	background: rgba(10, 29, 23, 0.78);
-}
-
 /* Dark Futuristic header tags use the theme instead of white pills. */
 .dossier-style-dark-futuristic .style-tags span {
 	border-color: rgba(148, 163, 184, 0.3);
@@ -465,12 +379,11 @@
 }
 
 /* Neumorphism cards read as cards: the theme's own soft shadow on top of the hairline. */
-.dossier-style-neumorphism :is(.normalized-card, .normalized-dna-card, .normalized-scenario-card) {
+.dossier-style-neumorphism .normalized-card {
 	box-shadow: 4px 4px 10px rgba(163, 177, 198, 0.45), -4px -4px 10px rgba(255, 255, 255, 0.7);
 }
 
-.dossier-header h1,
-.normalized-dossier-intro > p {
+.dossier-header h1 {
 	text-wrap: balance;
 }
 
@@ -510,8 +423,7 @@
 
 /* Keyboard hints and source paths use the bundled mono face, not each platform's generic monospace. */
 .search-trigger kbd,
-.command-key-hint kbd,
-.normalized-source-meta code {
+.command-key-hint kbd {
 	font-family: var(--font-mono);
 }
 
@@ -524,4 +436,128 @@
 .color-token-list:focus-visible {
 	outline: 2px solid var(--dossier-accent-text, var(--dossier-ink, var(--accent)));
 	outline-offset: 2px;
+}
+
+/* Explorer gallery (/styles without a slug): every style the filters keep as one image card. */
+.style-gallery-page {
+	scroll-margin-top: var(--workspace-header-height);
+	background: var(--bg);
+}
+
+.style-gallery {
+	display: grid;
+	gap: 24px;
+	width: min(100%, 1280px);
+	margin: 0 auto;
+	padding: 40px clamp(16px, 4vw, 40px) 72px;
+}
+
+.style-gallery-head h1 {
+	color: var(--text);
+	font-size: clamp(2rem, 4vw, 2.75rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.15;
+}
+
+.style-gallery-count {
+	margin-top: 6px;
+	color: var(--muted);
+	font-size: 0.9rem;
+	line-height: 1.4;
+}
+
+.style-gallery-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+	/* A grid item: lets the phone filter row scroll instead of widening the page. */
+	min-width: 0;
+}
+
+.style-gallery-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	min-width: 0;
+}
+
+.style-gallery-clear {
+	margin-left: auto;
+}
+
+.style-gallery-filter button,
+.style-gallery-clear {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--muted);
+	font-size: 0.84rem;
+	font-weight: 700;
+	line-height: 1.2;
+	padding: 0 16px;
+	transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.style-gallery-filter button:hover,
+.style-gallery-clear:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.style-gallery-filter button.is-active {
+	border-color: var(--accent);
+	background: var(--accent-soft);
+	color: var(--accent);
+}
+
+.style-gallery-clear {
+	color: var(--accent);
+}
+
+.style-gallery-filter button:focus-visible,
+.style-gallery-clear:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* 4, 3, 2, then 1 column at 1440, 1024, 720, and phone widths. */
+.style-gallery-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+	gap: 32px 24px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.style-gallery .catalog-empty {
+	justify-self: start;
+	width: min(100%, 420px);
+	margin: 0;
+}
+
+/* Phones: the classification row scrolls sideways instead of stacking four rows of chips. */
+@media (max-width: 640px) {
+	.style-gallery {
+		gap: 18px;
+		padding-top: 28px;
+	}
+
+	.style-gallery-filter {
+		flex: 1 1 100%;
+		flex-wrap: nowrap;
+		margin-inline: calc(-1 * clamp(16px, 4vw, 40px));
+		overflow-x: auto;
+		padding: 2px clamp(16px, 4vw, 40px) 4px;
+		scrollbar-width: none;
+	}
+
+	.style-gallery-filter button {
+		flex: 0 0 auto;
+	}
 }

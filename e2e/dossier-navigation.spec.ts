@@ -17,6 +17,8 @@ async function markedSection(page: Page): Promise<string | null> {
  * The section a reader is in: the last one, in page order, whose top has
  * passed the reading line just below the pinned chrome. The line is checked
  * at two depths so a section edge that sits exactly on it accepts either answer.
+ * At the end of the page the last section is accepted too: the nav marks it
+ * there even when it is too short to reach the reading line.
  */
 async function sectionsInView(page: Page): Promise<string[]> {
   const chromeBottom = await pinnedChromeBottom(page, PINNED_CHROME);
@@ -30,6 +32,8 @@ async function sectionsInView(page: Page): Promise<string[]> {
       }
       return current.textContent ?? "";
     });
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll > 0 && window.scrollY >= maxScroll - 1) answers.push(links[links.length - 1].textContent ?? "");
     return [...new Set(answers)];
   }, { lines: [chromeBottom + 18, chromeBottom + 30], nav: SECTION_NAV });
 }

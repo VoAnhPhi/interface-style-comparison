@@ -92,14 +92,16 @@ test.describe("dossier cards (J6)", () => {
           await openRoute(page, `/styles/${slug}`);
 
           const report = await page.evaluate(() => {
-            const cardSelector = ".normalized-card, .normalized-dna-card, .normalized-scenario-card";
+            const cardSelector = ".dossier-row, .dossier-source, .dossier-related, .normalized-card";
             const partSelector = [
-              ".normalized-dna-heading > *",
+              ".dossier-row-label",
+              ".dossier-row-note",
+              ".cmp-level",
+              ".cmp-dna-value",
               ".normalized-card-kicker",
-              ".normalized-source-heading h4",
-              ".normalized-source-review",
-              ".normalized-scenario-heading h4",
-              ".normalized-scenario-heading code",
+              ".dossier-source h4",
+              ".dossier-source-review",
+              ".dossier-related-title",
             ].join(", ");
             const crossings: string[] = [];
             const cards = Array.from(document.querySelectorAll(cardSelector));
@@ -115,7 +117,8 @@ test.describe("dossier cards (J6)", () => {
               };
 
               for (const part of Array.from(card.querySelectorAll(partSelector))) {
-                if (part.closest(cardSelector) !== card) continue;
+                // Text inside a closed disclosure is not on screen.
+                if (part.closest(cardSelector) !== card || !part.checkVisibility()) continue;
                 const range = document.createRange();
                 range.selectNodeContents(part);
                 const rects = [part.getBoundingClientRect(), ...Array.from(range.getClientRects())].filter((rect) => rect.width > 0);
@@ -131,7 +134,7 @@ test.describe("dossier cards (J6)", () => {
             return { cards: cards.length, crossings };
           });
 
-          expect(report.cards, "the dossier renders its normalized cards").toBeGreaterThan(30);
+          expect(report.cards, "the dossier renders its research rows").toBeGreaterThanOrEqual(40);
           expect(report.crossings).toEqual([]);
         });
       }

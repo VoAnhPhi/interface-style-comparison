@@ -10,43 +10,40 @@ import {
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { designStyles, type DesignStyle } from "../../data/designStyles";
 import { ResearchDossier } from "../dossiers/ResearchDossier";
+import { getResearchSectionId } from "../dossiers/dossierSections";
+import { scrollToDossierSection } from "../dossiers/dossierSectionScroll";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
 import { NotFoundPage } from "../NotFoundPage";
-import { SiteNav, SkipLink } from "../SiteHeader";
+import { ProductFitBadge } from "../research/LevelBadges";
+import { SiteHeader } from "../SiteHeader";
 import { StylePreview } from "../StylePreview";
+import { CatalogCount, CatalogEmpty, StyleGallery } from "./StyleGallery";
 import {
   CLASSIFICATION_LABELS,
   DEFAULT_EXPLORER_FILTERS,
   DIMENSION_LEVEL_LABELS,
   ERA_LABELS,
   MATURITY_LABELS,
-  CONTENT_STATUS_LABELS,
-  PRODUCT_FIT_LEVEL_LABELS,
-  PRODUCT_FIT_TONES,
   PRODUCT_TYPE_LABELS,
-  REVIEW_STATUS_LABELS,
   filterResearchStyles,
   getAvailableClassifications,
   getAvailableExplorerFilters,
   normalizedResearchStyles,
   parseExplorerFilters,
-  getContentStatusAnchorId,
   serializeCompareQuery,
   serializeExplorerFilters,
   type ExplorerFilterOptions,
   type ExplorerFilterState,
   type ExplorerClassification,
-  type LevelTone,
   type ProductFitLevel,
 } from "../../domain/research";
 import {
   APP_ROUTES,
   getCompareRoute,
-  getMethodologyRoute,
   getStyleRoute,
 } from "../../routing/routes";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
-import { SITE_NAME, useDocumentTitle } from "../../routing/useDocumentTitle";
+import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import "../../styles/styleDossierTokens.css";
 import "../../App.css";
 import "../../styles/workspace.css";
@@ -97,11 +94,12 @@ function getStyleTagText(style: { id: string }) {
   return tagTextByStyleId.get(style.id) ?? "";
 }
 
-function pluralize(count: number, singular: string, plural: string) {
-  return `${count} ${count === 1 ? singular : plural}`;
-}
+const CONTENT_SKIP_LINK = { targetId: "main", label: "Skip to content" };
+// "Skip to dossier" exists only where a dossier does; on the gallery it would move nowhere.
+const GALLERY_SKIP_LINKS = [CONTENT_SKIP_LINK];
+const DOSSIER_SKIP_LINKS = [CONTENT_SKIP_LINK, { targetId: "dossier-title", label: "Skip to dossier" }];
 
-function AppHeader({
+function SearchTrigger({
   activeFilterCount,
   isSearchOpen,
   query,
@@ -113,35 +111,24 @@ function AppHeader({
   onOpenSearch: () => void;
 }) {
   return (
-    <header className="app-header">
-      <SkipLink />
-      <SkipLink label="Skip to dossier" targetId="dossier-title" />
-      <Link className="brand-lockup" to={APP_ROUTES.landing}>
-        <span className="brand-mark" aria-hidden="true">UI</span>
-        <span className="brand-name">{SITE_NAME}</span>
-      </Link>
-
-      <SiteNav className="app-header-nav" />
-
-      <button
-        aria-controls={isSearchOpen ? "style-search-dialog" : undefined}
-        aria-expanded={isSearchOpen}
-        aria-haspopup="dialog"
-        className={`search-trigger ${activeFilterCount > 0 ? "has-active-filters" : ""}`}
-        onClick={onOpenSearch}
-        type="button"
-      >
-        <FontAwesomeIcon name="magnifying-glass" size={17} />
-        <span className="search-trigger-copy">{query || "Search styles..."}</span>
-        {activeFilterCount > 0 && (
-          <span className="search-filter-count">
-            {activeFilterCount}
-            <span className="visually-hidden"> {activeFilterCount === 1 ? "filter" : "filters"} active</span>
-          </span>
-        )}
-        <kbd aria-hidden="true">{shortcutModifier} K</kbd>
-      </button>
-    </header>
+    <button
+      aria-controls={isSearchOpen ? "style-search-dialog" : undefined}
+      aria-expanded={isSearchOpen}
+      aria-haspopup="dialog"
+      className={`search-trigger ${activeFilterCount > 0 ? "has-active-filters" : ""}`}
+      onClick={onOpenSearch}
+      type="button"
+    >
+      <FontAwesomeIcon name="magnifying-glass" size={17} />
+      <span className="search-trigger-copy">{query || "Search styles..."}</span>
+      {activeFilterCount > 0 && (
+        <span className="search-filter-count">
+          {activeFilterCount}
+          <span className="visually-hidden"> {activeFilterCount === 1 ? "filter" : "filters"} active</span>
+        </span>
+      )}
+      <kbd aria-hidden="true">{shortcutModifier} K</kbd>
+    </button>
   );
 }
 
@@ -291,11 +278,7 @@ function CommandPalette({
         <div className="command-scroll">
           <section className="command-section" aria-labelledby="primary-category-title">
             <div className="command-section-heading">
-              <div>
-                <span className="command-eyebrow">Browse by</span>
-                <h2 id="primary-category-title">Primary categories</h2>
-              </div>
-              <span className="command-section-count">{availableClassifications.length} categories</span>
+              <h2 id="primary-category-title">Classification</h2>
             </div>
             <div className="command-category-grid">
               {availableClassifications.map((classification) => {
@@ -304,10 +287,12 @@ function CommandPalette({
 
                 return (
                   <button
+                    aria-description={detail.description}
                     aria-pressed={isActive}
                     className={`command-category ${isActive ? "is-active" : ""}`}
                     key={classification}
                     onClick={() => onFilterChange({ classification })}
+                    title={detail.description}
                     type="button"
                   >
                     <span className={`command-icon command-icon-${detail.tone}`}>
@@ -315,7 +300,6 @@ function CommandPalette({
                     </span>
                     <span className="command-category-copy">
                       <strong>{CLASSIFICATION_LABELS[classification]}</strong>
-                      <small>{detail.description}</small>
                     </span>
                     {isActive && <FontAwesomeIcon className="command-selected-icon" name="circle-check" size={15} />}
                   </button>
@@ -326,11 +310,7 @@ function CommandPalette({
 
           <section className="command-section command-tags-section" aria-labelledby="popular-tags-title">
             <div className="command-section-heading">
-              <div>
-                <span className="command-eyebrow">Refine the catalog</span>
-                <h2 id="popular-tags-title">Popular tags</h2>
-              </div>
-              <span className="command-section-count">{tagFilters.length - 1} tags</span>
+              <h2 id="popular-tags-title">Tags</h2>
             </div>
             <div className="command-tag-grid">
               {tagFilters.map((tag) => {
@@ -353,11 +333,7 @@ function CommandPalette({
 
           <section className="command-section" aria-labelledby="secondary-filters-title">
             <div className="command-section-heading">
-              <div>
-                <span className="command-eyebrow">Narrow the research set</span>
-                <h2 id="secondary-filters-title">Secondary filters</h2>
-              </div>
-              <span className="command-section-count">URL-shareable</span>
+              <h2 id="secondary-filters-title">Secondary filters</h2>
             </div>
             <div className="command-filter-grid">
               <FilterChipGroup
@@ -425,60 +401,65 @@ function CommandPalette({
   );
 }
 
+/** A plain left click, the only kind that keeps the current tab and so the current focus. */
+function isPlainLeftClick(event: ReactMouseEvent) {
+  return event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
+}
+
 function StyleCatalog({
   activeFilterCount,
   filteredStyles,
   onClearFilters,
   onSelect,
+  search,
   selectedId,
 }: {
   activeFilterCount: number;
   filteredStyles: DesignStyle[];
   onClearFilters: () => void;
   onSelect: (id: string) => void;
+  search: string;
   selectedId: string;
 }) {
   return (
     <aside className="catalog-panel" aria-label="Style catalog">
       <div className="panel-title-row">
         <div>
-          <h2>Style catalog</h2>
-          <p aria-live="polite">
-            {filteredStyles.length === designStyles.length
-              ? `All ${pluralize(designStyles.length, "style", "styles")}`
-              : `${filteredStyles.length} of ${pluralize(designStyles.length, "style", "styles")} shown`}
-          </p>
+          <h2>Styles</h2>
+          <CatalogCount shown={filteredStyles.length} total={designStyles.length} />
         </div>
+        <Link className="catalog-view-all" to={{ pathname: APP_ROUTES.explorer, search }}>
+          View all
+        </Link>
       </div>
 
       {filteredStyles.length > 0 ? (
-        <div className="style-list">
-          {filteredStyles.map((style) => (
-            <button
-              aria-pressed={selectedId === style.id}
-              className={`style-row ${selectedId === style.id ? "is-active" : ""}`}
-              key={style.id}
-              onClick={() => onSelect(style.id)}
-              type="button"
-            >
-              <StylePreview style={style} />
-              <span className="style-row-copy">
-                <strong>{style.name}</strong>
-                <small>{style.feeling.slice(0, 2).join(" / ")}</small>
-              </span>
-            </button>
-          ))}
-        </div>
+        <ul className="style-list" role="list">
+          {filteredStyles.map((style) => {
+            const isCurrent = selectedId === style.id;
+
+            return (
+              <li key={style.id}>
+                <Link
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`style-row ${isCurrent ? "is-active" : ""}`}
+                  onClick={(event) => {
+                    if (isPlainLeftClick(event)) onSelect(style.id);
+                  }}
+                  to={{ pathname: getStyleRoute(style.id), search }}
+                >
+                  <StylePreview style={style} />
+                  <span className="style-row-copy">
+                    <strong>{style.name}</strong>
+                    <small>{style.feeling.slice(0, 2).join(" / ")}</small>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
-        <div className="catalog-empty" role="status" aria-live="polite">
-          <strong>No matching UI direction found.</strong>
-          <p>Try a broader keyword or classification.</p>
-          {activeFilterCount > 0 && (
-            <button className="catalog-empty-action" onClick={onClearFilters} type="button">
-              Clear all filters
-            </button>
-          )}
-        </div>
+        <CatalogEmpty activeFilterCount={activeFilterCount} onClearFilters={onClearFilters} />
       )}
     </aside>
   );
@@ -486,26 +467,15 @@ function StyleCatalog({
 
 const researchStylesById = new Map(normalizedResearchStyles.map((style) => [style.id, style]));
 
-/** Rail badge classes for the shared fit tones (shape markers keep them distinct without color). */
-const railToneClass: Record<LevelTone, string> = {
-  strong: "strong",
-  positive: "strong",
-  neutral: "neutral",
-  caution: "caution",
-  negative: "avoid",
-  muted: "unknown",
-  missing: "unknown",
-};
-
 const strongFitLevels = new Set<ProductFitLevel>(["excellent", "high"]);
 // Caution levels in order of severity, strongest warning first.
 const cautionFitOrder: readonly ProductFitLevel[] = ["not-recommended", "low", "use-selectively"];
 const RAIL_CAUTION_LIMIT = 3;
 
-function FitBadge({ level }: { level: ProductFitLevel }) {
-  return <span className={`rail-fit-badge is-${railToneClass[PRODUCT_FIT_TONES[level]]}`}>{PRODUCT_FIT_LEVEL_LABELS[level]}</span>;
-}
-
+/**
+ * Levels only: every reason, condition, and the research status live in the
+ * dossier's Product fit rows and At a glance, one scroll away.
+ */
 function DecisionRail({ style }: { style: DesignStyle }) {
   const research = researchStylesById.get(style.id);
 
@@ -524,6 +494,7 @@ function DecisionRail({ style }: { style: DesignStyle }) {
     .map(({ targetStyleId }) => researchStylesById.get(targetStyleId))
     .filter((target): target is NonNullable<typeof target> => Boolean(target))
     .slice(0, 3);
+  const productFitId = getResearchSectionId(research.id, "product-fit");
 
   return (
     <aside className="decision-panel" aria-label="Decision guide">
@@ -540,21 +511,23 @@ function DecisionRail({ style }: { style: DesignStyle }) {
             <h3>Strongest contexts</h3>
             {strongFits.length > 0 ? (
               <ul className="rail-fit-list">
-                {strongFits.map((fit) => (
-                  <li key={fit.productType}>
-                    <div className="rail-fit-head">
-                      <strong>{PRODUCT_TYPE_LABELS[fit.productType]}</strong>
-                      <FitBadge level={fit.level} />
-                    </div>
-                    <p>{fit.reason}</p>
-                    <Link
-                      className="rail-link"
-                      to={getCompareRoute(serializeCompareQuery({ styles: [research.id], context: fit.productType }))}
-                    >
-                      Compare in this context
-                    </Link>
-                  </li>
-                ))}
+                {strongFits.map((fit) => {
+                  const context = PRODUCT_TYPE_LABELS[fit.productType];
+
+                  return (
+                    <li key={fit.productType}>
+                      <strong>{context}</strong>
+                      <ProductFitBadge level={fit.level} />
+                      <Link
+                        aria-label={`Compare in ${context}`}
+                        className="rail-link"
+                        to={getCompareRoute(serializeCompareQuery({ styles: [research.id], context: fit.productType }))}
+                      >
+                        Compare
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="rail-note">No context reaches a high fit; this direction works as an accent rather than a full system.</p>
@@ -567,16 +540,19 @@ function DecisionRail({ style }: { style: DesignStyle }) {
               <ul className="rail-fit-list">
                 {cautionFits.map((fit) => (
                   <li key={fit.productType}>
-                    <div className="rail-fit-head">
-                      <strong>{PRODUCT_TYPE_LABELS[fit.productType]}</strong>
-                      <FitBadge level={fit.level} />
-                    </div>
-                    <p>{fit.conditions[0] ?? fit.reason}</p>
+                    <strong>{PRODUCT_TYPE_LABELS[fit.productType]}</strong>
+                    <ProductFitBadge level={fit.level} />
                   </li>
                 ))}
               </ul>
               {hiddenCautionCount > 0 && (
-                <a className="rail-link" href={`#normalized-${research.id}-product-fit`}>
+                <a
+                  className="rail-link"
+                  href={`#${productFitId}`}
+                  onClick={(event) => {
+                    if (scrollToDossierSection(productFitId)) event.preventDefault();
+                  }}
+                >
                   {hiddenCautionCount} more {hiddenCautionCount === 1 ? "context" : "contexts"} in Product fit
                 </a>
               )}
@@ -607,19 +583,6 @@ function DecisionRail({ style }: { style: DesignStyle }) {
           </ul>
         </section>
       )}
-
-      <section className="rail-section">
-        <h3>Research status</h3>
-        <p className="rail-note">
-          <span className="rail-status">{CONTENT_STATUS_LABELS[research.review.contentStatus]}</span>
-          {" "}
-          Review gate: {REVIEW_STATUS_LABELS[research.review.reviewStatus].toLowerCase()}.
-          {" "}
-          <Link className="rail-link" to={getMethodologyRoute(getContentStatusAnchorId(research.review.contentStatus))}>
-            What this means
-          </Link>
-        </p>
-      </section>
     </aside>
   );
 }
@@ -929,20 +892,18 @@ export default function ResearchWorkspace() {
     }
   }, [navigationType, slug]);
 
-  // Without a slug, show the first style the filters keep, so the dossier never contradicts the catalog.
-  const selectedStyleId = slug ?? filteredStyles[0]?.id ?? designStyles[0].id;
-  const selectedStyle = useMemo(() => designStyles.find((style) => style.id === selectedStyleId), [selectedStyleId]);
+  const selectedStyle = useMemo(() => designStyles.find((style) => style.id === slug), [slug]);
 
   useDocumentTitle(slug ? selectedStyle?.name ?? "Not found" : "Styles");
 
   const handleSelectStyle = (id: string) => {
-    const nextPath = getStyleRoute(id);
-    if (location.pathname !== nextPath) {
-      routerNavigate({ pathname: nextPath, search: location.search });
-    }
+    // A click on the current row is a same-URL navigation that never reaches the slug effect,
+    // so marking it would leave the next, unrelated navigation without its focus move.
+    if (id === slug) return;
 
-    // Wide layouts start at the top (the App scroll reset); in the single-column
-    // layout the dossier sits below the catalog, so it is brought into view after the commit.
+    // Wide layouts start at the top (the App scroll reset); in the single-column layout the
+    // dossier sits below the catalog, so it is brought into view after the commit, and focus
+    // stays on the catalog link the reader just used.
     selectedFromCatalogRef.current = true;
   };
 
@@ -955,11 +916,18 @@ export default function ResearchWorkspace() {
   return (
     <div className="research-shell" {...touchPointer.handlers}>
       {touchPointer.feedback}
-      <AppHeader
-        activeFilterCount={activeFilterCount}
-        isSearchOpen={isSearchOpen}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        query={filters.query}
+      <SiteHeader
+        actions={(
+          <SearchTrigger
+            activeFilterCount={activeFilterCount}
+            isSearchOpen={isSearchOpen}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            query={filters.query}
+          />
+        )}
+        className="app-header"
+        navClassName="app-header-nav"
+        skipLinks={selectedStyle ? DOSSIER_SKIP_LINKS : GALLERY_SKIP_LINKS}
       />
       <CommandPalette
         filterOptions={explorerFilterOptions}
@@ -971,17 +939,33 @@ export default function ResearchWorkspace() {
         onFilterChange={updateExplorerFilters}
       />
 
-      <main className="workspace-grid" id="main">
-        <StyleCatalog
-          activeFilterCount={activeFilterCount}
-          filteredStyles={filteredStyles}
-          onClearFilters={clearExplorerFilters}
-          onSelect={handleSelectStyle}
-          selectedId={selectedStyleId}
-        />
-        <ResearchDossier key={selectedStyleId} style={selectedStyle ?? designStyles[0]} />
-        <DecisionRail style={selectedStyle ?? designStyles[0]} />
-      </main>
+      {selectedStyle ? (
+        <main className="workspace-grid" id="main">
+          <StyleCatalog
+            activeFilterCount={activeFilterCount}
+            filteredStyles={filteredStyles}
+            onClearFilters={clearExplorerFilters}
+            onSelect={handleSelectStyle}
+            search={location.search}
+            selectedId={selectedStyle.id}
+          />
+          <ResearchDossier key={selectedStyle.id} style={selectedStyle} />
+          <DecisionRail style={selectedStyle} />
+        </main>
+      ) : (
+        <main className="style-gallery-page" id="main">
+          <StyleGallery
+            activeFilterCount={activeFilterCount}
+            classification={filters.classification}
+            classifications={classificationFilters}
+            onClassificationChange={(classification) => updateExplorerFilters({ classification })}
+            onClearFilters={clearExplorerFilters}
+            search={location.search}
+            styleIds={filteredStyles.map(({ id }) => id)}
+            totalCount={designStyles.length}
+          />
+        </main>
+      )}
     </div>
   );
 }

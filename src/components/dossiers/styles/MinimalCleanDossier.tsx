@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
+import { scrollToDossierSection } from "../dossierSectionScroll";
 import type { DossierRendererProps } from "../types";
 
 const minimalCleanAssetPath = "/style-assets/minimal/minimal-clean-paper-desk.webp";
@@ -129,7 +130,13 @@ export function MinimalCleanDossier({ renderTab, style }: DossierRendererProps) 
                 <FontAwesomeIcon name="pen-line" size={16} />
                 <span>Edit draft</span>
               </button>
-              <a href="#dossier-minimal-clean-examples" tabIndex={-1}>
+              <a
+                href="#dossier-minimal-clean-examples"
+                onClick={(event) => {
+                  if (scrollToDossierSection("dossier-minimal-clean-examples")) event.preventDefault();
+                }}
+                tabIndex={-1}
+              >
                 <FontAwesomeIcon name="arrow-up-right-from-square" size={15} />
                 <span>View examples</span>
               </a>
