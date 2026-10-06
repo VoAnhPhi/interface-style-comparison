@@ -419,6 +419,51 @@ function parseMissingData(item: unknown, path: string, scope: ParseScope): Missi
   return style === undefined ? [] : [{ styleId: style.id, field }];
 }
 
+/** An alternative offers a different trade-off, so it is never one of the recommended styles. */
+function checkAlternativesDiffer(
+  recommendations: readonly AdvisorRecommendation[],
+  alternatives: readonly AdvisorAlternative[],
+  scope: ParseScope,
+): void {
+  const recommended = new Set(recommendations.map(({ styleId }) => styleId));
+
+  alternatives.forEach(({ styleId }, index) => {
+    if (recommended.has(styleId)) {
+      scope.issues.push({
+        code: "invalid-value",
+        path: `answer.alternatives[${index}].styleId`,
+        message: `Style ${styleId} is already recommended; an alternative must be another style.`,
+      });
+    }
+  });
+}
+
+/**
+ * A reason must rest on the recommended style's own research: when every id
+ * it cites belongs to some style, at least one must belong to this one.
+ * Sources belong to no style, so a reason citing a source passes.
+ */
+function checkReasonsCiteOwnStyle(
+  recommendations: readonly AdvisorRecommendation[],
+  context: GroundingContext,
+  scope: ParseScope,
+): void {
+  const owners = indexCitationOwners(context);
+
+  recommendations.forEach(({ styleId, reasons }, recommendationIndex) => {
+    reasons.forEach(({ citations }, reasonIndex) => {
+      const citationOwners = citations.map(({ id }) => owners.get(id));
+      if (citationOwners.length > 0 && citationOwners.every((owner) => owner !== undefined && owner !== styleId)) {
+        scope.issues.push({
+          code: "invalid-reference",
+          path: `answer.recommendations[${recommendationIndex}].reasons[${reasonIndex}].citations`,
+          message: `A reason for ${styleId} cites only other styles' research.`,
+        });
+      }
+    });
+  });
+}
+
 export function parseAdvisorAnswer(
   value: unknown,
   context: GroundingContext,
@@ -451,6 +496,8 @@ export function parseAdvisorAnswer(
       message: "A recommendation needs at least one alternative with a different trade-off.",
     });
   }
+  checkAlternativesDiffer(recommendations, alternatives, scope);
+  checkReasonsCiteOwnStyle(recommendations, context, scope);
 
   const missingData = readArray(record, "missingData", "answer", scope)
     .flatMap((item, index) => parseMissingData(item, `answer.missingData[${index}]`, scope));
@@ -534,6 +581,13 @@ export function parseResearchAnswer(
       code: "missing-required-field",
       path: "answer.answer",
       message: "An answerable question needs at least one cited answer part.",
+    });
+  }
+  if (unanswerable === true && answer.length > 0) {
+    scope.issues.push({
+      code: "invalid-value",
+      path: "answer.answer",
+      message: "An unanswerable question leaves the answer empty.",
     });
   }
 
