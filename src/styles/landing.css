@@ -13,6 +13,8 @@
   --landing-gutter: var(--site-gutter);
   /* Content edge shared by the hero copy, strip, facts, and footer: the site frame the header and every route use. */
   --landing-inset: max(var(--landing-gutter), (100% - var(--site-content-max)) / 2);
+  display: flex;
+  flex-direction: column;
   width: 100%;
   overflow: clip;
   background: var(--landing-canvas);
@@ -256,7 +258,7 @@
 .landing-facts {
   display: grid;
   gap: 28px;
-  margin: clamp(56px, 8vw, 128px) var(--landing-inset) clamp(64px, 9vw, 144px);
+  margin: 64px var(--landing-inset) 72px;
   padding-top: 32px;
   border-top: 1px solid var(--landing-line);
 }
@@ -312,6 +314,18 @@
   color: var(--landing-accent);
 }
 
+/*
+ * A link to #directions puts the strip at the top of the viewport, so the
+ * page must reach at least one viewport below the strip's top. The room goes
+ * under the footer links, never between sections: the header's one-row
+ * height, the hero, the strip's top margin, and one viewport.
+ */
+@media (min-width: 721px) {
+  .landing-page {
+    min-height: calc(64px + clamp(520px, 100svh - 64px, 780px) + clamp(56px, 7vw, 112px) + 100svh);
+  }
+}
+
 @media (min-width: 900px) {
   .landing-facts {
     grid-template-columns: 1fr auto;
@@ -319,10 +333,12 @@
   }
 }
 
-/* Footer */
+/* Footer. It grows to fill any height the page keeps for the #directions jump (see the desktop rule below). */
 .landing-footer {
   display: flex;
+  flex: 1 0 auto;
   flex-wrap: wrap;
+  align-content: flex-start;
   align-items: center;
   justify-content: space-between;
   gap: 12px 32px;
@@ -378,6 +394,11 @@
 @media (max-width: 720px) {
   .landing-strip-list {
     gap: 12px;
+  }
+
+  /* The strip list already ends with 28px of room for focus rings and its scrollbar. */
+  .landing-facts {
+    margin: 40px var(--landing-inset) 56px;
   }
 
   .landing-strip-list > li {
