@@ -292,6 +292,26 @@
       "localPath": "public/style-assets/dark-tech/dark-tech-signal-grid-layout-reference.png",
       "dimensions": "1672x941",
       "retrievalDate": "2026-07-19"
+    },
+    {
+      "id": "neumorphism-control-panel-capture",
+      "styleId": "neumorphism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Screenshot of this project's own Neumorphism renderer (/styles/neumorphism, the control panel in .neumorph-hero at 2x), cropped to 4:3. It contains no third-party product UI.",
+      "localPath": "public/style-assets/neumorphism/neumorphism-control-panel-capture.webp",
+      "dimensions": "660x495",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "skeuomorphism-signal-desk-capture",
+      "styleId": "skeuomorphism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Screenshot of this project's own Skeuomorphism Signal Desk renderer (/styles/skeuomorphism, .skeuo-console-grid at 2x), cropped to 4:3. It contains no third-party product UI.",
+      "localPath": "public/style-assets/skeuomorphic/skeuomorphism-signal-desk-capture.webp",
+      "dimensions": "1324x993",
+      "retrievalDate": "2026-10-07"
     }
   ]
 }

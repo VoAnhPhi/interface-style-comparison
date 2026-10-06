@@ -25,9 +25,11 @@ export const STYLE_IMAGES: Readonly<Record<StyleId, StyleImage>> = {
   glassmorphism: image("/style-assets/glass/glass-forest-backdrop.webp", 1672, 941),
   "neo-brutalism": image("/style-assets/neo-brutal/neo-brutal-poster-texture.webp", 1536, 1024),
   "material-fluent": image("/style-assets/material-fluent/material-fluent-surface-stack.webp", 1672, 941),
-  neumorphism: image("/style-assets/neumorphism/neumorphism-soft-surface-cool.webp", 1717, 916),
+  // A capture of this project's own renderer: a raised panel, an inset field, and raised buttons. The bare surface texture read as an empty tile.
+  neumorphism: image("/style-assets/neumorphism/neumorphism-control-panel-capture.webp", 660, 495),
   "flat-design": image("/style-assets/flat/flat-design-dossier-layout-b-teal.webp", 1536, 1024),
-  skeuomorphism: image("/style-assets/skeuomorphic/skeuomorphic-paper-texture.webp", 1536, 1024),
+  // A capture of this project's own Signal Desk renderer: knobs, meters, and bevelled keys instead of a bare paper texture.
+  skeuomorphism: image("/style-assets/skeuomorphic/skeuomorphism-signal-desk-capture.webp", 1324, 993),
   claymorphism: image("/style-assets/clay/clay-soft-3d-object-bloom.webp", 1536, 1024),
   "dark-futuristic": image("/style-assets/dark-tech/dark-tech-signal-grid-layout-reference.webp", 1672, 941),
   "web20-gloss": image("/style-assets/web20/web20-gloss-layout-option-b-eco-tech-promo.webp", 1672, 941),
