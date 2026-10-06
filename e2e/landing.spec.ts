@@ -1,17 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   WEBKIT_TAB_ORDER,
-  armScrollTriggerRefresh,
   findHiddenContent,
   openRoute,
-  scrollTriggerCount,
   settle,
   viewportTop,
   waitForScrollToSettle,
-  waitForScrollTriggerRefresh,
 } from "./helpers";
 
-// The landing is where the motion lives: these specs run with motion allowed.
+// The landing's entrance and hover motion run only with motion allowed, so these specs allow it.
 test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
 type FocusFrame = { focused: boolean; name: string; opacity: number; ring: boolean; visibility: string };
@@ -101,7 +98,7 @@ async function expectScrollPosition(page: Page, expected: number) {
   ).toBeLessThanOrEqual(32);
 }
 
-test.describe("landing motion (J5)", () => {
+test.describe("landing (J5)", () => {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     test.describe(`at ${viewport.width}px`, () => {
       test.use({ viewport });
@@ -136,17 +133,6 @@ test.describe("landing motion (J5)", () => {
     });
   }
 
-  test("ScrollTriggers return to zero after leaving the page", { tag: "@smoke" }, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await openRoute(page, "/");
-    await expect.poll(() => scrollTriggerCount(page), { message: "the landing created its ScrollTriggers" }).toBeGreaterThan(0);
-
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Compare" }).click();
-    await expect(page).toHaveURL(/\/compare$/);
-    await settle(page);
-    expect(await scrollTriggerCount(page)).toBe(0);
-  });
-
   test("rotating a phone or toggling reduced motion keeps the scroll position", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openRoute(page, "/");
@@ -157,26 +143,21 @@ test.describe("landing motion (J5)", () => {
     }));
     await waitForScrollToSettle(page);
     const position = await page.evaluate(() => Math.round(window.scrollY));
-    expect(position).toBeGreaterThan(1000);
+    // About 500px on the Gallery landing at 390x844: far enough down that a reset to the top shows.
+    expect(position).toBeGreaterThan(400);
 
-    await armScrollTriggerRefresh(page);
     await page.setViewportSize({ width: 844, height: 390 });
-    await waitForScrollTriggerRefresh(page);
     await expectScrollPosition(page, position);
 
-    await armScrollTriggerRefresh(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await waitForScrollTriggerRefresh(page);
     await expectScrollPosition(page, position);
 
-    await armScrollTriggerRefresh(page);
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await waitForScrollTriggerRefresh(page);
     await expectScrollPosition(page, position);
   });
 
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    test(`a fresh /#compare load lands on its section without a layout shift after landing at ${viewport.width}px`, async ({ browserName, page }) => {
+    test(`a fresh /#directions load lands on its section without a layout shift after landing at ${viewport.width}px`, async ({ browserName, page }) => {
       test.skip(browserName !== "chromium", "The Layout Instability API is only available in Chromium.");
       await page.setViewportSize(viewport);
       await page.addInitScript(() => {
@@ -192,14 +173,14 @@ test.describe("landing motion (J5)", () => {
         }).observe({ buffered: true, type: "layout-shift" });
       });
 
-      await page.goto("/#compare");
+      await page.goto("/#directions");
       await settle(page);
-      await expect.poll(async () => Math.abs(await viewportTop(page, "#compare"))).toBeLessThanOrEqual(1.5);
+      await expect.poll(async () => Math.abs(await viewportTop(page, "#directions"))).toBeLessThanOrEqual(1.5);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
       const record = await page.evaluate(() =>
         (window as unknown as { e2eLayout: { landedAt: number; shifts: Array<{ startTime: number; value: number }> } }).e2eLayout);
-      expect(record.landedAt, "the page jumped to #compare").toBeGreaterThan(0);
+      expect(record.landedAt, "the page jumped to #directions").toBeGreaterThan(0);
       const after = record.shifts
         .filter((shift) => shift.startTime >= record.landedAt)
         .map((shift) => `${shift.value.toFixed(4)} at ${Math.round(shift.startTime)}ms (landed at ${Math.round(record.landedAt)}ms)`);
@@ -207,17 +188,10 @@ test.describe("landing motion (J5)", () => {
     });
   }
 
-  test("the closing call to action lifts on hover", { tag: "@smoke" }, async ({ page }) => {
+  test("the hero call to action lifts on hover", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openRoute(page, "/");
-    const cta = page.locator(".landing-closing .landing-button");
-    await cta.scrollIntoViewIfNeeded();
-    await waitForScrollToSettle(page);
-    // The entrance clears its inline transform and opacity when it ends.
-    await expect.poll(() => cta.evaluate((element) => {
-      const { opacity, transform, translate } = (element as HTMLElement).style;
-      return `${opacity}${transform}${translate}`;
-    })).toBe("");
+    const cta = page.locator(".landing-hero .landing-button");
 
     const resting = await cta.boundingBox();
     expect(resting).not.toBeNull();

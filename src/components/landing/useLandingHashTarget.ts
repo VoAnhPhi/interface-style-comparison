@@ -12,17 +12,18 @@ const FONT_WAIT_MS = 1000;
 let hasRenderedInDocument = false;
 
 /**
- * The landing is lazy-loaded, so on a direct visit to "/#compare" the browser
- * looks for the fragment before the section exists and stays at the top. On
- * mount this scrolls a fragment that names a landing element into view, for
- * a link (PUSH or REPLACE) and for a direct load, but not for back, forward,
- * or reload, where the app restores the reader's position. The landing nav
- * is not sticky, so no offset applies.
+ * The landing is lazy-loaded, so on a direct visit to "/#directions" the
+ * browser looks for the fragment before the section exists and stays at the
+ * top. On mount this scrolls a fragment that names a landing element into
+ * view, for a link (PUSH or REPLACE) and for a direct load, but not for back,
+ * forward, or reload, where the app restores the reader's position. A
+ * fragment with no landing target (such as a retired section anchor) leaves
+ * the page at the top. The landing header is static, so no offset applies.
  *
  * While web fonts are still loading it lands once they have: swapping a font
- * in reflows the target's own heading, which on screen is a layout shift.
- * That wait also lets the motion hook's ScrollTrigger refresh (registered
- * earlier) run first. It is capped, and dropped if the reader starts scrolling.
+ * in reflows the headings above the target (the hero headline is the largest),
+ * which on screen is a layout shift. The wait is capped, and dropped if the
+ * reader starts scrolling.
  */
 export function useLandingHashTarget(rootRef: RefObject<HTMLElement | null>) {
   const { hash } = useLocation();
