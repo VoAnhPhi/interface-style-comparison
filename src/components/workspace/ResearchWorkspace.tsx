@@ -17,6 +17,7 @@ import { NotFoundPage } from "../NotFoundPage";
 import { ProductFitBadge } from "../research/LevelBadges";
 import { SiteHeader } from "../SiteHeader";
 import { StylePreview } from "../StylePreview";
+import { useDossierFragment } from "./useDossierFragment";
 import { CatalogCount, CatalogEmpty, StyleGallery } from "./StyleGallery";
 import {
   CLASSIFICATION_LABELS,
@@ -884,6 +885,8 @@ export default function ResearchWorkspace() {
   }, [navigationType, slug]);
 
   const selectedStyle = useMemo(() => designStyles.find((style) => style.id === slug), [slug]);
+
+  useDossierFragment(selectedStyle?.id);
 
   useDocumentTitle(slug ? selectedStyle?.name ?? "Not found" : "Styles");
 

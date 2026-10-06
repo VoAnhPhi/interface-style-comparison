@@ -1,4 +1,5 @@
 import { focusInPageTarget } from "../../routing/focusInPageTarget";
+import { revealInPageTarget } from "../../routing/revealInPageTarget";
 
 /** Space left between the pinned chrome and a section after an in-page jump. */
 const LANDING_GAP = 12;
@@ -27,4 +28,49 @@ export function scrollToDossierSection(id: string): boolean {
   });
   focusInPageTarget(target);
   return true;
+}
+
+/** Any of these means the reader has taken over the scroll position. */
+const READER_SCROLL_EVENTS = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+/** How long a fragment landing keeps following layout changes above its target. */
+const FRAGMENT_FOLLOW_MS = 3000;
+
+/**
+ * Lands a dossier fragment (a shared link or a link opened in a new tab) on
+ * its target: it opens the disclosures around the target, scrolls it just
+ * below the pinned chrome, and focuses its heading. Lazy specimens, images,
+ * and web fonts above the target still change height after the first
+ * paint, so the landing follows them until the reader scrolls or a few
+ * seconds pass. Returns a function that stops following.
+ */
+export function landOnDossierFragment(id: string): () => void {
+  const target = document.getElementById(id);
+  const panel = target?.closest<HTMLElement>(".dossier-panel");
+  if (!target || !panel) return () => undefined;
+
+  revealInPageTarget(target);
+  const align = () => {
+    window.scrollTo({
+      behavior: "instant",
+      top: target.getBoundingClientRect().top + window.scrollY - getPinnedOffset() - LANDING_GAP,
+    });
+  };
+  align();
+  focusInPageTarget(target);
+
+  let stopped = false;
+  const observer = new ResizeObserver(align);
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    observer.disconnect();
+    window.clearTimeout(timer);
+    READER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stop));
+  };
+  const timer = window.setTimeout(stop, FRAGMENT_FOLLOW_MS);
+
+  observer.observe(panel);
+  READER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+
+  return stop;
 }
