@@ -1,5 +1,10 @@
 import type { DesignStyle } from "../data/designStyles";
 
+/**
+ * A decorative thumbnail of a style. The style name beside it is the real
+ * label, so the thumbnail's own word is drawn by CSS from data-label and
+ * never repeats as page text.
+ */
 export function StylePreview({ style }: { style: DesignStyle }) {
   return (
     <div className={`style-preview preview-${style.id}`} aria-hidden="true">
@@ -10,7 +15,7 @@ export function StylePreview({ style }: { style: DesignStyle }) {
       </div>
       <div className="preview-body">
         <div className="preview-head">
-          <strong>{style.name.split(" ")[0]}</strong>
+          <strong data-label={style.name.split(" ")[0]} />
           <span />
         </div>
         <div className="preview-chart">

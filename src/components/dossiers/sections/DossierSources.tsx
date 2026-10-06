@@ -7,6 +7,7 @@ import {
   SOURCE_TYPE_LABELS,
   type ResearchSource,
   type ResearchStyle,
+  type ReviewStatus,
 } from "../../../domain/research";
 import { getMethodologyRoute } from "../../../routing/routes";
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
@@ -17,7 +18,14 @@ const researchStyleNames: ReadonlyMap<string, string> = new Map(
   normalizedResearchStyles.map(({ id, name }) => [id, name]),
 );
 
-function SourceRow({ researchStyle, source }: { researchStyle: ResearchStyle; source: ResearchSource }) {
+type SourceRowProps = {
+  researchStyle: ResearchStyle;
+  source: ResearchSource;
+  /** The review status the section summary already states for most sources; rows only mark a different one. */
+  commonStatus?: ReviewStatus;
+};
+
+function SourceRow({ commonStatus, researchStyle, source }: SourceRowProps) {
   const sourceClaims = researchStyle.claims.filter(({ sourceIds }) => sourceIds.includes(source.id));
   const sourceRelationships = researchStyle.relationships.filter(({ sourceIds }) => sourceIds.includes(source.id));
 
@@ -27,7 +35,9 @@ function SourceRow({ researchStyle, source }: { researchStyle: ResearchStyle; so
         <Link className="normalized-card-kicker normalized-method-link" to={getMethodologyRoute(getSourceTypeAnchorId(source.type))}>
           {SOURCE_TYPE_LABELS[source.type]}
         </Link>
-        <span className="dossier-source-review">{REVIEW_STATUS_LABELS[source.review.reviewStatus]}</span>
+        {source.review.reviewStatus === commonStatus ? null : (
+          <span className="dossier-source-review">{REVIEW_STATUS_LABELS[source.review.reviewStatus]}</span>
+        )}
       </div>
       <h4>{source.title}</h4>
       <div className="dossier-source-meta">
@@ -48,7 +58,8 @@ function SourceRow({ researchStyle, source }: { researchStyle: ResearchStyle; so
       <Disclosure
         className="dossier-row dossier-row-inline"
         memoryKey={`${researchStyle.id}:sources:${source.id}`}
-        summary={<span className="dossier-row-label">Notes and claims</span>}
+        summary={<span className="dossier-row-label">Notes</span>}
+        summaryLabel={`Notes: ${source.title}`}
       >
         {source.notes ? <p>{source.notes}</p> : null}
         <DetailList label="Limitations" values={source.limitations} />
@@ -73,25 +84,35 @@ function SourceRow({ researchStyle, source }: { researchStyle: ResearchStyle; so
   );
 }
 
-function summarizeReview(sources: readonly ResearchSource[]) {
-  const counts = new Map<string, number>();
+/** Sources per review status, most common first (ties keep source order). */
+function countReviewStatuses(sources: readonly ResearchSource[]): [ReviewStatus, number][] {
+  const counts = new Map<ReviewStatus, number>();
 
   for (const source of sources) {
-    const label = REVIEW_STATUS_LABELS[source.review.reviewStatus];
-    counts.set(label, (counts.get(label) ?? 0) + 1);
+    counts.set(source.review.reviewStatus, (counts.get(source.review.reviewStatus) ?? 0) + 1);
   }
 
-  return [...counts].map(([label, count]) => `${count} ${label.toLowerCase()}`).join(", ");
+  return [...counts].sort(([, left], [, right]) => right - left);
 }
 
-/** Every source in one line with its review state; notes, limitations, and claims open below. */
+/**
+ * Every source in one line; notes, limitations, and claims open below. The
+ * lede states the review status of every source, so a row repeats it only
+ * when the row differs from the most common status.
+ */
 export function DossierSources({ groupId, researchStyle }: { groupId: string; researchStyle: ResearchStyle }) {
+  const statusCounts = countReviewStatuses(researchStyle.sources);
+  const summary = statusCounts
+    .map(([status, count]) => `${count} ${REVIEW_STATUS_LABELS[status].toLowerCase()}`)
+    .join(", ");
+  const commonStatus = statusCounts[0]?.[0];
+
   return (
     <>
-      <p className="dossier-section-lede">Review: {summarizeReview(researchStyle.sources)}.</p>
+      <p className="dossier-section-lede">Review: {summary}.</p>
       <DisclosureGroup className="dossier-rows" id={groupId}>
         {researchStyle.sources.map((source) => (
-          <SourceRow key={source.id} researchStyle={researchStyle} source={source} />
+          <SourceRow commonStatus={commonStatus} key={source.id} researchStyle={researchStyle} source={source} />
         ))}
       </DisclosureGroup>
     </>

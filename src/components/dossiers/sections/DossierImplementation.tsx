@@ -1,7 +1,8 @@
 import type { DesignStyle } from "../../../data/designStyles";
 import { getResearchLayerAnchorId, type ResearchStyle } from "../../../domain/research";
-import { Disclosure } from "../../research/Disclosure";
-import { BreakableText, MethodologyLink } from "./dossierParts";
+import { getReferenceSectionId } from "../dossierSections";
+import { scrollToDossierSection } from "../dossierSectionScroll";
+import { MethodologyLink } from "./dossierParts";
 
 const CSS_COLOR = /^(#|rgb|hsl|oklch|color\()/i;
 
@@ -11,22 +12,13 @@ function getSwatches(style: DesignStyle) {
     : style.tokenRecipe.colors.map((value) => ({ name: value, value }));
 }
 
-function TokenRows({ rows }: { rows: ReadonlyArray<readonly [label: string, value: string]> }) {
-  return (
-    <dl className="dossier-token-rows">
-      {rows.map(([label, value]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd><BreakableText value={value} /></dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** One demo translation of the research: its palette and key tokens, the full recipe one press away. */
+/**
+ * One demo translation of the research: its palette here, and a link to the
+ * Tokens section, the one place that lists every rule of the recipe.
+ */
 export function DossierImplementation({ researchStyle, style }: { researchStyle: ResearchStyle; style: DesignStyle }) {
   const swatches = getSwatches(style);
+  const tokensId = getReferenceSectionId(style.id, "tokens");
 
   return (
     <div className="dossier-implementation">
@@ -45,27 +37,17 @@ export function DossierImplementation({ researchStyle, style }: { researchStyle:
           </li>
         ))}
       </ul>
-      <TokenRows
-        rows={[
-          ["Radius", style.tokenRecipe.radius],
-          ["Shadow", style.tokenRecipe.shadow],
-          ["Typography", style.tokenRecipe.typography],
-        ]}
-      />
-      <Disclosure
-        className="dossier-row dossier-row-inline"
-        memoryKey={`${researchStyle.id}:implementation:recipe`}
-        summary={<span className="dossier-row-label">Full token recipe</span>}
-      >
-        <TokenRows
-          rows={[
-            ["Border", style.tokenRecipe.border],
-            ["Spacing", style.tokenRecipe.spacing],
-            ["Density", style.tokenRecipe.density],
-            ["Motion", style.tokenRecipe.motion],
-          ]}
-        />
-      </Disclosure>
+      <p className="dossier-row-links">
+        <a
+          className="normalized-method-link"
+          href={`#${tokensId}`}
+          onClick={(event) => {
+            if (scrollToDossierSection(tokensId)) event.preventDefault();
+          }}
+        >
+          Full token recipe
+        </a>
+      </p>
     </div>
   );
 }

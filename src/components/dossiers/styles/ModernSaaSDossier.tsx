@@ -42,10 +42,9 @@ function ModernSaaSWorkspace({ style }: Pick<DossierRendererProps, "style">) {
     { icon: "code-branch" as const, label: "Webhooks" },
   ];
   const workflow = ["Connect", "Sync", "Process", "Deploy"];
+  // Strengths and implementation notes are listed once, in the dossier rows below the scene; the risks stay visible here.
   const insightCards = [
-    { icon: "circle-check" as const, title: "Why it works", points: style.strengths.slice(0, 5), tone: "success" },
     { icon: "triangle-exclamation" as const, title: "Risks", points: style.weaknesses.slice(0, 3), tone: "warning" },
-    { icon: "code-branch" as const, title: "Implementation notes", points: style.implementationNotes.slice(0, 4), tone: "info" },
   ];
 
   return (

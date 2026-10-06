@@ -679,6 +679,10 @@
 	white-space: nowrap;
 }
 
+.preview-head strong::before {
+	content: attr(data-label);
+}
+
 .preview-head span {
 	width: 28px;
 	height: 8px;
