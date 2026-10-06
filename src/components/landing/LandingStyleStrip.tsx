@@ -30,7 +30,7 @@ export function LandingStyleStrip({ styles }: LandingStyleStripProps) {
   return (
     <section aria-labelledby="landing-strip-title" className="landing-strip" id="directions">
       <div className="landing-strip-head">
-        <h2 id="landing-strip-title">Browse {styles.length} styles</h2>
+        <h2 id="landing-strip-title">Browse styles</h2>
         <div className="landing-strip-controls">
           <button
             aria-controls="landing-strip-list"
