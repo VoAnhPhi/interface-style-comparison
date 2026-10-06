@@ -1,7 +1,7 @@
 /* /compare: contextual comparison of two or three directions (S3-CMP-003, S3-CMP-004). */
 
 .cmp-page {
-	--cmp-gutter: clamp(16px, 4vw, 40px);
+	--cmp-gutter: var(--site-gutter);
 	--cmp-ink-2: color-mix(in srgb, var(--text) 58%, var(--muted));
 	--cmp-green-ink: color-mix(in srgb, var(--green) 70%, var(--text));
 	--cmp-green-soft: color-mix(in srgb, var(--green) 9%, var(--surface));
@@ -20,7 +20,7 @@
 	display: grid;
 	gap: clamp(28px, 4vw, 48px);
 	width: 100%;
-	max-width: 1440px;
+	max-width: calc(var(--site-content-max) + 2 * var(--cmp-gutter));
 	margin: 0 auto;
 	padding: clamp(28px, 4vw, 52px) var(--cmp-gutter) 80px;
 }

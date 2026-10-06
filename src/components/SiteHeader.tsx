@@ -49,6 +49,12 @@ const DEFAULT_SKIP_LINKS: readonly SkipLinkTarget[] = [{ targetId: "main", label
 type SiteHeaderProps = {
   /** Sticky pins the header while the page scrolls; static leaves it above the page in normal flow. */
   position?: "sticky" | "static";
+  /**
+   * "content" keeps the brand and links on the shared page frame; "full"
+   * keeps them at the viewport gutter, for app shells whose panels run edge
+   * to edge.
+   */
+  frame?: "content" | "full";
   className?: string;
   navClassName?: string;
   /** Pass a link only when its target exists on the page, or it moves nowhere. */
@@ -65,13 +71,19 @@ type SiteHeaderProps = {
  */
 export function SiteHeader({
   position = "sticky",
+  frame = "content",
   className,
   navClassName,
   skipLinks = DEFAULT_SKIP_LINKS,
   actions,
   onBrandClick,
 }: SiteHeaderProps) {
-  const headerClassName = ["site-header", position === "static" && "site-header--static", className]
+  const headerClassName = [
+    "site-header",
+    position === "static" && "site-header--static",
+    frame === "full" && "site-header--full",
+    className,
+  ]
     .filter(Boolean)
     .join(" ");
 

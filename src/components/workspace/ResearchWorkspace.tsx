@@ -926,6 +926,7 @@ export default function ResearchWorkspace() {
           />
         )}
         className="app-header"
+        frame={selectedStyle ? "full" : "content"}
         navClassName="app-header-nav"
         skipLinks={selectedStyle ? DOSSIER_SKIP_LINKS : GALLERY_SKIP_LINKS}
       />

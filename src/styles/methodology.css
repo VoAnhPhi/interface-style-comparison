@@ -2,7 +2,7 @@
 .methodology-page {
 	--methodology-header-height: 64px;
 	--methodology-toc-bar-height: 0px;
-	--methodology-gutter: clamp(16px, 4vw, 40px);
+	--methodology-gutter: var(--site-gutter);
 	--methodology-scroll-offset: calc(var(--methodology-header-height) + 24px);
 	--methodology-measure: 70ch;
 	--methodology-muted: color-mix(in srgb, var(--muted) 80%, var(--text));
@@ -30,7 +30,7 @@
 }
 
 .methodology-shell {
-	width: min(100%, 1200px);
+	width: min(100%, var(--site-content-max) + 2 * var(--methodology-gutter));
 	margin-inline: auto;
 	padding-inline: var(--methodology-gutter);
 }

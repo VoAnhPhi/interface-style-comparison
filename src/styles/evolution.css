@@ -1,7 +1,7 @@
 /* /evolution: timeline, transition stories, relationship map, taxonomy, sources. */
 
 .evo-page {
-	--evo-gutter: clamp(16px, 4vw, 40px);
+	--evo-gutter: var(--site-gutter);
 	/* Measured by usePublishedHeight; these are the fallbacks. */
 	--evo-header-height: 64px;
 	--evo-section-nav-height: 45px;
@@ -58,7 +58,7 @@
 }
 
 .evo-main {
-	width: min(100% - 2 * var(--evo-gutter), 1200px);
+	width: min(100% - 2 * var(--evo-gutter), var(--site-content-max));
 	margin: 0 auto;
 	padding-bottom: clamp(72px, 10vw, 136px);
 }

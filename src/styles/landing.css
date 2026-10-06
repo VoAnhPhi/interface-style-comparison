@@ -10,9 +10,9 @@
   --landing-radius: 18px;
   /* Body text set over an image; darker than --landing-muted, which is too light on the hero's lavender. */
   --landing-text-on-image: #34445e;
-  --landing-gutter: clamp(16px, 4vw, 64px);
-  /* Content edge shared by the header, hero copy, strip, facts, and footer: the gutter, or centred at 1440px. */
-  --landing-inset: max(var(--landing-gutter), (100% - 1440px) / 2);
+  --landing-gutter: var(--site-gutter);
+  /* Content edge shared by the hero copy, strip, facts, and footer: the site frame the header and every route use. */
+  --landing-inset: max(var(--landing-gutter), (100% - var(--site-content-max)) / 2);
   width: 100%;
   overflow: clip;
   background: var(--landing-canvas);
@@ -48,11 +48,6 @@
 .landing-page a:focus-visible {
   outline: 2px solid var(--landing-accent);
   outline-offset: 3px;
-}
-
-/* The shared SiteHeader keeps its own tokens; the landing only aligns it with the content edge. */
-.site-header.landing-nav {
-  padding-inline: var(--landing-inset);
 }
 
 /* Single call to action. Hover lifts with `translate` so a transform never fights it. */

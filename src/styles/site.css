@@ -28,19 +28,30 @@
 	color: var(--text);
 }
 
+/*
+ * The header spans the viewport but its content keeps the shared frame: the
+ * gutter, or centred at --site-content-max. The navigation follows the brand
+ * and route actions sit at the far end, so the links never move between
+ * routes, and the header sets its own font so no page font leaks in.
+ */
 .site-header {
 	position: sticky;
 	top: 0;
 	z-index: 30;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: 24px;
 	min-height: 64px;
-	padding: 10px clamp(16px, 4vw, 40px);
+	padding: 10px max(var(--site-gutter), (100% - var(--site-content-max)) / 2);
 	border-bottom: 1px solid var(--line);
 	background: rgba(255, 255, 255, 0.94);
+	font-family: var(--font-sans);
 	backdrop-filter: blur(12px);
+}
+
+/* Full-width app shells (the dossier workspace) align the header with their edge panels instead. */
+.site-header--full {
+	padding-inline: var(--site-gutter);
 }
 
 /* A static header sits above the page in normal flow, as on the landing. */
@@ -55,10 +66,13 @@
 	flex: 0 0 auto;
 	align-items: center;
 	gap: 8px;
+	margin-left: auto;
 }
 
+/* The brand never wraps or shrinks: route actions give way first. */
 .site-brand {
 	display: inline-flex;
+	flex: none;
 	align-items: center;
 	gap: 10px;
 	color: var(--text);
@@ -141,27 +155,23 @@
 		justify-content: space-between;
 	}
 
-	/* Route actions stay on the brand row; the navigation takes the row below. */
-	.site-header-actions {
-		margin-left: auto;
-	}
-
 	.site-nav a {
 		padding: 0 10px;
 		font-size: 13px;
 	}
 }
 
-/* The four links share one row down to 320px: they split the width instead of keeping fixed gaps. */
+/* The four links share one row down to 320px: they split the width, and a small gap keeps the active pill off its neighbour. */
 @media (max-width: 380px) {
 	.site-nav {
-		gap: 0;
+		gap: 2px;
 	}
 
 	.site-nav a {
 		flex: 1 1 auto;
 		justify-content: center;
-		padding: 0 5px;
+		padding: 0 4px;
+		font-size: 12.5px;
 	}
 }
 
