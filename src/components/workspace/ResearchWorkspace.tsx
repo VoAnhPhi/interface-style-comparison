@@ -878,15 +878,6 @@ export default function ResearchWorkspace() {
       return;
     }
 
-    const singleColumn = window.matchMedia("(max-width: 920px)").matches;
-    const panel = document.querySelector<HTMLElement>(".dossier-panel");
-    if (singleColumn && panel) {
-      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches || isFirst ? "auto" : "smooth";
-      // window.scrollTo, not scrollIntoView: Chromium moves the Tab starting point to an element
-      // scrolled into view, so a direct load would skip the skip links.
-      window.scrollTo({ behavior, top: panel.getBoundingClientRect().top + window.scrollY });
-    }
-
     if (!isFirst && !fromCatalog) {
       document.getElementById("dossier-title")?.focus({ preventScroll: true });
     }
@@ -901,9 +892,9 @@ export default function ResearchWorkspace() {
     // so marking it would leave the next, unrelated navigation without its focus move.
     if (id === slug) return;
 
-    // Wide layouts start at the top (the App scroll reset); in the single-column layout the
-    // dossier sits below the catalog, so it is brought into view after the commit, and focus
-    // stays on the catalog link the reader just used.
+    // Every layout starts at the top (the App scroll reset): the single-column catalog is
+    // only its title row, so the dossier sits right under the header. Focus stays on the
+    // catalog link the reader just used.
     selectedFromCatalogRef.current = true;
   };
 
