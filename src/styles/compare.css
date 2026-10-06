@@ -1166,12 +1166,26 @@ a.cmp-pill:hover {
 	line-height: 1.35;
 }
 
-.cmp-card-reasons:not([hidden]) {
-	display: grid;
+.cmp-card-reasons {
 	gap: 14px;
 	margin-top: 12px;
 	padding-top: 12px;
 	border-top: 1px solid var(--line-soft);
+}
+
+.cmp-card-reasons:not([hidden]) {
+	display: grid;
+}
+
+/* Paper gets every reason, open or not, as the dossier's disclosures do. */
+@media print {
+	.cmp-page .cmp-matrix .cmp-row-detail[hidden] {
+		display: table-row;
+	}
+
+	.cmp-card-reasons[hidden] {
+		display: grid;
+	}
 }
 
 /* Visual DNA */

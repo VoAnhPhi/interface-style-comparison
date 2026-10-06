@@ -78,36 +78,29 @@ function getGroupDetails(groupId: string): HTMLDetailsElement[] {
 }
 
 /**
- * Wraps a set of disclosures that one ExpandAllButton controls. Printing
- * opens every closed disclosure in the group and closes them again after,
- * so collapsed research text still reaches paper.
+ * One print policy for every page: printing opens each closed disclosure in
+ * the page content and closes them again after, so collapsed research text
+ * still reaches paper. Rows that collapse with the hidden attribute instead
+ * (Compare's reasons) are shown by their print styles.
  */
+let openedForPrint: HTMLDetailsElement[] = [];
+
+window.addEventListener("beforeprint", () => {
+  openedForPrint = Array.from(document.querySelectorAll<HTMLDetailsElement>("main details:not([open])"));
+  openedForPrint.forEach((details) => {
+    details.open = true;
+  });
+});
+
+window.addEventListener("afterprint", () => {
+  openedForPrint.forEach((details) => {
+    details.open = false;
+  });
+  openedForPrint = [];
+});
+
+/** Wraps a set of disclosures that one ExpandAllButton controls. */
 export function DisclosureGroup({ id, children, className }: { id: string; children: ReactNode; className?: string }) {
-  useEffect(() => {
-    let openedForPrint: HTMLDetailsElement[] = [];
-
-    const openForPrint = () => {
-      openedForPrint = getGroupDetails(id).filter((details) => !details.open);
-      openedForPrint.forEach((details) => {
-        details.open = true;
-      });
-    };
-    const restoreAfterPrint = () => {
-      openedForPrint.forEach((details) => {
-        details.open = false;
-      });
-      openedForPrint = [];
-    };
-
-    window.addEventListener("beforeprint", openForPrint);
-    window.addEventListener("afterprint", restoreAfterPrint);
-
-    return () => {
-      window.removeEventListener("beforeprint", openForPrint);
-      window.removeEventListener("afterprint", restoreAfterPrint);
-    };
-  }, [id]);
-
   return (
     <div className={joinClassNames("disclosure-group", className)} id={id}>
       {children}
