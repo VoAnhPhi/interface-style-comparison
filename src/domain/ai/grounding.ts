@@ -305,20 +305,32 @@ function collectSources(styles: readonly ResearchStyle[]): GroundingSource[] {
     .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 }
 
-function assertUniqueClaimIds(styles: readonly GroundingStyle[]): void {
-  const owners = new Map<string, string>();
+/**
+ * A citation id must name exactly one record across every citable kind:
+ * sources, claims, evaluations, product fits, and relationships. Sources
+ * shared by several styles are already collapsed to one entry.
+ */
+function assertUniqueCitationIds(styles: readonly GroundingStyle[], sources: readonly GroundingSource[]): void {
+  const owners = new Map<string, string>(sources.map(({ id }) => [id, "a source"]));
 
   for (const style of styles) {
-    for (const claim of style.claims) {
-      const owner = owners.get(claim.id);
+    for (const [kind, group] of [
+      ["claim", style.claims],
+      ["evaluation", style.evaluations],
+      ["product fit", style.productFit],
+      ["relationship", style.relationships],
+    ] as const) {
+      for (const { id } of group) {
+        const owner = owners.get(id);
 
-      if (owner !== undefined && owner !== style.id) {
-        throw new Error(
-          `Grounding claim id ${claim.id} belongs to both ${owner} and ${style.id}; ` +
-            "a citation id must name exactly one claim.",
-        );
+        if (owner !== undefined) {
+          throw new Error(
+            `Grounding citation id ${id} names both ${owner} and a ${kind} of ${style.id}; ` +
+              "a citation id must name exactly one record.",
+          );
+        }
+        owners.set(id, `a ${kind} of ${style.id}`);
       }
-      owners.set(claim.id, style.id);
     }
   }
 }
@@ -345,7 +357,8 @@ export function buildGroundingContext(
 ): GroundingContext {
   const eligible = styles.filter((style) => isGroundingEligible(style, options.minimumStatus));
   const groundingStyles = eligible.map(projectStyle);
-  assertUniqueClaimIds(groundingStyles);
+  const sources = collectSources(eligible);
+  assertUniqueCitationIds(groundingStyles, sources);
 
   const approved = groundingStyles.filter(({ researchStatus }) => researchStatus === "approved").length;
 
@@ -360,7 +373,7 @@ export function buildGroundingContext(
       note: DATASET_STATUS_NOTE,
     },
     styles: groundingStyles,
-    sources: collectSources(eligible),
+    sources,
   };
 }
 

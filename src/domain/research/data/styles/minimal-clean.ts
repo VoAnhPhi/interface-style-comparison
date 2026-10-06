@@ -544,7 +544,7 @@ export const minimalCleanResearchStyle = {
       review,
     },
     {
-      id: "minimal-clean-local-renderer",
+      id: "minimal-clean-local-renderer-choice",
       statement: "The local renderer presents Minimal/Clean as a document workspace (outline, editor canvas, side notes) using Inter with IBM Plex Mono indices, 1px low-opacity slate borders, 10-16px radii, a single 0 1px 2px shadow, a near-black primary action, a faint blue tint on the active outline item, and a 140ms ease-out motion token.",
       claimType: "implementation-choice",
       sourceIds: [sourceId.renderer],
