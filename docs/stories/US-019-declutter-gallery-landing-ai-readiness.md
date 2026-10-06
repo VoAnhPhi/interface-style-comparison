@@ -2,7 +2,7 @@
 
 ## Status
 
-in_progress
+implemented (owner review of the agent defaults pending)
 
 ## Lane
 
@@ -69,8 +69,8 @@ session reads this section first and resumes from the first phase that is not
 | --- | --- | --- | --- |
 | 1. Design (per-page proposals + cross-page critique) | done | `wf_31b24fa3-9ed` | `docs/stories/US-019-design-output.json` |
 | 2. Owner review of the plan | deferred: owner set a goal to continue without pausing; agent defaults below await review | - | Design Output section |
-| 3. Implement | not started | - | - |
-| 4. Review and browser QA | not started | - | - |
+| 3. Implement | done | `wf_f9d0b12c-186` | commits 31ca8d95, f954d468, c339d16e, 702af2ce, 879ad0d6, b5b7dc6f, aeb823c4 |
+| 4. Review, browser QA, gates, docs | done | `wf_9d52b3d4-b2b` | 22 fix and refactor commits 02bc2eb6..b7924c93; gates in Evidence |
 
 Resume rules:
 
@@ -147,6 +147,7 @@ output). Output counts in transcripts can lag for agents still running.
 | --- | --- | --- | --- |
 | Phase 1 in progress (2026-10-07) | 590,782 | 6,826,106 | 23,902 |
 | Phase 1 done, incl. an interrupted first run (2026-10-07) | 1,617,281 | 29,494,408 | 226,111 |
+| All phases done (2026-10-07) | 4,582,025 | 191,216,945 | 1,018,250 |
 
 ## Harness Delta
 
@@ -154,4 +155,49 @@ None yet.
 
 ## Evidence
 
-Pending.
+Final tree `02bc2eb6`, branch `developer`, not pushed:
+
+- `npm run typecheck`: exit 0. `npm run lint`: exit 0.
+- `npx vitest run`: 26 files, 350 tests passed (was 28 files, 380 tests; the
+  two deleted files pinned the removed landing motion and teaser helpers).
+- Playwright, one engine at a time against the production build: Chromium
+  138 passed; Firefox 45 passed; WebKit 35 passed, 10 skipped (WebKit keeps
+  links out of the Tab order, unchanged from before).
+- The first Chromium run on `aeb823c4` found 5 product defects (J7 contrast on
+  Glassmorphism and Neumorphism, J5 `/#directions` layout shift at 1440 and
+  390, J1 Compare with three styles at 360px). All were fixed in the product;
+  no assertion was weakened.
+- Review phase: 4 reviewers (code, accessibility, visual, word budget), each
+  finding verified by a skeptic; 21 confirmed findings fixed, 7 skipped with
+  reasons (recorded in the workflow result).
+
+Visible words, innerText of `main` at 1440x900, disclosures closed:
+
+| Route | Before | After | Target |
+| --- | --- | --- | --- |
+| `/` | 582 | 110 | 110 |
+| `/styles` | (dossier) | 79 | about 120 |
+| `/styles/modern-saas` | 5417 | 1023 | 1100 |
+| `/compare` (dashboard-admin, 2 styles) | 1730 | 766 | 420, owner to decide on specimen text |
+| `/evolution` | 7276 | 1691 | about 1450 |
+| `/methodology` | 3958 | 1041 | 1100 |
+
+Open for the owner:
+
+- The twelve agent defaults above.
+- Compare budget: exclude the specimens' fixture text (about 185 words) or
+  raise the target to about 560.
+- Licences: editorial images are "Unknown"; neumorphism-soft-surface-cool and
+  flat-design-dossier-layout-b(-teal) have no manifest record.
+- The shared content frame widens Evolution, Methodology, and the gallery
+  from 1200px to 1360px.
+- Seen once under machine load: J6 skeuomorphism at 1024 timed out on
+  `#main` attach (7s); it passed on rerun and in both full runs.
+
+Proposed new tests (not written; owner picks): grounding serialization is
+deterministic and under a size guard; citation ids are unique across kinds;
+`parseResearchAnswer` rejects unanswerable with an answer;
+`parseAdvisorAnswer` rejects a recommended alternative and a reason citing
+only other styles; `useRememberedOpen` applies the stored state on Back;
+`Disclosure` open-from-memory and toggle behaviour; `ExpandAllButton` label
+and aria; `DisclosureGroup` print open and restore; dossier fragment landing.

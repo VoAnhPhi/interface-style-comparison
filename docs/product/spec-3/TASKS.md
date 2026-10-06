@@ -30,6 +30,7 @@ Landing motion and route wiring: completed
 Finder: rules defined; UI blocked on human review
 Report: blocked on the missing source report
 Analytics: event taxonomy defined; no tracking added
+US-019 declutter, gallery landing, AI contract: completed 2026-10-07, owner review pending
 Next task: S3-RES-002 (human approval of the research records)
 ```
 
@@ -78,6 +79,10 @@ Next task: S3-RES-002 (human approval of the research records)
 | S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001 | blocked | Waits for human approval of `FINDER_RULES.md`, the Compare reasoning, and the research-reviewed records (ROADMAP Finder rule) |
 | S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | blocked | The source report named in SPEC3 section 50 is not in the repository; the report pipeline cannot start without it |
 | S3-ANL-001 | Product | Analytics | Define product events and privacy constraints | Future | mature core journeys | completed | `ANALYTICS_EVENTS.md` defines the event taxonomy and privacy constraints; no tracking code is added |
+| S3-LND-002 | UX | `/` | Rebuild the landing as a style gallery (supersedes the motion scope of S3-LND-001) | P1 | US-019 shared primitives | completed | Full-bleed hero with one CTA, 13-style scroll-snap strip, facts row, no GSAP; about 110 visible words; `#directions` lands without layout shift |
+| S3-DCL-001 | UX | All routes | Summary-first declutter of dossier, Compare, Explorer, Evolution, and Methodology | P1 | US-019 shared primitives | completed | Disclosures remember open state per history entry, open on deep links and for print; flagged risks stay visible; word counts recorded in US-019 |
+| S3-AI-001 | Engineering | `src/domain/ai` | AI-readiness domain contract | P2 | S3-RES-001 | completed | Deterministic grounding with unique citation ids, prompt contract, answer validation with no scores or winners; no UI, no network; ADR 0011 keeps the provider open |
+| S3-AI-002 | Engineering | Server proxy | AI proxy, client service, and endpoint config | P3 | S3-AI-001, S3-RES-002, provider decision | planned | A server-side proxy holds the key; the client calls it through an env-configured endpoint; nothing secret reaches the bundle |
 
 ## Dependency Spine
 

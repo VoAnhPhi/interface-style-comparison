@@ -173,3 +173,9 @@ surfaces can work). The exact levels follow the records at evaluation time.
 3. Should Finder wait until the four deferred criteria
    (`maintainability`, `performance-risk`, `responsive-adaptability`,
    `brand-distinctiveness`) are evaluated, instead of using proxies?
+
+## Related
+
+- `src/domain/ai` (`S3-AI-001`) defines an AI style-advisor contract that
+  overlaps Finder. A future Finder UI and advisor should share one product
+  context input and the same no-score, no-winner output rules.
