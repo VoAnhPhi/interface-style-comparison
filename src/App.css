@@ -7655,6 +7655,8 @@
 .brutal-poster {
 	position: relative;
 	display: grid;
+	/* The track never grows past the poster, so the long title cannot push its blocks under the clipped edge. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: 18px;
 	overflow: hidden;
 	border: 3px solid var(--dossier-ink);
@@ -7739,6 +7741,8 @@
 .brutal-title-block {
 	position: relative;
 	z-index: 1;
+	/* Phones size the title from this block's width (cqi). */
+	container-type: inline-size;
 	border: 3px solid var(--dossier-ink);
 	background: var(--brutal-paper);
 	padding: 18px;
@@ -8378,8 +8382,9 @@
 		flex-direction: column;
 	}
 
+	/* "brutalism" is about 4.6em wide: 20cqi keeps it inside the block down to 320px. */
 	.brutal-title-block strong {
-		font-size: clamp(2.4rem, 16vw, 4.5rem);
+		font-size: clamp(2rem, 20cqi, 4.5rem);
 	}
 
 	.editorial-showcase,
