@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router";
+import { useLocation, useNavigationType } from "react-router";
 
 const STORAGE_KEY = "isr:open-disclosures";
 /** History entries kept in session storage; older ones are dropped first. */
@@ -73,6 +73,7 @@ export function useRememberedOpen(
   defaultOpen = false,
 ): readonly [open: boolean, setOpen: (open: boolean) => void] {
   const { key: historyKey } = useLocation();
+  const navigationType = useNavigationType();
   const [open, setOpenState] = useState(
     () => (memoryKey ? readOpen(historyKey, memoryKey) : undefined) ?? defaultOpen,
   );
@@ -88,16 +89,29 @@ export function useRememberedOpen(
     [memoryKey],
   );
 
-  // An in-page link pushes a new history entry while the disclosure stays
-  // mounted as it is: carry its state over, so reloading that entry keeps it.
+  // The disclosure can stay mounted while the history entry changes. A new
+  // entry (an in-page link, a pushed query change) has nothing stored yet:
+  // carry the current state over, so reloading it keeps what the reader sees.
+  // Back and forward return to an entry that may have been left in another
+  // state: show that one, so the entry looks as it did, and as it would after
+  // a reload, and scroll restoration lands on the same layout.
   useEffect(() => {
     if (historyKeyRef.current === historyKey) return;
 
     historyKeyRef.current = historyKey;
-    if (memoryKey && readOpen(historyKey, memoryKey) === undefined && openRef.current !== defaultOpen) {
+    if (!memoryKey) return;
+
+    const stored = readOpen(historyKey, memoryKey);
+    if (navigationType === "POP") {
+      const next = stored ?? defaultOpen;
+      if (next !== openRef.current) {
+        openRef.current = next;
+        setOpenState(next);
+      }
+    } else if (stored === undefined && openRef.current !== defaultOpen) {
       rememberOpen(historyKey, memoryKey, openRef.current);
     }
-  }, [defaultOpen, historyKey, memoryKey]);
+  }, [defaultOpen, historyKey, memoryKey, navigationType]);
 
   return [open, setOpen] as const;
 }
