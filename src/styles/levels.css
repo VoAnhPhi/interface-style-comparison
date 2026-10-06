@@ -3,6 +3,8 @@
  * markers (src/components/research/LevelBadges.tsx). Every level is text plus
  * a distinct glyph; color only reinforces. The tones are computed on each
  * badge, so they follow the --text and --surface of whatever page hosts it.
+ * Each ink keeps enough of --text to reach 4.5:1 on its own tint over both a
+ * light surface and the dark glass and futuristic dossier surfaces.
  */
 
 .cmp-level,
@@ -11,9 +13,9 @@
 	--level-ink-2: color-mix(in srgb, var(--text) 58%, var(--muted));
 	--level-green-ink: color-mix(in srgb, var(--green) 70%, var(--text));
 	--level-green-soft: color-mix(in srgb, var(--green) 9%, var(--surface));
-	--level-orange-ink: color-mix(in srgb, var(--orange) 58%, var(--text));
+	--level-orange-ink: color-mix(in srgb, var(--orange) 50%, var(--text));
 	--level-orange-soft: color-mix(in srgb, var(--orange) 9%, var(--surface));
-	--level-red-ink: color-mix(in srgb, var(--red) 82%, var(--text));
+	--level-red-ink: color-mix(in srgb, var(--red) 55%, var(--text));
 	--level-red-soft: color-mix(in srgb, var(--red) 7%, var(--surface));
 }
 
