@@ -13,6 +13,7 @@ export * from "./labels";
 export * from "./evaluation";
 export * from "./methodology";
 export * from "./relationships";
+export * from "./researchStatus";
 export * from "./scenarios";
 export * from "./style";
 export * from "./validation";

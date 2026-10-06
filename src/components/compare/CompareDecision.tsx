@@ -11,7 +11,7 @@ import {
 } from "../../domain/research";
 import { APP_ROUTES, getMethodologyRoute, getStyleRoute } from "../../routing/routes";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
-import { ProductFitBadge } from "./CompareLevel";
+import { ProductFitBadge } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 

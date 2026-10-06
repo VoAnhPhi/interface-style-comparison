@@ -21,7 +21,7 @@
 	transform: none;
 }
 
-/* Shared research navigation for /compare, /evolution, and /methodology. */
+/* Shared research navigation (SiteHeader) for every route except Not Found. */
 .site-page {
 	min-height: 100vh;
 	background: var(--bg);
@@ -41,6 +41,20 @@
 	border-bottom: 1px solid var(--line);
 	background: rgba(255, 255, 255, 0.94);
 	backdrop-filter: blur(12px);
+}
+
+/* A static header sits above the page in normal flow, as on the landing. */
+.site-header--static {
+	position: static;
+	z-index: auto;
+	backdrop-filter: none;
+}
+
+.site-header-actions {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 8px;
 }
 
 .site-brand {
@@ -122,8 +136,14 @@
 	}
 
 	.site-header .site-nav {
+		order: 1;
 		width: 100%;
 		justify-content: space-between;
+	}
+
+	/* Route actions stay on the brand row; the navigation takes the row below. */
+	.site-header-actions {
+		margin-left: auto;
 	}
 
 	.site-nav a {

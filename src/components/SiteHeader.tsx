@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { APP_ROUTES } from "../routing/routes";
 
@@ -42,16 +42,50 @@ export function SkipLink({ targetId = "main", label = "Skip to content" }: { tar
   );
 }
 
-/** Primary research navigation shared by the Compare, Evolution, and Methodology routes. */
-export function SiteHeader() {
+type SkipLinkTarget = { targetId: string; label: string };
+
+const DEFAULT_SKIP_LINKS: readonly SkipLinkTarget[] = [{ targetId: "main", label: "Skip to content" }];
+
+type SiteHeaderProps = {
+  /** Sticky pins the header while the page scrolls; static leaves it above the page in normal flow. */
+  position?: "sticky" | "static";
+  className?: string;
+  navClassName?: string;
+  /** Pass a link only when its target exists on the page, or it moves nowhere. */
+  skipLinks?: readonly SkipLinkTarget[];
+  /** Route controls after the navigation, such as the Explorer search. */
+  actions?: ReactNode;
+  onBrandClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+};
+
+/**
+ * Primary research navigation shared by every route except Not Found. It
+ * renders as a direct child of the page root, where pages measure it with
+ * ':scope > .site-header'.
+ */
+export function SiteHeader({
+  position = "sticky",
+  className,
+  navClassName,
+  skipLinks = DEFAULT_SKIP_LINKS,
+  actions,
+  onBrandClick,
+}: SiteHeaderProps) {
+  const headerClassName = ["site-header", position === "static" && "site-header--static", className]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <header className="site-header">
-      <SkipLink />
-      <Link className="site-brand" to={APP_ROUTES.landing}>
+    <header className={headerClassName}>
+      {skipLinks.map((link) => (
+        <SkipLink key={link.targetId} label={link.label} targetId={link.targetId} />
+      ))}
+      <Link className="site-brand" onClick={onBrandClick} to={APP_ROUTES.landing}>
         <span aria-hidden="true">UI</span>
         <strong>Interface Style Research</strong>
       </Link>
-      <SiteNav />
+      <SiteNav className={navClassName} />
+      {actions ? <div className="site-header-actions">{actions}</div> : null}
     </header>
   );
 }

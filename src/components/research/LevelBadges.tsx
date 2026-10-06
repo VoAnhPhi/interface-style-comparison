@@ -15,7 +15,7 @@ import {
   type ProductFitLevel,
 } from "../../domain/research";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
-
+import "../../styles/levels.css";
 
 type LevelDisplay = {
   icon: FontAwesomeIconName;
@@ -104,6 +104,30 @@ export function DimensionMeter({ level }: { level: DimensionLevel }) {
         ))}
       </span>
       <span className="cmp-dna-level">{DIMENSION_LEVEL_LABELS[level]}</span>
+    </span>
+  );
+}
+
+export type DiffStatus = "differs" | "same" | "not-comparable";
+
+const DIFF_DISPLAY: Record<DiffStatus, { icon: FontAwesomeIconName; word: string }> = {
+  differs: { icon: "code-branch", word: "Differs" },
+  same: { icon: "link", word: "Same" },
+  "not-comparable": { icon: "minus", word: "Not comparable" },
+};
+
+/**
+ * Whether the compared styles differ on one row: a glyph and a short word on
+ * screen, with the full status for assistive technology. It never ranks.
+ */
+export function DiffMarker({ status, detail }: { status: DiffStatus; detail: string }) {
+  const display = DIFF_DISPLAY[status];
+
+  return (
+    <span className={`cmp-diff cmp-diff--${status}`}>
+      <FontAwesomeIcon name={display.icon} size={12} />
+      <span aria-hidden="true">{display.word}</span>
+      <span className="visually-hidden">{detail}</span>
     </span>
   );
 }

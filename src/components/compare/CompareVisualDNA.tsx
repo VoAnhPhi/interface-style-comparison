@@ -1,6 +1,6 @@
 import { VISUAL_DNA_LABELS, type CompareResult } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
-import { DimensionMeter } from "./CompareLevel";
+import { DimensionMeter } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 

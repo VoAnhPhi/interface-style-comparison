@@ -730,73 +730,6 @@
 	font-size: inherit;
 }
 
-/* Levels: text plus a distinct glyph; color only reinforces */
-
-.cmp-level {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	width: fit-content;
-	min-height: 26px;
-	padding: 3px 10px 3px 8px;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--surface);
-	color: var(--cmp-ink-2);
-	font-size: 0.78rem;
-	font-weight: 750;
-	line-height: 1.2;
-	white-space: nowrap;
-}
-
-.cmp-level--strong {
-	border-color: color-mix(in srgb, var(--green) 40%, transparent);
-	background: var(--cmp-green-soft);
-	color: var(--cmp-green-ink);
-}
-
-.cmp-level--positive {
-	border-color: color-mix(in srgb, var(--green) 40%, transparent);
-	color: var(--cmp-green-ink);
-}
-
-.cmp-level--neutral {
-	background: var(--surface-soft);
-}
-
-.cmp-level--caution {
-	border-color: color-mix(in srgb, var(--orange) 45%, transparent);
-	background: var(--cmp-orange-soft);
-	color: var(--cmp-orange-ink);
-}
-
-.cmp-level--negative {
-	border-color: color-mix(in srgb, var(--red) 40%, transparent);
-	background: var(--cmp-red-soft);
-	color: var(--cmp-red-ink);
-}
-
-.cmp-level--missing {
-	border-style: dashed;
-	border-color: var(--soft);
-}
-
-.cmp-pips {
-	display: inline-flex;
-	gap: 2px;
-}
-
-.cmp-pips i {
-	width: 5px;
-	height: 11px;
-	border-radius: 2px;
-	background: var(--line);
-}
-
-.cmp-pips i.is-on {
-	background: var(--cmp-ink-2);
-}
-
 .cmp-tag {
 	display: inline-flex;
 	align-items: center;
@@ -1292,38 +1225,6 @@
 	font-size: 0.84rem;
 	font-weight: 650;
 	line-height: 1.35;
-}
-
-.cmp-dna-value {
-	display: inline-flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.cmp-dna-bar {
-	display: inline-grid;
-	grid-template-columns: repeat(5, 16px);
-	gap: 3px;
-}
-
-.cmp-dna-bar i {
-	height: 8px;
-	border-radius: 2px;
-	background: var(--line-soft);
-	box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.cmp-dna-bar i.is-on {
-	background: color-mix(in srgb, var(--accent) 72%, var(--text));
-	box-shadow: none;
-}
-
-.cmp-dna-level {
-	min-width: 62px;
-	color: var(--cmp-ink-2);
-	font-size: 0.8rem;
-	font-weight: 650;
-	line-height: 1.3;
 }
 
 .cmp-reason-list {

@@ -12,7 +12,7 @@ import {
 } from "../../domain/research";
 import { getMethodologyRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
-import { CriterionLevel, ProductFitBadge } from "./CompareLevel";
+import { CriterionLevel, ProductFitBadge } from "../research/LevelBadges";
 import { formatStyleName } from "./compareLabels";
 import { CompareSectionHeading } from "./CompareSectionHeading";
 import { usePublishedHeight } from "../usePublishedHeight";
