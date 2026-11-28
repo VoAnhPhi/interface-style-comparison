@@ -22,7 +22,7 @@
 	width: 100%;
 	max-width: calc(var(--site-content-max) + 2 * var(--cmp-gutter));
 	margin: 0 auto;
-	padding: clamp(28px, 4vw, 52px) var(--cmp-gutter) 80px;
+	padding: var(--site-page-top) var(--cmp-gutter) 80px;
 }
 
 .cmp-page :is(a, button, select, summary):focus-visible,

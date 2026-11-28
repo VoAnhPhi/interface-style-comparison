@@ -114,7 +114,7 @@
 .methodology-hero {
 	display: grid;
 	gap: 28px;
-	padding-block: clamp(32px, 6vw, 72px) clamp(28px, 4vw, 48px);
+	padding-block: var(--site-page-top) clamp(28px, 4vw, 48px);
 }
 
 @media (min-width: 1024px) {
