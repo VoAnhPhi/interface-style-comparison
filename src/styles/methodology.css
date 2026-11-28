@@ -1432,3 +1432,11 @@
 		left: -10px;
 	}
 }
+
+/* Short landscape screens: the header scrolls away, so it and the contents bar
+   do not hold a third of the height. Its published height drops to 0 with it. */
+@media (max-height: 500px) {
+	.methodology-page > .site-header {
+		position: static;
+	}
+}

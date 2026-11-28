@@ -2318,3 +2318,11 @@
 		display: none;
 	}
 }
+
+/* Short landscape screens: the header scrolls away, so it and the section bar
+   do not hold a third of the height. Its published height drops to 0 with it. */
+@media (max-height: 500px) {
+	.evo-page > .site-header {
+		position: static;
+	}
+}

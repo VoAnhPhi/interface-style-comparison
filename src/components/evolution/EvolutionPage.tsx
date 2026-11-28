@@ -112,7 +112,7 @@ export default function EvolutionPage() {
 
   // Anchors land below the real sticky chrome: the header wraps onto two rows on
   // phones, and the section bar sticks under it at every width.
-  usePublishedHeight(pageRef, ":scope > .site-header", "--evo-header-height");
+  usePublishedHeight(pageRef, ":scope > .site-header", "--evo-header-height", { pinnedOnly: true });
   usePublishedHeight(pageRef, ".evo-section-nav", "--evo-section-nav-height");
   useEvolutionMotion(pageRef);
 

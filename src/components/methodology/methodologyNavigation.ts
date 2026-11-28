@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
   type RefObject,
 } from "react";
+import { pinnedHeight } from "../usePublishedHeight";
 import { useLocation, useNavigationType } from "react-router";
 import { decodeHashId } from "../../routing/hash";
 import { IN_PAGE_TARGET_ATTRIBUTE, revealInPageTarget } from "../../routing/revealInPageTarget";
@@ -85,7 +86,8 @@ export function useStickyChrome(
     const tocBar = tocBarRef.current;
 
     const measure = () => {
-      const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 0;
+      // Short landscape screens unpin the header; it then scrolls away and offsets nothing.
+      const headerHeight = header ? Math.round(pinnedHeight(header)) : 0;
       const tocBarHeight = tocBar ? Math.round(tocBar.getBoundingClientRect().height) : 0;
       const viewportHeight = window.innerHeight;
 
