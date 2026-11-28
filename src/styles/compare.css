@@ -964,6 +964,10 @@ a.cmp-pill:hover {
 }
 
 .cmp-criterion-link {
+	/* A row header, not a link inside a sentence: it keeps the 24px target floor. */
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
 	color: var(--text);
 	font-size: 0.95rem;
 	font-weight: 750;
