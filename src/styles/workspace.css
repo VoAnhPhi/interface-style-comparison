@@ -110,9 +110,10 @@
 	outline-offset: 2px;
 }
 
-/* Down to 921px the header stays one row (the dossier tabs stick below it):
-   the brand and the four links keep the width they have on every route and the search takes the rest. */
-@media (min-width: 921px) and (max-width: 1100px) {
+/* Down to 721px the header stays one row: the brand and the four links keep the
+   width they have on every route and the search takes the rest, which is too
+   narrow for the shortcut hint. Below 641px the search shrinks to its icon. */
+@media (max-width: 1100px) {
 	.search-trigger kbd {
 		display: none;
 	}
