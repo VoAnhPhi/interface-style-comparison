@@ -234,13 +234,20 @@
   display: flex;
   gap: 20px;
   /* Room for the cards' focus ring, which the scroll box would otherwise clip. */
-  padding: 6px var(--landing-inset) 28px;
+  padding: 6px var(--landing-inset) 12px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-padding-inline: var(--landing-inset);
   scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  /* The list runs edge to edge so cards peek past the content frame, and a native
+     scrollbar would run edge to edge with it. Previous and Next, snap, touch
+     swipe, and Tab through the cards already move the strip. */
+  scrollbar-width: none;
   list-style: none;
+}
+
+.landing-strip-list::-webkit-scrollbar {
+  display: none;
 }
 
 .landing-strip-list > li {
@@ -396,7 +403,7 @@
     gap: 12px;
   }
 
-  /* The strip list already ends with 28px of room for focus rings and its scrollbar. */
+  /* The strip list already ends with 12px of room for the cards' focus rings. */
   .landing-facts {
     margin: 40px var(--landing-inset) 56px;
   }
