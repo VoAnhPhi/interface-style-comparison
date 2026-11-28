@@ -27,7 +27,11 @@ import { CompareSetup } from "./CompareSetup";
 import { CompareSpecimens } from "./CompareSpecimens";
 import { CompareVisualDNA } from "./CompareVisualDNA";
 import { usePublishedHeight } from "../usePublishedHeight";
+import { useRevealFocusBelowChrome } from "../useRevealFocusBelowChrome";
 import "../../styles/compare.css";
+
+/** Sticky chrome that keyboard focus must never rest under: the site header and the criteria matrix header row. */
+const PINNED_CHROME = [".cmp-page > .site-header", ".cmp-matrix thead"] as const;
 
 const STYLES_BY_SLUG: ReadonlyMap<string, ResearchStyle> = new Map(
   normalizedResearchStyles.map((style) => [style.slug, style]),
@@ -144,6 +148,7 @@ export default function ComparePage() {
 
   useDocumentTitle("Compare");
   usePublishedHeight(pageRef, ":scope > .site-header", "--cmp-header-height");
+  useRevealFocusBelowChrome(pageRef, PINNED_CHROME);
 
   // A deep link to a section lands on it once the comparison has rendered. Back and
   // forward do not scroll here: the browser's history restoration decides.
