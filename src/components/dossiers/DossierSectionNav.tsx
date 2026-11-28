@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { useStripScroll } from "../useStripScroll";
 import type { SectionLink } from "./dossierSections";
 import { getPinnedOffset, scrollToDossierSection } from "./dossierSectionScroll";
 
@@ -13,6 +15,9 @@ const SCROLL_KEYS: ReadonlySet<string> = new Set(["ArrowDown", "ArrowUp", "PageD
 export function DossierSectionNav({ links }: { links: SectionLink[] }) {
   const [activeId, setActiveId] = useState(links[0]?.id ?? "");
   const navRef = useRef<HTMLElement>(null);
+  // The links scroll sideways inside this track; the nav around it stays put and holds the step buttons.
+  const trackRef = useRef<HTMLDivElement>(null);
+  const { atStart, atEnd, scrollByPage } = useStripScroll(trackRef);
   // A clicked section stays marked while the page scrolls to it, even where the
   // page ends before that section can reach the top.
   const clickedIdRef = useRef<string | null>(null);
@@ -104,9 +109,9 @@ export function DossierSectionNav({ links }: { links: SectionLink[] }) {
   }, [links]);
 
   // Keep the marked link visible inside the nav's own horizontal scroller. Only
-  // the nav scrolls: the page position and the keyboard focus start stay put.
+  // the track scrolls: the page position and the keyboard focus start stay put.
   useEffect(() => {
-    const nav = navRef.current;
+    const nav = trackRef.current;
     const active = nav?.querySelector<HTMLElement>('[aria-current="true"]');
     if (!nav || !active) return;
 
@@ -149,21 +154,48 @@ export function DossierSectionNav({ links }: { links: SectionLink[] }) {
     setActiveId(id);
   };
 
+  // The step buttons are a pointer aid only: with a mouse wheel the track does
+  // not scroll sideways, so without them the sections past the right edge read
+  // as missing. Keyboard users reach every link with Tab, and the browser
+  // scrolls a focused link into view, so the buttons stay out of the Tab order
+  // and the accessibility tree, and a press does not take focus.
+  const stepButton = (direction: -1 | 1) => (
+    <button
+      aria-hidden="true"
+      className={`dossier-tabs-step ${direction < 0 ? "is-previous" : "is-next"}`}
+      hidden={direction < 0 ? atStart : atEnd}
+      onClick={() => scrollByPage(direction)}
+      onMouseDown={(event) => event.preventDefault()}
+      tabIndex={-1}
+      type="button"
+    >
+      <FontAwesomeIcon name={direction < 0 ? "arrow-left" : "arrow-right"} />
+    </button>
+  );
+
   return (
-    <nav aria-label="Dossier sections" className="dossier-tabs" ref={navRef}>
-      <ol>
-        {links.map((link) => (
-          <li key={link.id}>
-            <a
-              aria-current={activeId === link.id ? "true" : undefined}
-              href={`#${link.id}`}
-              onClick={(event) => handleClick(event, link.id)}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))}
-      </ol>
+    <nav
+      aria-label="Dossier sections"
+      className={`dossier-tabs${atStart ? "" : " has-previous"}${atEnd ? "" : " has-next"}`}
+      ref={navRef}
+    >
+      {stepButton(-1)}
+      <div className="dossier-tabs-track" ref={trackRef}>
+        <ol>
+          {links.map((link) => (
+            <li key={link.id}>
+              <a
+                aria-current={activeId === link.id ? "true" : undefined}
+                href={`#${link.id}`}
+                onClick={(event) => handleClick(event, link.id)}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+      {stepButton(1)}
     </nav>
   );
 }

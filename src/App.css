@@ -1003,18 +1003,86 @@
 	margin-left: -34px;
 	margin-right: -34px;
 	margin-top: 22px;
-	overflow-x: auto;
 	border-bottom: 1px solid var(--dossier-line, var(--line));
 	background: var(--dossier-bg, var(--surface));
 	box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
-	padding: 0 34px;
-	scrollbar-width: none;
-	-webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
-	mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
 }
 
-.dossier-tabs::-webkit-scrollbar {
+.dossier-tabs-track {
+	/* Links are hidden over the clear width at each edge, then fade in until the fade width. */
+	--dossier-tabs-clear-start: 0px;
+	--dossier-tabs-clear-end: 0px;
+	--dossier-tabs-fade-start: 20px;
+	--dossier-tabs-fade-end: 20px;
+	--dossier-tabs-mask: linear-gradient(
+		90deg,
+		transparent var(--dossier-tabs-clear-start),
+		#000 var(--dossier-tabs-fade-start),
+		#000 calc(100% - var(--dossier-tabs-fade-end)),
+		transparent calc(100% - var(--dossier-tabs-clear-end))
+	);
+	overflow-x: auto;
+	padding: 0 34px;
+	scrollbar-width: none;
+	-webkit-mask-image: var(--dossier-tabs-mask);
+	mask-image: var(--dossier-tabs-mask);
+}
+
+.dossier-tabs-track::-webkit-scrollbar {
 	display: none;
+}
+
+/* Previous and Next show only for a mouse, and only while links remain past
+   that edge, so a cut-off row never reads as complete. Touch screens scroll
+   the row with a swipe and keep the full width for links. */
+.dossier-tabs-step {
+	position: absolute;
+	top: 50%;
+	z-index: 1;
+	display: none;
+	width: 28px;
+	height: 28px;
+	place-items: center;
+	padding: 0;
+	border: 1px solid var(--dossier-line, var(--line));
+	border-radius: 999px;
+	/* The bar's own surface, so the button matches every style's tab bar. */
+	background: inherit;
+	box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+	color: var(--dossier-ink, var(--text));
+	font-size: 0.75rem;
+	transform: translateY(-50%);
+}
+
+.dossier-tabs-step.is-previous {
+	left: 3px;
+}
+
+.dossier-tabs-step.is-next {
+	right: 3px;
+}
+
+.dossier-tabs-step:hover {
+	border-color: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
+	color: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.dossier-tabs-step:not([hidden]) {
+		display: grid;
+	}
+
+	/* Links fade out before they reach a button instead of running under it:
+	   nothing shows under the button (3px inset + 28px), then a fade. */
+	.dossier-tabs.has-previous .dossier-tabs-track {
+		--dossier-tabs-clear-start: 32px;
+		--dossier-tabs-fade-start: 88px;
+	}
+
+	.dossier-tabs.has-next .dossier-tabs-track {
+		--dossier-tabs-clear-end: 32px;
+		--dossier-tabs-fade-end: 88px;
+	}
 }
 
 .dossier-tabs ol {
@@ -8504,7 +8572,9 @@
 		width: calc(100% + 32px);
 		margin-left: -16px;
 		margin-right: -16px;
-		overflow-x: auto;
+	}
+
+	.dossier-tabs-track {
 		padding: 0 16px;
 	}
 

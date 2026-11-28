@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { StyleCard } from "../research/StyleCard";
 import type { GalleryStyle } from "../research/galleryStyles";
-import { useStripScroll } from "./useStripScroll";
+import { useStripScroll } from "../useStripScroll";
 
 type LandingStyleStripProps = {
   styles: readonly GalleryStyle[];

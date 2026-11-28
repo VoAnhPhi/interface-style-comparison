@@ -427,9 +427,9 @@
 }
 
 @media (max-width: 640px) {
-	.dossier-tabs {
-		-webkit-mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent);
-		mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 16px), transparent);
+	.dossier-tabs-track {
+		--dossier-tabs-fade-start: 10px;
+		--dossier-tabs-fade-end: 16px;
 	}
 
 	.dossier-tabs ol {
