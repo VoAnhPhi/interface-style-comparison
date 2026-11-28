@@ -65,7 +65,6 @@ export function LandingStyleStrip({ styles }: LandingStyleStripProps) {
               image={style.image}
               label={style.label}
               name={style.name}
-              objectPosition={style.objectPosition}
             />
           </li>
         ))}

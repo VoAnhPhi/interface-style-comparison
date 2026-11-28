@@ -116,7 +116,6 @@ export function StyleGallery({
                 label={style.label}
                 loading={index < 4 ? "eager" : "lazy"}
                 name={style.name}
-                objectPosition={style.objectPosition}
               />
             </li>
           ))}

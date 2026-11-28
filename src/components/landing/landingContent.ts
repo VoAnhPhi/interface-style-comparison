@@ -1,5 +1,5 @@
 import type { ProductType, StyleId } from "../../domain/research";
-import { STYLE_IMAGES, type StyleImage } from "../research/styleImagery";
+import { image, type StyleImage } from "../research/styleImagery";
 
 export type HeroImage = StyleImage & { styleId: StyleId };
 
@@ -9,7 +9,10 @@ export type HeroImage = StyleImage & { styleId: StyleId };
  * gradients upscale cleanly. The caption names it so it reads as an example,
  * not a recommendation.
  */
-export const HERO_IMAGE: HeroImage = { ...STYLE_IMAGES.claymorphism, styleId: "claymorphism" };
+export const HERO_IMAGE: HeroImage = {
+  ...image("/style-assets/clay/clay-soft-3d-object-bloom.webp", 1536, 1024),
+  styleId: "claymorphism",
+};
 
 /** The "Compare styles" link opens a populated comparison in one concrete product context. */
 export const LANDING_COMPARISON: { styles: readonly StyleId[]; context: ProductType } = {

@@ -294,23 +294,133 @@
       "retrievalDate": "2026-07-19"
     },
     {
-      "id": "neumorphism-control-panel-capture",
-      "styleId": "neumorphism",
+      "id": "modern-saas-renderer-thumbnail",
+      "styleId": "modern-saas",
       "kind": "project-renderer-capture",
       "status": "available",
-      "source": "Screenshot of this project's own Neumorphism renderer (/styles/neumorphism, the control panel in .neumorph-hero at 2x), cropped to 4:3. It contains no third-party product UI.",
-      "localPath": "public/style-assets/neumorphism/neumorphism-control-panel-capture.webp",
-      "dimensions": "660x495",
+      "source": "Capture of this project's own modern-saas dossier renderer (/styles/modern-saas, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/modern-saas.webp",
+      "dimensions": "800x600",
       "retrievalDate": "2026-10-07"
     },
     {
-      "id": "skeuomorphism-signal-desk-capture",
+      "id": "minimal-clean-renderer-thumbnail",
+      "styleId": "minimal-clean",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own minimal-clean dossier renderer (/styles/minimal-clean, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/minimal-clean.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "enterprise-admin-renderer-thumbnail",
+      "styleId": "enterprise-admin",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own enterprise-admin dossier renderer (/styles/enterprise-admin, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/enterprise-admin.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "editorial-portfolio-renderer-thumbnail",
+      "styleId": "editorial-portfolio",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own editorial-portfolio dossier renderer (/styles/editorial-portfolio, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/editorial-portfolio.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "glassmorphism-renderer-thumbnail",
+      "styleId": "glassmorphism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own glassmorphism dossier renderer (/styles/glassmorphism, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/glassmorphism.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "neo-brutalism-renderer-thumbnail",
+      "styleId": "neo-brutalism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own neo-brutalism dossier renderer (/styles/neo-brutalism, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/neo-brutalism.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "material-fluent-renderer-thumbnail",
+      "styleId": "material-fluent",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own material-fluent dossier renderer (/styles/material-fluent, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/material-fluent.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "neumorphism-renderer-thumbnail",
+      "styleId": "neumorphism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own neumorphism dossier renderer (/styles/neumorphism, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/neumorphism.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "flat-design-renderer-thumbnail",
+      "styleId": "flat-design",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own flat-design dossier renderer (/styles/flat-design, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/flat-design.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "skeuomorphism-renderer-thumbnail",
       "styleId": "skeuomorphism",
       "kind": "project-renderer-capture",
       "status": "available",
-      "source": "Screenshot of this project's own Skeuomorphism Signal Desk renderer (/styles/skeuomorphism, .skeuo-console-grid at 2x), cropped to 4:3. It contains no third-party product UI.",
-      "localPath": "public/style-assets/skeuomorphic/skeuomorphism-signal-desk-capture.webp",
-      "dimensions": "1324x993",
+      "source": "Capture of this project's own skeuomorphism dossier renderer (/styles/skeuomorphism, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/skeuomorphism.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "claymorphism-renderer-thumbnail",
+      "styleId": "claymorphism",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own claymorphism dossier renderer (/styles/claymorphism, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/claymorphism.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "dark-futuristic-renderer-thumbnail",
+      "styleId": "dark-futuristic",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own dark-futuristic dossier renderer (/styles/dark-futuristic, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/dark-futuristic.webp",
+      "dimensions": "800x600",
+      "retrievalDate": "2026-10-07"
+    },
+    {
+      "id": "web20-gloss-renderer-thumbnail",
+      "styleId": "web20-gloss",
+      "kind": "project-renderer-capture",
+      "status": "available",
+      "source": "Capture of this project's own web20-gloss dossier renderer (/styles/web20-gloss, first scene under Visual reference) at a 1920px viewport, 4:3, made by scripts/capture-style-thumbnails.mjs. Any photo inside the scene keeps the licence of its own manifest entry.",
+      "localPath": "public/style-assets/thumbnails/web20-gloss.webp",
+      "dimensions": "800x600",
       "retrievalDate": "2026-10-07"
     }
   ]

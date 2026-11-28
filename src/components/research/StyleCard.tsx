@@ -8,7 +8,6 @@ type StyleCardProps = {
   label: string;
   image: StyleImage;
   loading?: "lazy" | "eager";
-  objectPosition?: string;
 };
 
 /**
@@ -16,7 +15,7 @@ type StyleCardProps = {
  * The image is decorative (the name is in the link), and its intrinsic size
  * reserves the box before it loads.
  */
-export function StyleCard({ href, name, label, image, loading = "lazy", objectPosition }: StyleCardProps) {
+export function StyleCard({ href, name, label, image, loading = "lazy" }: StyleCardProps) {
   return (
     <Link className="style-card" to={href}>
       <span className="style-card-media">
@@ -26,7 +25,6 @@ export function StyleCard({ href, name, label, image, loading = "lazy", objectPo
           height={image.height}
           loading={loading}
           src={image.src}
-          style={objectPosition ? { objectPosition } : undefined}
           width={image.width}
         />
       </span>
