@@ -493,7 +493,7 @@
 	border-radius: 999px;
 	color: var(--muted);
 	font-family: var(--font-inter), sans-serif;
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
@@ -722,7 +722,7 @@
 
 .evo-period-approx {
 	font-family: var(--font-inter), sans-serif;
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 600;
 }
 
@@ -916,7 +916,7 @@
 .evo-transition h4 {
 	margin: 0 0 10px;
 	color: var(--muted);
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
@@ -1181,7 +1181,7 @@
 
 .evo-route-label {
 	color: var(--evo-muted-strong);
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -1357,7 +1357,7 @@
 	background: var(--surface-soft);
 	color: var(--evo-muted-strong);
 	font-family: var(--evo-mono);
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0;
 }
@@ -1500,7 +1500,7 @@
 
 .evo-map-meta {
 	color: var(--muted);
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	line-height: 1.35;
 }
 
@@ -1818,7 +1818,7 @@
 
 .evo-composition-role {
 	color: var(--evo-muted-strong);
-	font-size: 0.6875rem;
+	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;

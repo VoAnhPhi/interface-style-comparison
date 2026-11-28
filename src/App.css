@@ -118,7 +118,7 @@
 	background: #f8fafc;
 	box-shadow: 0 1px 0 #dbe2ec;
 	color: var(--muted);
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	font-weight: 760;
 	line-height: 1;
 	padding: 5px 7px;
@@ -874,7 +874,7 @@
 	background: #ffffff;
 	color: #334155;
 	padding: 7px 10px;
-	font-size: 0.74rem;
+	font-size: 0.75rem;
 	font-weight: 760;
 	line-height: 1;
 }
@@ -916,7 +916,7 @@
 .normalized-section-index {
 	display: block;
 	color: var(--dossier-accent-text, var(--dossier-accent, var(--accent)));
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	font-weight: 850;
 	letter-spacing: 0.08em;
 	line-height: 1.2;
@@ -925,7 +925,7 @@
 
 .normalized-section-index {
 	font-family: var(--font-mono);
-	font-size: 0.65rem;
+	font-size: 0.75rem;
 }
 
 .normalized-section {

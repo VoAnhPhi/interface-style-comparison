@@ -241,7 +241,7 @@
 	display: block;
 	margin-top: 10px;
 	color: var(--dossier-muted, var(--muted));
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 }
 
 .normalized-section-cta {
