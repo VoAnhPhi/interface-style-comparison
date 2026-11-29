@@ -2,10 +2,12 @@
 
 ## Status
 
-Proposed on 2026-10-04 (`S3-FND-001`). This file defines the matching
-contract only. `S3-FND-002` (the `/finder` UI) stays deferred until a human
-reviewer approves these rules, the Compare reasoning, and the research-reviewed
-style records. Nothing in this file is implemented in `src/` yet, apart from
+Proposed on 2026-10-04 (`S3-FND-001`); the owner answered its open questions
+on 2026-11-28 (see "Owner decisions" below). This file defines the matching
+contract only. The four extended criteria were researched on 2026-11-28
+(`S3-RES-003`, `US-021`). `S3-FND-002` (the `/finder` UI) stays deferred until
+the research-reviewed style records, extended evaluations included, are
+approved (`S3-RES-002`). Nothing in this file is implemented in `src/` yet, apart from
 the reserved vocabularies `RiskType`, `RiskSeverity`, and `RecommendationLevel`
 in `src/domain/research/vocabulary.ts`.
 
@@ -52,7 +54,7 @@ them.
 | Visual impact | `visual-expression` evaluation and Visual DNA `decoration` |
 | Scalability | `scalability` evaluation |
 | Fast implementation | `implementation-complexity` evaluation (lower cost reads as better) |
-| Long-term maintainability | Deferred criterion `maintainability`. Until it is evaluated, read `scalability` plus `implementation-complexity` and label the result as a proxy. |
+| Long-term maintainability | `maintainability` evaluation (researched in `S3-RES-003` before Finder ships; no proxy) |
 
 ### Step 4 - Constraints (optional, multi-choice)
 
@@ -60,7 +62,7 @@ them.
 | --- | --- | --- |
 | Accessibility-critical | `accessibility`, severity `critical` | `accessibility` at `requires-care` or `weak`; Visual DNA `contrast-dependency` at `high` or `very-high` |
 | Data-heavy | `usability`, severity `high` | `information-density` at `requires-care` or `weak`; Visual DNA `density` at `very-low` or `low` |
-| Low-end devices | `performance`, severity `high` | Deferred `performance-risk`; proxy: Visual DNA `surface-complexity` or `motion` at `very-high` |
+| Low-end devices | `performance`, severity `high` | `performance-risk` evaluation at a high level (researched in `S3-RES-003`; no proxy) |
 | Complex responsive requirements | `responsive`, severity `medium` | `implementation-complexity` at `high` or `very-high` |
 | Strict brand guidelines | `visual-noise`, severity `medium` | Visual DNA `decoration` at `very-high` (the style's own identity competes with the brand) |
 | Small development team | `maintainability`, severity `high` | `implementation-complexity` at `high` or `very-high` |
@@ -164,15 +166,16 @@ surfaces can work). The exact levels follow the records at evaluation time.
 - constraint penalties change the ordering in the documented direction;
 - the SPEC3 section 60 scenario orders Enterprise / Admin above Glassmorphism.
 
-## Open questions for the human reviewer
+## Owner decisions (2026-11-28)
 
-1. Are the weights acceptable as a first internal ordering, or should
-   product-context fit dominate more strongly?
-2. Should `use-selectively` styles appear in the main list or only in a
-   "selective surfaces" group?
-3. Should Finder wait until the four deferred criteria
-   (`maintainability`, `performance-risk`, `responsive-adaptability`,
-   `brand-distinctiveness`) are evaluated, instead of using proxies?
+1. Weights: the weights above are accepted as the first internal ordering.
+2. `use-selectively` styles never appear in the main list. They form a
+   separate group below it, labelled along the lines of "Works on selected
+   surfaces" (the owner's wording: "Có thể dùng cho một vài vùng"), and each
+   one names the surfaces it suits.
+3. Finder waits until the four deferred criteria (`maintainability`,
+   `performance-risk`, `responsive-adaptability`, `brand-distinctiveness`) are
+   researched for all 13 styles (`S3-RES-003`); it ships with no proxies.
 
 ## Related
 

@@ -1,7 +1,7 @@
 # Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-10-07 (US-019 declutter pass)
+Implementation update: 2026-11-28 (US-020 UX review fixes)
 
 ## Executive Status
 
@@ -20,17 +20,31 @@ filterable gallery, and added an AI domain contract with no UI and no network.
 Its open owner decisions are listed in
 `docs/stories/US-019-declutter-gallery-landing-ai-readiness.md`.
 
+US-021 (2026-11-28) researched the four extended criteria (maintainability,
+performance risk, responsive adaptability, brand distinctiveness) for all 13
+styles: 52 evaluations with 58 new sources, shown in each dossier's
+Evaluation section and defined on Methodology. They await human approval
+with `S3-RES-002`.
+
+US-020 (2026-11-28) fixed the seven defects of a browser review of every
+route plus two the end-to-end suite surfaced: style cards show captures of
+their own renderers, no route scrolls sideways from 320 to 1440px, the
+dossier tabs gain mouse-only Previous and Next buttons, interface text is at
+least 12px outside renderers, short landscape screens unpin the header on
+Evolution and Methodology, and keyboard focus never rests under the sticky
+chrome on Compare. Everything through `29bf9ba5` is on `origin/developer`.
+
 | Area | Current state | Remaining gap |
 | --- | --- | --- |
-| Landing | `/` is a style gallery: a full-bleed Claymorphism hero with one CTA, a scroll-snap strip of all 13 styles linking to `/styles/:slug`, and a facts row linking to Compare, Evolution, and Methodology; no GSAP | Hero image and editorial strip image licences await the owner |
-| Explorer | `/styles` is a filterable gallery of style cards (no dossier until a style is chosen) with URL-backed search and facet filters in a command palette; catalog and gallery links keep the Explorer query string | Sorting stays future scope (SPEC3 section 22) |
-| Dossier | `/styles/:slug` shows nine normalized sections summary-first: level rows and short summaries stay visible, reasons and evidence open in disclosures; a sticky section navigation (12 links), cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | Research records await human approval |
+| Landing | `/` is a style gallery: a full-bleed Claymorphism hero with one CTA, a scroll-snap strip of all 13 styles linking to `/styles/:slug` (Previous and Next, no native scrollbar), and a facts row linking to Compare, Evolution, and Methodology; no GSAP | None (the owner accepted the image licences as they stand on 2026-11-28) |
+| Explorer | `/styles` is a filterable gallery of style cards (no dossier until a style is chosen); each card image is a capture of the style's own renderer from `scripts/capture-style-thumbnails.mjs`; URL-backed search and facet filters in a command palette; catalog and gallery links keep the Explorer query string | Sorting stays future scope (SPEC3 section 22) |
+| Dossier | `/styles/:slug` shows nine normalized sections summary-first (Evaluation holds ten criteria: six core, four extended): level rows and short summaries stay visible, reasons and evidence open in disclosures; a sticky section navigation (12 links; with a mouse, Previous and Next show while links remain past an edge), cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | Research records await human approval |
 | Decision guide | Reads normalized product fit and relationships; links to context-specific comparisons | None |
 | Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, a criteria matrix whose reasons open per row (Why) or all at once, Visual DNA, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered; the word budget (420) needs an owner decision on counting specimen text |
 | Evolution | `/evolution` with 14 movements, 13 transitions, a relationship map, a taxonomy guide, and 19 sources; detail sits in disclosures that open on a deep link; the section bar shows at every width | Dark Futuristic has no dated movement yet |
 | Methodology | `/methodology` publishes the research contract with stable anchors; definitions open from summary rows and a deep link opens its definition; live dataset status panel | Several definitions are project-authored and need human review |
 | AI readiness | `src/domain/ai` holds a provider-agnostic contract: deterministic grounding with citation ids, prompt contract, and answer validation with no scores or winners; ADR 0011 (local) keeps the provider open | No UI, no proxy, no network by design |
-| Finder | `FINDER_RULES.md` defines the matching contract | UI blocked until a human approves the rules and the research |
+| Finder | `FINDER_RULES.md` defines the matching contract; the owner approved the weights on 2026-11-28, put `use-selectively` styles in a separate group, and chose to research the four deferred criteria instead of using proxies | the four extended criteria are researched (`US-021`) | UI waits for `S3-RES-002` (research approval, extended evaluations included) |
 | Report | Not started | Blocked on the source report named in SPEC3 section 50 |
 | Analytics | `ANALYTICS_EVENTS.md` defines events and privacy constraints | No tracking by design |
 
@@ -112,7 +126,18 @@ The active Foundation story is `US-003`.
   with container queries (`.dossier-panel` is the `dossier` container), so the
   scenes no longer depend on viewport breakpoints alone.
 - `src/components/usePublishedHeight.ts` publishes measured sticky-chrome
-  heights as CSS variables for Compare and Evolution offsets.
+  heights as CSS variables for Compare and Evolution offsets; with
+  `pinnedOnly` it publishes 0 while the element is not sticky, and
+  `pinnedHeight()` does the same for the Methodology chrome. Below 500px of
+  height the site header of Evolution and Methodology is static.
+- `src/components/useStripScroll.ts` pages a horizontal scroller and reports
+  its ends (landing strip, dossier tabs);
+  `src/components/useRevealFocusBelowChrome.ts` scrolls keyboard focus out
+  from under sticky chrome on Compare, where Firefox would leave it covered.
+- Type and spacing floors: interface text outside renderer scenes and
+  specimens is at least `0.75rem` (12px), and every route heading starts at
+  `--site-page-top` below the header (`base.css`), except the dossier panel,
+  which keeps its even 30px padding.
 
 ## What Must Be Preserved
 
@@ -129,9 +154,16 @@ The active Foundation story is `US-003`.
 
 1. `S3-RES-002`: human approval of the 13 research-reviewed records, including
    the judgment calls flagged in `docs/stories/US-011-spec-3-research-review.md`.
-2. `S3-FND-002`: Finder UI after the rules and research are approved.
-3. `S3-RPT-001`: needs the source report.
-4. The extracted Font Awesome Pro kit under `vendor/` is tracked in a public
-   repository; removing it (and from history) is an owner decision.
-5. US-019 owner review: the twelve agent defaults in the story, the Compare
-   word budget, the editorial image licences, and the proposed new tests.
+2. Done 2026-11-28: `S3-RES-003` researched the four extended criteria for
+   all 13 styles (`US-021`); its judgment calls join the `S3-RES-002` review,
+   and the dossier word budget needs an owner decision (see `US-021`).
+3. `S3-FND-002`: Finder UI after `S3-RES-002`.
+4. `S3-RPT-001`: needs the source report.
+5. Closed 2026-11-28: the owner accepts the Font Awesome Pro kit under
+   `vendor/`, the 51 Pro Light SVGs, and the editorial photos with an
+   "Unknown" licence in the public repository; no action is planned.
+6. US-019: the owner approved the twelve agent defaults on 2026-11-28. Still
+   open: the Compare word budget (exclude about 185 words of specimen text,
+   or raise the target to about 560).
+7. Proposed tests in `PROPOSED_TESTS.md`, US-020's 5-8 included: deferred by
+   the owner on 2026-11-28.

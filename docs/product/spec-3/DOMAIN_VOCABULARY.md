@@ -237,8 +237,13 @@ The six required initial criteria are:
 5. `information-density`;
 6. `visual-expression`.
 
-The remaining four criteria are deferred until the core model is applied
-consistently.
+The remaining four criteria (`maintainability`, `performance-risk`,
+`responsive-adaptability`, `brand-distinctiveness`) are the extended criteria,
+researched for every style on 2026-11-28 (`S3-RES-003`) and stored in each
+record's `extendedEvaluations`. `performance-risk` uses the complexity scale
+(low to very high, higher means more risk), like `implementation-complexity`;
+the other three use the evaluation levels. Compare's matrix keeps the six core
+criteria.
 
 ## 9. Visual DNA
 
