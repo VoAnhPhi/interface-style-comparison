@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const SOURCE_IDS = {
   aqua: "web20-gloss-apple-aqua-2000",
   aeroGlass: "web20-gloss-msdn-aero-glass-2007",
@@ -407,6 +418,99 @@ export const web20GlossResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "requires-care",
+      reason: "A gel control can be written as one gradient, highlight, and shadow recipe recolored from tokens, but each state needs its own variant, the period imagery of skies, grass, aurorae, lens flares, and bokeh is an asset set to produce and match, and translucent chrome needs an opaque fallback. Aero's own glass had to track composition changes at runtime, and MSDN called deciding how a window looks with composition off the tricky part.",
+      strengths: [
+        "One gel recipe parameterized by color tokens can cover most controls",
+        "Aero's composition-off rendering is a documented precedent for an opaque fallback",
+      ],
+      risks: [
+        "Gloss states, highlight bands, and imagery multiply with each component",
+        "The period look dates quickly, so a long-lived product faces re-skins",
+      ],
+      conditions: [
+        "Build gloss from shared gradient and highlight tokens, never per-control images",
+        "Limit imagery to a small art-directed set and pair translucent chrome with an opaque fallback",
+      ],
+      evidence: [
+        "web20-gloss-msdn-aero-glass-2007",
+        "web20-gloss-wikipedia-frutiger-aero",
+        "web20-gloss-nngroup-flat-design",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "Every gel control stacks multi-stop gradients, a highlight band, and inset and outer shadows, and the period look adds translucency over nature imagery; Aero-era glass needed capable graphics hardware, ran opaque when composition was off, and was documented as taxing on the GPU if overdone.",
+      strengths: [
+        "Gradients and highlights are static and can be drawn in CSS without image files",
+        "The period precedent already shows an opaque fallback that keeps the look recognizable",
+      ],
+      risks: [
+        "Stacked blurred shadows and translucent layers on every control add paint work",
+        "Raster scenes, bokeh, and nature imagery add load weight",
+      ],
+      conditions: [
+        "Keep translucency to a few panels and draw gloss with CSS gradients rather than images",
+        "Serve backdrop scenes as compressed, responsive images and provide an opaque variant",
+      ],
+      evidence: [
+        "web20-gloss-msdn-aero-glass-2007",
+        "web20-gloss-webdev-paint-complexity",
+        "web20-gloss-webdev-image-performance",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "requires-care",
+      reason: "Gel controls rebuilt from gradients and radius scale across breakpoints and read as pressable on touch, and glossy icons did reach the first phones of the era. The period look, though, was composed for desktop windows and pointer hover: Aero drew glass in the window frame, turned it off on maximized windows, and made apps recompute glass regions on every resize, while hover shine has no equivalent where the primary input cannot hover.",
+      strengths: [
+        "Large, clearly bounded gel buttons read as pressable on touch screens",
+        "CSS gradients and radius scale without fixed images",
+      ],
+      risks: [
+        "Hover glow and shine states disappear on touch devices",
+        "Wide photographic scenes and glossy tiles crowd or crop badly on narrow screens",
+      ],
+      conditions: [
+        "Rebuild gloss in CSS rather than sliced images, and give every hover state a pressed state",
+        "Art-direct scene imagery for narrow layouts and keep text off its busiest parts",
+      ],
+      evidence: [
+        "web20-gloss-msdn-aero-glass-2007",
+        "web20-gloss-mdn-hover",
+        "web20-gloss-wikipedia-frutiger-aero",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "requires-care",
+      reason: "Gloss is rare in current product UI and recognized at once, but the recognition belongs to an era and to platform chrome: Apple introduced Aqua's luminous, semi-transparent elements as its own interface, Windows Aero spread the look, and the 2023 revival turned it into a shared internet nostalgia aesthetic. Its aqua and green palette and nature motifs are fixed, leaving little room for a brand's own colors, so it reads as period pastiche unless the brand has a reason to own it.",
+      strengths: [
+        "Stands out sharply against flat and minimal competitors",
+        "Strong nostalgic recall suits campaigns aimed at people who grew up with the look",
+      ],
+      risks: [
+        "Users recognize the era, not the product",
+        "A fixed palette and motif set leaves little space for brand colors",
+      ],
+      conditions: [
+        "Use it for bounded campaigns or products with a genuine link to the period",
+        "Adapt the gloss to the brand palette and keep brand type and logo prominent",
+      ],
+      evidence: [
+        "web20-gloss-wikipedia-frutiger-aero",
+        "web20-gloss-apple-aqua-2000",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -517,6 +621,51 @@ export const web20GlossResearchStyle = {
       ],
       review,
     },
+    {
+      id: "web20-gloss-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than a plain box.",
+      limitations: [
+        "Does not discuss gradients or highlight bands.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-webdev-image-performance",
+      title: "Image performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/image-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module stating that images are often the heaviest and most prevalent resource on the web, and covering modern formats, responsive images, and lazy loading.",
+      limitations: [
+        "General web guidance; it does not discuss period imagery.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-mdn-hover",
+      title: "hover CSS media feature",
+      type: "official-documentation",
+      url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/hover",
+      publisher: "MDN Web Docs",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Defines the hover media feature, which tests whether the primary input mechanism can hover, and notes that many mobile devices only emulate hover with an inconvenient long tap.",
+      limitations: [
+        "Documents a detection mechanism, not design guidance",
+        "Says nothing about Web 2.0 Gloss specifically",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -624,6 +773,57 @@ export const web20GlossResearchStyle = {
       interpretationNote: "Describes this project's demo implementation as read from its source; these values are not requirements of the historical style.",
       review,
     },
+    {
+      id: "web20-gloss-maint-aero-fallback",
+      statement: "The 2007 MSDN Magazine article says an application should not rely on checking composition once, must track composition-change messages to decide whether to render glass, and that the tricky part is deciding how the window should look when composition is disabled; it also advises using glass sparingly because it can tax the GPU.",
+      claimType: "documented-fact",
+      sourceIds: ["web20-gloss-msdn-aero-glass-2007"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-maint-pseudo-3d-heavy",
+      statement: "NN/g states that early pseudo-3D GUIs and Steve-Jobs-esque skeuomorphism often produced heavy, clunky interfaces.",
+      claimType: "documented-fact",
+      sourceIds: ["web20-gloss-nngroup-flat-design"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-aero-gpu-cost",
+      statement: "MSDN Magazine's 2007 Aero Glass article states that the glass effect needs hardware capable of running Aero, with more video memory and a Shader Model 2.0 card, advises using it sparingly because it can be taxing on the GPU, and shows windows rendering opaquely when composition is off; web.dev states that anything involving a blur takes longer to paint than a plain box.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "web20-gloss-msdn-aero-glass-2007",
+        "web20-gloss-webdev-paint-complexity",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-image-weight",
+      statement: "web.dev states that images are often the heaviest and most prevalent resource on the web, and recommends modern formats, responsive images, and lazy loading to send fewer bytes.",
+      claimType: "documented-fact",
+      sourceIds: ["web20-gloss-webdev-image-performance"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-aero-resize-maximize",
+      statement: "The 2007 MSDN Magazine article on Aero Glass notes that the glass effect is turned off on maximized windows and that an app extending glass into its client area must recompute the glass margins or region every time the window is resized.",
+      claimType: "documented-fact",
+      sourceIds: ["web20-gloss-msdn-aero-glass-2007"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "web20-gloss-hover-unavailable",
+      statement: "MDN documents that the hover media feature reports none when the primary input mechanism cannot hover or cannot conveniently hover, noting that many mobile devices emulate hovering only through an inconvenient long tap.",
+      claimType: "documented-fact",
+      sourceIds: ["web20-gloss-mdn-hover"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -663,9 +863,9 @@ export const web20GlossResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "web20-gloss",

@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const sourceId = {
@@ -356,6 +367,103 @@ export const modernSaasResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "strong",
+      reason: "A small set of semantic tokens for color, radius, spacing, and elevation can carry the look: Stripe's appearance variables restyle every component from a few values, Linear generates its themes from three variables instead of 98 hand-defined ones, and Atlassian pairs each raised surface with one shadow token. Gradients, tinted states, and per-section accents are the parts that drift without review.",
+      strengths: [
+        "Brand changes travel through a few variables such as a primary color, radius, and spacing unit",
+        "Paired surface and shadow tokens keep elevation consistent across components",
+      ],
+      risks: [
+        "Gradients and tinted secondary text are often hand-tuned per section and drift away from the token set",
+        "Each added theme multiplies the elevation and tint pairs that need review",
+      ],
+      conditions: [
+        "Express gradients, tints, and elevation as named tokens rather than per-component values",
+        "Generate light, dark, and high-contrast themes from the same base variables",
+      ],
+      evidence: [
+        "modern-saas-linear-redesign",
+        "modern-saas-stripe-appearance-api",
+        "modern-saas-fluent-design-tokens",
+        "modern-saas-atlassian-elevation",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "medium",
+      reason: "The signature effects are soft, blurred elevation shadows, gradients, a brand web font, and product screenshots: each is ordinary, but blurred shadows take longer to paint than flat boxes, web fonts delay text until they load, and large preview images are often the heaviest resource on the page.",
+      strengths: [
+        "Shadows sit only on raised and overlay surfaces, so most of the page paints as flat fills and borders",
+        "Nothing in the direction needs backdrop blur, video, or continuous animation",
+      ],
+      risks: [
+        "Stacked soft shadows on many cards add paint work on every scroll repaint, most visibly on mobile",
+        "Brand web fonts and full-width product screenshots add load weight and can shift layout as they arrive",
+      ],
+      conditions: [
+        "Limit shadows to raised and overlay surfaces and keep grouping to borders or spacing",
+        "Subset or limit web font files and serve product previews as responsive, modern-format images",
+      ],
+      evidence: [
+        "modern-saas-atlassian-elevation",
+        "modern-saas-webdev-paint-complexity",
+        "modern-saas-webdev-web-fonts",
+        "modern-saas-webdev-image-performance",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "strong",
+      reason: "Card sections, a standard component kit, and one primary action per view collapse to a single column without losing hierarchy, and token systems such as Geist document grid column and row counts per breakpoint. The cost sits in marketing compositions: wide product previews and side-by-side feature grids need a deliberate small-screen version rather than a shrunken desktop one.",
+      strengths: [
+        "Stacked cards and one primary action keep hierarchy when the grid collapses to one column",
+        "Token-driven spacing, radius, and elevation carry the look to narrow widths without new assets",
+      ],
+      risks: [
+        "Wide product screenshots shrink until their detail is unreadable on phones",
+        "Hover-only reveals on feature cards have no equivalent on touch screens",
+      ],
+      conditions: [
+        "Set column and row counts at every breakpoint instead of letting grids wrap freely",
+        "Crop or replace product previews for narrow layouts and test reflow at 320 CSS pixels",
+      ],
+      evidence: [
+        "modern-saas-geist-grid",
+        "modern-saas-wcag-reflow",
+        "modern-saas-vercel-geist",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "moderate",
+      reason: "The direction leaves real room for brand tokens: Stripe keeps each Element's layout fixed while colorPrimary, fontFamily, and borderRadius carry the site's identity, and Linear generates whole themes from a base color, an accent, and a contrast value. The cost is saturation: commentary on SaaS sites reports that almost every one now looks the same, and once polish is cheap to produce it no longer tells products apart, so identity has to come from the few tokens and the content placed on the shared anatomy.",
+      strengths: [
+        "Accent color, typeface, radius, and theme inputs carry identity without changing component anatomy",
+        "A consistently applied brand accent across product and marketing screens builds recognition over time",
+      ],
+      risks: [
+        "Shared hero, card, gradient, and screenshot patterns make sites in the category look interchangeable",
+        "Polish alone stops signalling quality when any team can generate sleek visuals quickly",
+      ],
+      conditions: [
+        "Own at least one carrier competitors do not share, such as a custom typeface, illustration system, or product imagery",
+        "Set the brand accent and type as tokens and apply them everywhere rather than adopting a kit's default palette",
+      ],
+      evidence: [
+        "modern-saas-logrocket-linear-design",
+        "modern-saas-stripe-appearance-api",
+        "modern-saas-linear-redesign",
+        "modern-saas-nng-handmade-designs",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -480,6 +588,116 @@ export const modernSaasResearchStyle = {
       ],
       review,
     },
+    {
+      id: "modern-saas-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline, that anything involving a blur, such as a shadow, takes longer to paint than a plain box, that the per-frame budget is often too short for paint work on mobile devices, and that every promoted layer costs memory and management.",
+      limitations: [
+        "Written around Chrome's rendering pipeline; other engines differ in detail.",
+        "Gives no measured cost for specific shadow or blur values, and the page shows no publication date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-webdev-web-fonts",
+      title: "Optimize web fonts for Core Web Vitals",
+      type: "official-documentation",
+      url: "https://web.dev/articles/font-best-practices",
+      publisher: "web.dev",
+      authors: [
+        "Katie Hempenius",
+        "Barry Pollard",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains that browsers typically delay text rendering while a web font is pending, that layout shifts occur when a web font and its fallback take up different space, that subsetting reduces font file size, and that system fonts need no download.",
+      limitations: [
+        "Focused on loading metrics; it does not compare particular typefaces or design styles.",
+        "The page shows no publication or update date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-webdev-image-performance",
+      title: "Image performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/image-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module stating that images are often the heaviest and most prevalent resource on the web, and covering responsive images with srcset and sizes, modern formats such as WebP and AVIF, and lazy loading.",
+      limitations: [
+        "General web guidance, not specific to any design style.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-geist-grid",
+      title: "Grid - Geist Design System",
+      type: "design-system-documentation",
+      url: "https://vercel.com/geist/grid",
+      publisher: "Vercel",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Documents Geist's Grid component with responsive rows and columns at three breakpoints (sm, md, lg) and advises setting both at all three so cells reflow predictably between mobile, tablet, and desktop.",
+      limitations: [
+        "Breakpoints are named only in code examples; pixel values are not given on the page",
+        "Describes one vendor's component, not Modern SaaS layouts in general",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-wcag-reflow",
+      title: "Understanding Success Criterion 1.4.10: Reflow",
+      type: "official-documentation",
+      url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      publisher: "W3C Web Accessibility Initiative",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains the WCAG 2.2 Level AA requirement that vertically scrolling content work at a width equivalent to 320 CSS pixels without two-dimensional scrolling, with an exception for content that needs two-dimensional layout, and names a single column as a common way to meet it.",
+      limitations: [
+        "Sets an accessibility floor, not a measure of how well a style keeps its character",
+        "Informative Understanding document; the normative text is in WCAG 2.2 itself",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-logrocket-linear-design",
+      title: "Linear design: The SaaS design trend that's boring and bettering UI",
+      type: "industry-analysis",
+      url: "https://blog.logrocket.com/ux-design/linear-design",
+      publisher: "LogRocket",
+      authors: ["Daniel Schwarz"],
+      publishedAt: "2025-06-07",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Describes linear design, named after and popularized by the Linear planning tool, as a popular SaaS trend built on dark mode, bold typography, and complex gradients, and reports that websites following it look very same-y, that their lack of a unique brand identity makes them less memorable and recognizable, and that the appeal is wearing off due to oversaturation.",
+      limitations: [
+        "An opinion piece on a software vendor's blog; its observations of sameness come from the author's survey of sites, not from a study.",
+        "Discusses the Linear-style variant of SaaS design specifically, not every product UI in the category.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-nng-handmade-designs",
+      title: "Handmade Designs: The New Trust Signal",
+      type: "industry-analysis",
+      url: "https://www.nngroup.com/articles/handmade-designs/",
+      publisher: "Nielsen Norman Group",
+      authors: ["Megan Chan"],
+      publishedAt: "2026-04-10",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Argues that many people are tired of overly polished, AI-generated visuals and that when anyone can generate a sleek image in minutes, polish stops being a quality signal; handmade illustration and commissioned work are presented as the counter-signal.",
+      limitations: [
+        "Trend analysis built on brand examples; it reports no measured user outcomes.",
+        "Frames the benefit of handmade work as trust and warmth, not as measured differentiation.",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -586,6 +804,89 @@ export const modernSaasResearchStyle = {
       evidenceStrength: "primary",
       review,
     },
+    {
+      id: "modern-saas-maint-linear-three-variables",
+      statement: "Linear's redesign generates its light and dark themes from three variables (base color, accent color, and contrast), where they previously required 98 hand-defined variables.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-linear-redesign"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-maint-stripe-variables",
+      statement: "Stripe's Appearance API sets variables such as fontFamily, colorPrimary, spacingUnit, and borderRadius that affect many components throughout each Element, and reserves rules for fine-tuning individual components and states.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-stripe-appearance-api"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-maint-atlassian-pairing",
+      statement: "Atlassian's elevation guidance says to always pair elevation.surface.raised with elevation.shadow.raised and elevation.surface.overlay with elevation.shadow.overlay, and not to mix different shadow and surface elevation tokens.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-atlassian-elevation"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-blurred-shadow-paint-cost",
+      statement: "web.dev describes paint as often the most expensive part of the pixel pipeline and states that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box; Atlassian pairs shadows only with its raised and overlay elevations.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "modern-saas-webdev-paint-complexity",
+        "modern-saas-atlassian-elevation",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-web-font-loading-cost",
+      statement: "Browsers typically delay text rendering while a web font is pending, and layout shifts occur when a web font and its fallback take up different amounts of space; subsetting fonts reduces their file size.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-webdev-web-fonts"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-image-weight",
+      statement: "web.dev states that images are often the heaviest and most prevalent resource on the web, and recommends srcset and sizes, modern formats such as WebP and AVIF, and lazy loading to send fewer bytes.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-webdev-image-performance"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-geist-grid-breakpoints",
+      statement: "Vercel's Geist Grid sets columns and rows per breakpoint, for example one column on small screens, two on medium, and three on large, and advises setting both at all three breakpoints so cells reflow predictably between mobile, tablet, and desktop.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-geist-grid"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-reflow-single-column",
+      statement: "WCAG 2.2 Success Criterion 1.4.10 asks that vertically scrolling content be usable at a width equivalent to 320 CSS pixels without scrolling in two dimensions, and W3C names adjusting to a single column of content as a common way to meet it.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-wcag-reflow"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-saas-sameness",
+      statement: "LogRocket reports that almost every SaaS website now looks the same and argues that the lack of a unique brand identity makes such products less memorable and less recognizable.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-logrocket-linear-design"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "modern-saas-polish-not-a-signal",
+      statement: "NN/g states that when anyone can generate a sleek image in minutes, polish stops being a quality signal.",
+      claimType: "documented-fact",
+      sourceIds: ["modern-saas-nng-handmade-designs"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -625,9 +926,9 @@ export const modernSaasResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "modern-saas",

@@ -1,5 +1,5 @@
 import {
-  CORE_EVALUATION_CRITERIA,
+  EVALUATION_CRITERIA,
   PRODUCT_TYPES,
   serializeCompareQuery,
   type ResearchStyle,
@@ -16,7 +16,7 @@ export type ResearchIndexEntry = {
 export function getResearchIndex(styles: readonly ResearchStyle[]): ResearchIndexEntry[] {
   return [
     { value: styles.length, label: "styles" },
-    { value: CORE_EVALUATION_CRITERIA.length, label: "criteria" },
+    { value: EVALUATION_CRITERIA.length, label: "criteria" },
     { value: PRODUCT_TYPES.length, label: "product contexts" },
   ];
 }

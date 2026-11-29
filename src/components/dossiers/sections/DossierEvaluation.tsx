@@ -2,10 +2,13 @@ import {
   COMPLEXITY_LEVEL_LABELS,
   CORE_EVALUATION_CRITERIA,
   CRITERION_LABELS,
+  EXTENDED_EVALUATION_CRITERIA,
   EVALUATION_LEVEL_LABELS,
   getComplexityLevelAnchorId,
   getCriterionAnchorId,
   getEvaluationLevelAnchorId,
+  isCostEvaluation,
+  type ComplexityLevel,
   type Evaluation,
   type EvaluationLevel,
   type ResearchStyle,
@@ -17,13 +20,18 @@ import { EvidenceTrail } from "./EvidenceTrail";
 
 /** Levels whose reason stays on screen, so weaknesses read without a click. */
 const FLAGGED_LEVELS: ReadonlySet<EvaluationLevel> = new Set(["requires-care", "weak"]);
+/**
+ * Performance risk at these levels is a risk to plan around, so its reason stays
+ * visible too. Implementation complexity is never flagged: it is a cost, not a weakness.
+ */
+const FLAGGED_PERFORMANCE_RISK: ReadonlySet<ComplexityLevel> = new Set(["high", "very-high"]);
 
 function describeLevel(evaluation: Evaluation) {
-  return evaluation.criterion === "implementation-complexity"
+  return isCostEvaluation(evaluation)
     ? {
       anchorId: getComplexityLevelAnchorId(evaluation.level),
       badge: <ComplexityBadge level={evaluation.level} />,
-      isFlagged: false,
+      isFlagged: evaluation.criterion === "performance-risk" && FLAGGED_PERFORMANCE_RISK.has(evaluation.level),
       label: COMPLEXITY_LEVEL_LABELS[evaluation.level],
     }
     : {
@@ -74,12 +82,18 @@ function EvaluationRow({ evaluation, researchStyle }: { evaluation: Evaluation; 
   );
 }
 
-/** Six criteria as rows: the level badge on top, reasons and evidence one press away. */
+/**
+ * Ten criteria as rows, the six core criteria first: the level badge on top,
+ * reasons and evidence one press away.
+ */
 export function DossierEvaluation({ groupId, researchStyle }: { groupId: string; researchStyle: ResearchStyle }) {
   return (
     <DisclosureGroup className="dossier-rows" id={groupId}>
       {CORE_EVALUATION_CRITERIA.map((criterion) => (
         <EvaluationRow evaluation={researchStyle.evaluations[criterion]} key={criterion} researchStyle={researchStyle} />
+      ))}
+      {EXTENDED_EVALUATION_CRITERIA.map((criterion) => (
+        <EvaluationRow evaluation={researchStyle.extendedEvaluations[criterion]} key={criterion} researchStyle={researchStyle} />
       ))}
     </DisclosureGroup>
   );

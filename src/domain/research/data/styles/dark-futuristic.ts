@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const MATERIAL_DARK = "dark-futuristic-material-dark-theme";
 const APPLE_DARK = "dark-futuristic-apple-dark-mode";
 const WCAG = "dark-futuristic-wcag-22";
@@ -295,6 +306,104 @@ export const darkFuturisticResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "moderate",
+      reason: "The dark base maintains well as semantic tokens, and Geist ships presets for radii, fills, strokes, and shadows. The signature layers do not: glows, grids, and ambient motion are tuned by hand, dark surfaces show elevation through surface color because shadows are hard to see, most products also keep a light counterpart that needs its own values and testing, and every looping effect needs a reduced-motion alternative kept in step.",
+      strengths: [
+        "Surface, text, and signal colors fit semantic tokens",
+        "Design systems such as Geist ship material presets for radii, fills, strokes, and shadows",
+      ],
+      risks: [
+        "Glow, grid, and motion values are hand-tuned and drift as screens multiply",
+        "A light counterpart doubles the color, image, and elevation checks",
+      ],
+      conditions: [
+        "Ration glow and motion to named tokens with documented roles",
+        "Keep both themes in one token set with separate values, and pair every animation with a reduced-motion state",
+      ],
+      evidence: [
+        "dark-futuristic-vercel-geist",
+        "dark-futuristic-atlassian-elevation",
+        "dark-futuristic-webdev-prefers-color-scheme",
+        "dark-futuristic-wcag-animation",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "Glows and luminous edges are blurred shadows or filters, which take longer to paint than plain boxes, and the family adds grid or mesh backgrounds and frequent motion; when that motion animates glow, blur, or background properties rather than transform and opacity, it repaints every frame.",
+      strengths: [
+        "The near-black base and fine grid lines are cheap flat fills and strokes",
+        "Motion preferences are widely detectable, so non-essential animation can be turned off",
+      ],
+      risks: [
+        "Pulsing glows and animated gradients or meshes force continuous repaints across large areas",
+        "Parallax and ambient background motion add cost and can trigger vestibular reactions",
+      ],
+      conditions: [
+        "Use glow on a few accents only and animate it with opacity or transform",
+        "Pause non-essential background motion under prefers-reduced-motion and offer a static alternative",
+      ],
+      evidence: [
+        "dark-futuristic-vercel-geist",
+        "dark-futuristic-wcag-animation",
+        "dark-futuristic-webdev-paint-complexity",
+        "dark-futuristic-webdev-animations-guide",
+        "dark-futuristic-mdn-prefers-reduced-motion",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "moderate",
+      reason: "Dark semantic tokens carry to any width, and the grid that Vercel calls a core part of its aesthetic is documented to reflow from one to three columns across breakpoints. The signature composition is harder to keep: multi-panel consoles, glowing hero meshes, and dense mono labels need a large canvas, and NN/g's review finds small text harder to read in dark mode, which matters most on phones used on the go.",
+      strengths: [
+        "Dark tokens and scarce accent colors stay consistent at every width",
+        "A grid with column counts per breakpoint keeps the technical framing on small screens",
+      ],
+      risks: [
+        "Multi-panel consoles and wide hero meshes lose structure when collapsed to one column",
+        "Small light-on-dark mono labels become harder to read on phone screens",
+      ],
+      conditions: [
+        "Set grid columns per breakpoint and turn side-by-side consoles into stacked or tabbed panels below tablet width",
+        "Raise size and contrast for mono labels and metadata on small screens, and simplify hero effects at narrow widths",
+      ],
+      evidence: [
+        "dark-futuristic-geist-grid",
+        "dark-futuristic-vercel-geist",
+        "dark-futuristic-nng-dark-mode",
+        "dark-futuristic-wcag-22",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "requires-care",
+      reason: "The look is strongly recognizable, but what it signals is the category, not the company. Vercel calls its grid a core part of the Vercel aesthetic, and LogRocket reports that the Linear-style SaaS trend of dark mode, bold type, and gradients leaves sites looking very same-y, with its appeal wearing off through oversaturation. NN/g adds that many AI and robotics companies have moved to warm colors and hand-drawn elements to look more human, so the dark technical look no longer sets an AI product apart by default.",
+      strengths: [
+        "Instantly signals developer, AI, or security tooling to the intended audience",
+        "A specific accent hue, typeface, or grid motif can become a recognizable signature",
+      ],
+      risks: [
+        "Near-black canvases, glows, and mono labels are shared across many competing launches",
+        "Signature traits are tied to a few well-known companies, so copies read as imitations",
+      ],
+      conditions: [
+        "Choose an accent, typeface, and motif that no close competitor uses and keep them consistent",
+        "Check the landing page against direct competitors before committing to the look",
+      ],
+      evidence: [
+        "dark-futuristic-logrocket-linear-design",
+        "dark-futuristic-vercel-geist",
+        "dark-futuristic-nng-handmade-designs",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -402,6 +511,131 @@ export const darkFuturisticResearchStyle = {
       ],
       review,
     },
+    {
+      id: "dark-futuristic-atlassian-elevation",
+      title: "Elevation",
+      type: "design-system-documentation",
+      url: "https://atlassian.design/foundations/elevation",
+      publisher: "Atlassian Design System",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Defines paired surface and shadow elevation tokens and explains that dark mode elevations also rely on different surface colors because shadows are harder to see, with higher elevations looking lighter.",
+      limitations: [
+        "Describes Atlassian's own dark theme, not neon or glow-led aesthetics.",
+        "Gives no guidance on glow effects or ambient motion.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-webdev-prefers-color-scheme",
+      title: "prefers-color-scheme: Hello darkness, my old friend",
+      type: "official-documentation",
+      url: "https://web.dev/articles/prefers-color-scheme",
+      publisher: "web.dev (Google)",
+      authors: ["Thomas Steiner"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Practical guide to supporting dark mode on the web: mode-specific light.css and dark.css loaded with a media query, maximum use of CSS variables with semantic names, re-colorizing images with CSS filters, inverting icons or using currentColor, and the warning that careful testing is required.",
+      limitations: [
+        "Covers light and dark mode support in general, not dark-first or neon aesthetics.",
+        "The page shows no publication date, and parts of the browser-support detail may be dated.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline, that anything involving a blur takes longer to paint than a plain box, and that browsers can union paint regions into a full-screen repaint.",
+      limitations: [
+        "Does not discuss glow effects or filters by name.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-webdev-animations-guide",
+      title: "How to create high-performance CSS animations",
+      type: "official-documentation",
+      url: "https://web.dev/articles/animations-guide",
+      publisher: "web.dev",
+      authors: [
+        "Kayce Basques",
+        "Rachel Andrew",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Advises restricting animations to opacity and transform, avoiding properties that trigger layout or paint, and using will-change sparingly.",
+      limitations: [
+        "General animation guidance; it does not cover WebGL or canvas backgrounds.",
+        "The page shows no publication date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-mdn-prefers-reduced-motion",
+      title: "prefers-reduced-motion CSS media feature",
+      type: "official-documentation",
+      url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion",
+      publisher: "MDN Web Docs",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Documents the media feature that detects a device setting to minimize non-essential motion and marks it Baseline widely available across browsers since January 2020.",
+      limitations: [
+        "Reflects a user preference, not device capability; it is not a low-power signal.",
+        "Availability status reflects the retrieval date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-geist-grid",
+      title: "Grid - Geist Design System",
+      type: "design-system-documentation",
+      url: "https://vercel.com/geist/grid",
+      publisher: "Vercel",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Documents Geist's Grid component with responsive rows and columns at three breakpoints, decorative guides marked aria-hidden, and cross markers; advises setting columns and rows at all breakpoints so cells reflow predictably.",
+      limitations: [
+        "Breakpoints are named only in code examples; pixel values are not given",
+        "One vendor's component; glows and meshes are not covered",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-logrocket-linear-design",
+      title: "Linear design: The SaaS design trend that's boring and bettering UI",
+      type: "industry-analysis",
+      url: "https://blog.logrocket.com/ux-design/linear-design",
+      publisher: "LogRocket",
+      authors: ["Daniel Schwarz"],
+      publishedAt: "2025-06-07",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Describes linear design, named after and popularized by the Linear planning tool, as a popular SaaS trend built on dark mode, bold typography, and complex gradients, and reports that websites following it look very same-y, that their lack of a unique brand identity makes them less memorable and recognizable, and that the appeal is wearing off due to oversaturation.",
+      limitations: [
+        "An opinion piece on a software vendor's blog; its observations of sameness come from the author's survey of sites, not from a study.",
+        "Discusses the Linear-style variant of SaaS design specifically, not every product UI in the category.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-nng-handmade-designs",
+      title: "Handmade Designs: The New Trust Signal",
+      type: "industry-analysis",
+      url: "https://www.nngroup.com/articles/handmade-designs/",
+      publisher: "Nielsen Norman Group",
+      authors: ["Megan Chan"],
+      publishedAt: "2026-04-10",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Reports that many AI and robotics companies have adopted warm colors, illustrations, and hand-drawn elements that read as trustworthy and human, adding warmth to products that otherwise appear impersonal or threatening.",
+      limitations: [
+        "Trend analysis built on brand examples; it reports no measured user outcomes.",
+        "Frames the benefit of handmade work as trust and warmth, not as measured differentiation.",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -497,6 +731,92 @@ export const darkFuturisticResearchStyle = {
       interpretationNote: "Describes this project's renderer; these are local choices, not a definition of Dark Futuristic.",
       review,
     },
+    {
+      id: "dark-futuristic-maint-dark-elevation",
+      statement: "Atlassian notes that shadows can be harder to see in dark mode, so dark mode elevations also rely on different surface colors, and the higher the elevation, the lighter the surface looks.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-atlassian-elevation"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-maint-dark-mode-testing",
+      statement: "web.dev's dark mode guide keeps mode-specific values in light and dark stylesheets loaded with a media query, makes maximum use of CSS variables, re-colorizes images with a CSS filter, and says careful testing is required.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-webdev-prefers-color-scheme"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-maint-geist-materials",
+      statement: "Vercel's Geist introduction lists materials as presets for radii, fills, strokes, and shadows, and calls the grid a core part of the Vercel aesthetic.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-vercel-geist"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-glow-paint-cost",
+      statement: "web.dev states that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-webdev-paint-complexity"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-compositor-animation",
+      statement: "web.dev advises restricting animations to opacity and transform where possible and warns that if an animation must use a property that triggers layout or paint, it probably cannot be kept smooth.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-webdev-animations-guide"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-reduced-motion-support",
+      statement: "MDN documents prefers-reduced-motion as detecting a device setting to minimize non-essential motion, Baseline widely available since January 2020; WCAG 2.3.3 treats parallax scrolling as often non-essential and notes that such movement can trigger dizziness, nausea, and headaches.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "dark-futuristic-mdn-prefers-reduced-motion",
+        "dark-futuristic-wcag-animation",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-geist-grid-reflow",
+      statement: "Vercel's Geist introduction calls the grid a core part of the Vercel aesthetic, and the Geist Grid page sets columns and rows at three breakpoints, such as one column on small screens and three on large, so cells reflow predictably between mobile, tablet, and desktop.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "dark-futuristic-geist-grid",
+        "dark-futuristic-vercel-geist",
+      ],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-small-text-dark-mode",
+      statement: "NN/g's review of contrast-polarity research reports that the smaller the font, the better it is for users to read text in light mode, and that small-font text was much harder to read in dark mode at night.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-nng-dark-mode"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-linear-oversaturation",
+      statement: "LogRocket describes linear design as a popular SaaS trend centered on dark mode, bold typography, and complex gradients, and reports that websites following it look very same-y and that its appeal is wearing off due to oversaturation.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-logrocket-linear-design"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "dark-futuristic-ai-warmth-shift",
+      statement: "NN/g reports that many AI and robotics companies have adopted warm colors, illustrations, and hand-drawn elements, which read as trustworthy and human.",
+      claimType: "documented-fact",
+      sourceIds: ["dark-futuristic-nng-handmade-designs"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -536,9 +856,9 @@ export const darkFuturisticResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "dark-futuristic",

@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const sourceId = {
@@ -346,6 +357,96 @@ export const minimalCleanResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "very-strong",
+      reason: "The look is neutral color steps, type, spacing, and borders, so a small token set covers it and there are no textures, imagery, transparency, or effect fallbacks to keep in sync. Geist assigns each step of its color scales to a fixed role, and Atlassian prefers borders and white space over raised elevation. The ongoing cost is restraint: added elements and retuned greys erode the system faster than its tokens do.",
+      strengths: [
+        "Few token families (a neutral scale, one accent, type, spacing) and no image or texture assets",
+        "Solid surfaces need no transparency, blur, or shadow fallbacks",
+      ],
+      risks: [
+        "Hairline borders and quiet focus states slip below the 3:1 non-text contrast minimum when greys are retuned",
+        "New features add elements the restrained layout has no slot for",
+      ],
+      conditions: [
+        "Map neutral scale steps to fixed roles (background, border, text) and forbid raw values",
+        "Recheck border and focus tokens against 3:1 whenever the neutral scale changes",
+      ],
+      evidence: [
+        "minimal-clean-geist-colors",
+        "minimal-clean-atlassian-elevation",
+        "minimal-clean-nngroup-minimalism",
+        "minimal-clean-wcag-non-text-contrast",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "low",
+      reason: "Solid surfaces, borders, and whitespace paint as flat fills with no blur, texture, or heavy imagery; the remaining cost is typography, where a system font needs no download and a web font has to be limited.",
+      strengths: [
+        "Flat fills and borders avoid the blur and shadow paint work that heavier styles carry",
+        "Few photos and graphics keep page weight low",
+      ],
+      risks: [
+        "Dramatic display typography usually means web fonts, which delay text and can shift layout",
+        "A single large background image or video can undo the light page weight",
+      ],
+      conditions: [
+        "Prefer system or a small number of subset web fonts",
+        "Keep any hero media compressed and responsive rather than full-bleed by default",
+      ],
+      evidence: [
+        "minimal-clean-nngroup-minimalism",
+        "minimal-clean-atlassian-elevation",
+        "minimal-clean-webdev-web-fonts",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "strong",
+      reason: "Hierarchy lives in typography and spacing on solid surfaces, so the direction needs no large canvas and reduces to one column with its character intact. NN/g's review of minimalist sites shows a portfolio that becomes a single column and drops all hover effects at 400px, and names the parts that need rethinking per resolution: negative space, large background media, and navigation hidden behind a menu.",
+      strengths: [
+        "Type and spacing hierarchy survives a single-column reflow",
+        "Few effects or image assets need resizing between breakpoints",
+      ],
+      risks: [
+        "Desktop whitespace kept at phone widths pushes content below the fold",
+        "Navigation hidden behind a menu icon on wide screens, a carry-over from mobile-first layouts, hides tools people need",
+      ],
+      conditions: [
+        "Scale spacing and type tokens per breakpoint rather than keeping desktop negative space",
+        "Keep critical navigation visible on wide screens and give hover-revealed affordances a visible touch equivalent",
+      ],
+      evidence: [
+        "minimal-clean-nngroup-minimalism",
+        "minimal-clean-wcag-reflow",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "requires-care",
+      reason: "Minimalism removes most of the carriers a brand could own, leaving typography, spacing, and a single sparingly used accent, which NN/g names as its defining tools. NN/g also records minimalism turning into a superficial visual trend as designers copy its popular characteristics, so a reduced layout on its own reads as a common template; it becomes ownable only when the type and accent are distinctive and held consistently.",
+      strengths: [
+        "Dramatic typography and one bold accent can carry a recognizable voice with very few elements",
+        "Restraint ages slowly, so a well-chosen type and color identity keeps working for years",
+      ],
+      risks: [
+        "Copied surface traits (white space, gray text, thin type) make products look like a common template",
+        "With few carriers, a default system font and stock accent leave nothing for users to recognize",
+      ],
+      conditions: [
+        "Choose a typeface and accent that belong to the brand and apply them consistently",
+        "Treat spacing rhythm and writing tone as identity, not only as layout defaults",
+      ],
+      evidence: ["minimal-clean-nngroup-minimalism"],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -456,6 +557,39 @@ export const minimalCleanResearchStyle = {
       ],
       review,
     },
+    {
+      id: "minimal-clean-webdev-web-fonts",
+      title: "Optimize web fonts for Core Web Vitals",
+      type: "official-documentation",
+      url: "https://web.dev/articles/font-best-practices",
+      publisher: "web.dev",
+      authors: [
+        "Katie Hempenius",
+        "Barry Pollard",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that the fastest font to deliver is one that is never requested, that system fonts need no download because they are already installed, and that web fonts delay text rendering and can cause layout shifts.",
+      limitations: [
+        "Focused on loading metrics; it does not compare particular typefaces or design styles.",
+        "The page shows no publication or update date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "minimal-clean-wcag-reflow",
+      title: "Understanding Success Criterion 1.4.10: Reflow",
+      type: "official-documentation",
+      url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      publisher: "W3C Web Accessibility Initiative",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains the WCAG 2.2 Level AA requirement that vertically scrolling content work at a width equivalent to 320 CSS pixels without two-dimensional scrolling, and names a single column as a common way to meet it.",
+      limitations: [
+        "Sets an accessibility floor, not a measure of how well a style keeps its character",
+        "Informative Understanding document; the normative text is in WCAG 2.2 itself",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -552,6 +686,41 @@ export const minimalCleanResearchStyle = {
       interpretationNote: "This is one local translation of the direction; the document layout and exact values are not part of the style definition.",
       review,
     },
+    {
+      id: "minimal-clean-maint-geist-step-roles",
+      statement: "Geist documents ten color scales in which steps 100 to 300 serve as default, hover, and active backgrounds, steps 400 to 600 as default, hover, and active borders, and steps 900 and 1000 as secondary and primary text and icons.",
+      claimType: "documented-fact",
+      sourceIds: ["minimal-clean-geist-colors"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "minimal-clean-font-delivery-cost",
+      statement: "The fastest font to deliver is one that is not requested at all, and an installed system font does not need to be downloaded; NN/g's minimalism analysis also warns that web fonts can have detrimental performance effects and that big images and videos impact performance.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "minimal-clean-webdev-web-fonts",
+        "minimal-clean-nngroup-minimalism",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "minimal-clean-nng-minimalism-responsive",
+      statement: "NN/g's analysis of minimalist web design notes that grids are particularly helpful for responsive websites, shows a portfolio reduced to a single column with all hover effects removed at 400px wide, and asks how negative space will need to change at varying resolutions.",
+      claimType: "documented-fact",
+      sourceIds: ["minimal-clean-nngroup-minimalism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "minimal-clean-reflow-single-column",
+      statement: "WCAG 2.2 Success Criterion 1.4.10 asks that vertically scrolling content be usable at a width equivalent to 320 CSS pixels without scrolling in two dimensions, and W3C names adjusting to a single column of content as a common way to meet it.",
+      claimType: "documented-fact",
+      sourceIds: ["minimal-clean-wcag-reflow"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -602,9 +771,9 @@ export const minimalCleanResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "minimal-clean",

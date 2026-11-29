@@ -1,5 +1,5 @@
 import type { DesignStyle } from "../../data/designStyles";
-import { CORE_EVALUATION_CRITERIA, VISUAL_DNA_DIMENSIONS, type ResearchStyle } from "../../domain/research";
+import { EVALUATION_CRITERIA, VISUAL_DNA_DIMENSIONS, type ResearchStyle } from "../../domain/research";
 import type { DossierTab } from "./types";
 
 export type ResearchSectionKey =
@@ -57,7 +57,7 @@ export const RESEARCH_SECTIONS: readonly ResearchSectionConfig[] = [
     key: "evaluation",
     label: "Evaluation",
     title: "Evaluation",
-    count: () => countLabel(CORE_EVALUATION_CRITERIA.length, "criterion", "criteria"),
+    count: () => countLabel(EVALUATION_CRITERIA.length, "criterion", "criteria"),
   },
   {
     key: "product-fit",

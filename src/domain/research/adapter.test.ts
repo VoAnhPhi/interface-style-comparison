@@ -5,7 +5,7 @@ import {
   legacyDesignStyles,
 } from "../../data/designStyles";
 import { adaptResearchStyleToDesignStyle } from "./adapter";
-import type { CoreEvaluationSet, ProductFit } from "./evaluation";
+import type { CoreEvaluationSet, ExtendedEvaluationSet, ProductFit } from "./evaluation";
 import type {
   LegacyRendererClassification,
   ResearchStyle,
@@ -78,6 +78,24 @@ function createCoreEvaluations(claimType = "implementation-choice") {
   } satisfies CoreEvaluationSet;
 }
 
+function createExtendedEvaluations(): ExtendedEvaluationSet {
+  const detail = {
+    reason: "Fixture-only evaluation awaiting normalized research.",
+    strengths: [],
+    risks: [],
+    conditions: [],
+    evidence: [],
+    claimType: "implementation-choice" as const,
+  };
+
+  return {
+    maintainability: { ...detail, criterion: "maintainability", level: "not-evaluated" },
+    "performance-risk": { ...detail, criterion: "performance-risk", level: "medium" },
+    "responsive-adaptability": { ...detail, criterion: "responsive-adaptability", level: "not-evaluated" },
+    "brand-distinctiveness": { ...detail, criterion: "brand-distinctiveness", level: "not-evaluated" },
+  };
+}
+
 function createProductFit(): ProductFit[] {
   return PRODUCT_TYPES.map((productType) => ({
     productType,
@@ -137,6 +155,7 @@ function createFixture(
     }],
     visualDNA: createVisualDNA(claimId),
     evaluations: createCoreEvaluations(),
+    extendedEvaluations: createExtendedEvaluations(),
     productFit: createProductFit(),
     sources: [{
       id: `${legacy.id}-local-spec`,

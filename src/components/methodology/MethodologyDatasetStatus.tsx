@@ -156,6 +156,17 @@ export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatu
               <CountRow count={status.notApplicableCoreEvaluationCount} label="Not applicable" />
             </dl>
             <h4 className="methodology-dataset-subhead">
+              Extended evaluations{" "}
+              <span>{status.extendedEvaluationCount} in total</span>
+            </h4>
+            <dl className="methodology-counts">
+              <CountRow
+                count={status.extendedEvaluationCount - status.notEvaluatedExtendedEvaluationCount}
+                label="With a level"
+              />
+              <CountRow count={status.notEvaluatedExtendedEvaluationCount} label="Not evaluated" />
+            </dl>
+            <h4 className="methodology-dataset-subhead">
               Product fit{" "}
               <span>{status.productFitCount} in total</span>
             </h4>

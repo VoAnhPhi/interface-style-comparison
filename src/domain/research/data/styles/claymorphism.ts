@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const MALEWICZ = "claymorphism-malewicz-ux-collective";
 const BECE = "claymorphism-bece-smashing";
 const NNG_SIGNIFIERS = "claymorphism-nng-flat-signifiers";
@@ -294,6 +305,92 @@ export const claymorphismResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "requires-care",
+      reason: "The base recipe, one outer and two inner shadows on a rounded shape, can be shared as a utility and, unlike Neumorphism, does not depend on the background color. But the shadow values have to be fitted to each element's dimensions, and the inflated look leans on soft 3D illustration that CSS cannot easily produce, so a separate asset set has to be made and kept consistent with the coded surfaces.",
+      strengths: [
+        "One shadow utility can be shared across components",
+        "Surfaces can sit on any background color, so palette changes do not break the recipe",
+      ],
+      risks: [
+        "Shadow values fitted to each element size multiply as components are added",
+        "3D illustration assets need their own production pipeline and lighting that matches the coded shadows",
+      ],
+      conditions: [
+        "Define shadow sets as tokens per size step instead of per component",
+        "Keep clay to a bounded accent layer on a flat token system and limit the 3D asset set",
+      ],
+      evidence: ["claymorphism-bece-smashing"],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "The CSS clay recipe stacks three shadows per element, one outset and two inset, each blurred, and the inflated look leans on soft 3D image assets because, as the recipe's author notes, it cannot be easily achieved with CSS; blurred shadows on many elements plus rendered 3D images make both paint and load weight significant.",
+      strengths: [
+        "The 3D look is pre-rendered into images, so no real-time 3D rendering is needed",
+        "The surface recipe needs no backdrop blur or translucency",
+      ],
+      risks: [
+        "Three blurred shadows on every card and button multiply paint work across a screen",
+        "High-resolution 3D renders add image weight, especially as transparent PNGs on high-density screens",
+      ],
+      conditions: [
+        "Limit the clay recipe to focal cards and actions and keep blur radii small",
+        "Serve 3D renders responsively in modern formats with lazy loading below the fold",
+      ],
+      evidence: [
+        "claymorphism-bece-smashing",
+        "claymorphism-webdev-paint-complexity",
+        "claymorphism-webdev-image-performance",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "requires-care",
+      reason: "Inflated, clearly raised controls make good touch targets, and clay surfaces can sit on any background, so cards and calls to action survive on phones. The cost is footprint: large radii, inflated padding, and outer shadows give each element a big box, so narrow screens fit few items and shadows need room to avoid clipping. The look holds across devices only if radius, padding, and shadow size scale down per breakpoint and clay stays on accents.",
+      strengths: [
+        "Large raised controls easily clear the 1cm touch-target guideline",
+        "Clay cards do not depend on a matching background, unlike neumorphism",
+      ],
+      risks: [
+        "Few items fit per screen once inflated cards stack into one column",
+        "3D illustrations and outer shadows crowd or clip at narrow widths",
+      ],
+      conditions: [
+        "Scale radius, padding, and shadow tokens per breakpoint",
+        "Keep clay to cards, calls to action, and illustrations, with a flat layer for lists and forms on small screens",
+      ],
+      evidence: [
+        "claymorphism-bece-smashing",
+        "claymorphism-nng-touch-targets",
+        "claymorphism-nng-flat-signifiers",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "moderate",
+      reason: "Unlike neumorphism, Smashing notes that claymorphism can use any background color and that color is an important part of the style, so a brand palette fits inside it. The vocabulary is shared, though: Smashing presents it as a fresh trend whose persistence is still open, built on the soft 3D illustration direction that was making rounds around the Internet, and the playful, inflated forms narrow which brands it suits.",
+      strengths: [
+        "Brand colors can drive the pastel surfaces and 3D objects",
+        "Bespoke 3D illustration gives a memorable, friendly signature",
+      ],
+      risks: [
+        "Widely circulated soft 3D illustration makes generic assets look like everyone else's",
+        "Distinctiveness fades if the trend spreads or passes",
+      ],
+      conditions: [
+        "Commission 3D illustration in the brand's own palette and character set",
+        "Use it where a playful tone matches the brand, not as a borrowed trend",
+      ],
+      evidence: ["claymorphism-bece-smashing"],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -389,6 +486,52 @@ export const claymorphismResearchStyle = {
         "Values such as radius, shadow, and timing may change as the specimen evolves.",
       ],
       review,
+    },
+    {
+      id: "claymorphism-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than a plain box.",
+      limitations: [
+        "Gives no measured cost for inset or stacked shadows.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-webdev-image-performance",
+      title: "Image performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/image-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module stating that images are often the heaviest and most prevalent resource on the web, and covering modern formats, responsive images, and lazy loading.",
+      limitations: [
+        "General web guidance; it does not discuss 3D renders.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-nng-touch-targets",
+      title: "Touch Targets on Touchscreens",
+      type: "industry-analysis",
+      url: "https://www.nngroup.com/articles/touch-target-size/",
+      publisher: "Nielsen Norman Group",
+      authors: ["Aurora Harley"],
+      publishedAt: "2019-05-05",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Recommends interactive elements of at least 1cm by 1cm in physical rendered size, explains that fingertips average 1.6 to 2cm wide, and says targets must be both big enough and spaced well enough to avoid accidental taps.",
+      limitations: [
+        "General touch guidance, not specific to Claymorphism",
+        "Physical sizes depend on device pixel density, so CSS sizes must be checked on real devices",
+      ],
+      review: extendedReview,
     },
   ],
   claims: [
@@ -494,6 +637,60 @@ export const claymorphismResearchStyle = {
       interpretationNote: "Describes this project's renderer; these values are one implementation, not a definition of Claymorphism.",
       review,
     },
+    {
+      id: "claymorphism-maint-recipe-dimensions",
+      statement: "Smashing Magazine's claymorphism recipe combines two inner shadows (dark and light) with an outer shadow, notes that the values can be changed to fit the design and element dimensions, and says claymorphism can have any background color, independent of the background.",
+      claimType: "documented-fact",
+      sourceIds: ["claymorphism-bece-smashing"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-maint-3d-assets",
+      statement: "Smashing Magazine ties claymorphism to soft 3D illustration sets and says the inflated effect cannot be easily achieved with CSS.",
+      claimType: "documented-fact",
+      sourceIds: ["claymorphism-bece-smashing"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-stacked-shadow-paint",
+      statement: "Smashing Magazine's clay recipe uses one box-shadow declaration with three shadows, an outset shadow with 16px blur and two inset shadows with 12px blur, and web.dev states that anything involving a blur, such as a shadow, takes longer to paint than a plain box.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "claymorphism-bece-smashing",
+        "claymorphism-webdev-paint-complexity",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-3d-asset-weight",
+      statement: "Smashing Magazine notes that the inflated clay effect cannot be easily achieved with CSS and describes products using colorful soft 3D image assets; web.dev states that images are often the heaviest and most prevalent resource on the web.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "claymorphism-bece-smashing",
+        "claymorphism-webdev-image-performance",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-touch-target-minimum",
+      statement: "NN/g recommends that all interactive elements on touchscreens be at least 1cm by 1cm in physical, rendered size, and that targets be both big enough and spaced well enough to avoid accidental taps.",
+      claimType: "documented-fact",
+      sourceIds: ["claymorphism-nng-touch-targets"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "claymorphism-any-background-components",
+      statement: "Smashing Magazine notes that Claymorphism can use any background color, independent of the element behind it, and proposes it for cards and containers and for more prominent call-to-action elements.",
+      claimType: "documented-fact",
+      sourceIds: ["claymorphism-bece-smashing"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -544,9 +741,9 @@ export const claymorphismResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "claymorphism",

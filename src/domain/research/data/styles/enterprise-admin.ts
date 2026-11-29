@@ -11,6 +11,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const source = {
@@ -143,6 +154,97 @@ const sources = [
     ],
     review,
   },
+  {
+    id: "enterprise-admin-carbon-themes",
+    title: "Themes",
+    type: "design-system-documentation",
+    url: "https://www.carbondesignsystem.com/elements/themes/overview/",
+    publisher: "IBM Carbon Design System",
+    authors: [],
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Overview of Carbon's four themes (White, Gray 10, Gray 90, Gray 100), role-based tokens shared by every theme, global and component-specific variables, and the statement that with tokens the code changes in one place to take effect system-wide.",
+    limitations: [
+      "Describes Carbon's own token architecture; other enterprise systems organize tokens differently.",
+      "Does not cover high-contrast themes or density modes.",
+    ],
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-chrome-dom-size",
+    title: "Lighthouse DOM size audit",
+    type: "official-documentation",
+    url: "https://developer.chrome.com/docs/lighthouse/performance/dom-size",
+    publisher: "Chrome for Developers",
+    authors: [],
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Explains how a large DOM tree slows load and runtime: it can overwhelm device memory, forces repeated style recomputation, and with complicated style rules can severely slow rendering and interactivity; Lighthouse warns above about 800 body nodes and errors above about 1,400, and the page recommends virtual scrolling for large lists.",
+    limitations: [
+      "The audit notes it has moved into the Optimize DOM size insight as of Lighthouse 13; thresholds may change.",
+      "Measures DOM size in general; it says nothing about data tables or design styles specifically.",
+    ],
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-wcag-reflow",
+    title: "Understanding Success Criterion 1.4.10: Reflow",
+    type: "official-documentation",
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+    publisher: "W3C Web Accessibility Initiative",
+    authors: [],
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Explains the 320 CSS pixel reflow requirement and its exception for content that requires two-dimensional layout, which names data tables (not individual cells) among the examples.",
+    limitations: [
+      "The data-table exception permits horizontal scrolling for the table itself; it does not say that is usable on a phone",
+      "Informative Understanding document; the normative text is in WCAG 2.2 itself",
+    ],
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-nng-rwd",
+    title: "Responsive Web Design (RWD) and User Experience",
+    type: "industry-analysis",
+    url: "https://www.nngroup.com/articles/responsive-web-design-definition/",
+    publisher: "Nielsen Norman Group",
+    authors: ["Amy Schade"],
+    publishedAt: "2014-05-04",
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Defines responsive web design, stresses content prioritization because far less fits on a phone, calls responsive design a tool rather than a cure-all, and notes that complex data or interactions are hard to fit into modular pieces.",
+    limitations: [
+      "Published in 2014, before current design-system table patterns",
+      "Discusses websites in general, not administrative software specifically",
+    ],
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-shopify-app-design",
+    title: "About app design",
+    type: "design-system-documentation",
+    url: "https://shopify.dev/docs/apps/design",
+    publisher: "Shopify",
+    authors: [],
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Recommends using Polaris components and guidance so that an app matches the appearance and behaviors of the Shopify host surface, and states that this consistency builds merchant trust.",
+    limitations: [
+      "Guidance for apps embedded in one host product; standalone enterprise software is not bound by it.",
+      "States the platform's preference, not measured effects on brand recognition.",
+    ],
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-shopify-visual-design",
+    title: "Visual design",
+    type: "design-system-documentation",
+    url: "https://shopify.dev/docs/apps/design/visual-design",
+    publisher: "Shopify",
+    authors: [],
+    retrievedAt: EXTENDED_RETRIEVED_AT,
+    notes: "Branding section for admin-embedded apps: branding can set an app apart from others, but over-branding sets it apart from Shopify; express the brand with a light touch through illustration and imagery, and keep layouts and common components such as Cards consistent with the admin.",
+    limitations: [
+      "Applies to the Shopify admin context only.",
+      "Does not address custom fonts or give specific rules for brand colors.",
+    ],
+    review: extendedReview,
+  },
 ] as const satisfies readonly ResearchSource[];
 
 const claims = [
@@ -243,6 +345,89 @@ const claims = [
     evidenceStrength: "observational",
     interpretationNote: "These are this project's demo decisions, not requirements of the direction; other Enterprise / Admin products use different typefaces, palettes, and sizes.",
     review,
+  },
+  {
+    id: "enterprise-admin-maint-carbon-themes",
+    statement: "Carbon's themes share the same variables and roles, with only the value changing for each theme, and with tokens the code only needs to be changed in one place to see the effect system-wide.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-carbon-themes"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-maint-carbon-row-sizes",
+    statement: "Carbon's data table offers header and row heights in five sizes, and its toolbar and batch action bar heights are matched to the table's row height.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-carbon-data-table"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-large-dom-cost",
+    statement: "Lighthouse warns when the body element has more than about 800 nodes and errors above about 1,400, because a large DOM tree combined with complicated style rules can severely slow rendering and interactivity; Carbon notes that expandable tables save loading time by postponing data queries until needed, an advantage lost when every row is expanded.",
+    claimType: "documented-fact",
+    sourceIds: [
+      "enterprise-admin-chrome-dom-size",
+      "enterprise-admin-carbon-data-table",
+    ],
+    evidenceStrength: "corroborated",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-polaris-list-on-mobile",
+    statement: "Shopify's Polaris table defaults to an auto variant that displays as a table on wide screens and as a list on narrow screens, and asks that column headers and data make sense as stacked key-value pairs.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-polaris-table"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-carbon-touch-overflow",
+    statement: "Carbon's data table detects whether a mobile or touch user agent supports hover and keeps overflow menus visible on those devices even when they are configured to appear on hover.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-carbon-data-table"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-reflow-table-exception",
+    statement: "WCAG 2.2 Reflow excepts parts of the content that require two-dimensional layout for usage or meaning, and W3C lists data tables, though not individual cells, among them.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-wcag-reflow"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-nng-complex-data-reflow",
+    statement: "NN/g notes that complex data or interactions can be hard to fit into modular pieces that are easy to shuffle around a page, and that responsive design is a tool that does not by itself ensure a usable experience.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-nng-rwd"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-host-consistency",
+    statement: "Shopify recommends that apps use Polaris so they match the appearance and behaviors of the Shopify host surface, and says this consistency builds merchant trust.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-shopify-app-design"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-light-branding",
+    statement: "Shopify's visual design guidance states that over-branding sets an app apart from Shopify and recommends expressing the brand with a light touch through illustration and imagery while keeping layouts and common components consistent with the admin.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-shopify-visual-design"],
+    evidenceStrength: "primary",
+    review: extendedReview,
+  },
+  {
+    id: "enterprise-admin-carbon-theme-identity",
+    statement: "Carbon presets @carbon/react components to the default White theme and describes themes as the way to align component styles with a brand's or product's visual identity by changing token values.",
+    claimType: "documented-fact",
+    sourceIds: ["enterprise-admin-carbon-themes"],
+    evidenceStrength: "primary",
+    review: extendedReview,
   },
 ] as const satisfies readonly ResearchClaim[];
 
@@ -619,6 +804,104 @@ export const enterpriseAdminResearchStyle = {
   ],
   visualDNA,
   evaluations,
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "very-strong",
+      reason: "Carbon, Atlassian, and Polaris codify this grammar as tokens and components: Carbon's themes share the same role-based tokens so one change applies system-wide, its data table covers density through five row sizes with toolbar and batch bars matched to them, and Polaris's table turns into a list on small screens by itself. The maintenance cost sits in behavior and testing, not in appearance.",
+      strengths: [
+        "Density, selection, expansion, and batch actions are documented variants of one table component",
+        "Role-based theme tokens let themes change values without touching components",
+      ],
+      risks: [
+        "Table variants built outside the system fork behavior that then has to be maintained separately",
+        "Many controls and states per screen widen the regression surface of every update",
+      ],
+      conditions: [
+        "Adopt or mirror one design system's table, filter, and status components instead of building per-screen variants",
+        "Keep row size and status color on tokens so density and theme changes stay global",
+      ],
+      evidence: [
+        "enterprise-admin-carbon-themes",
+        "enterprise-admin-carbon-data-table",
+        "enterprise-admin-polaris-table",
+        "enterprise-admin-atlassian-elevation",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "low",
+      reason: "The visual layer is flat surfaces, borders, and short productive transitions, so rendering effects add little cost; the realistic risk comes from content volume, because large tables create many DOM nodes and a large DOM with complex style rules slows rendering and interaction.",
+      strengths: [
+        "Flat, bordered surfaces and short productive motion keep paint and animation work small",
+        "Pagination and on-demand row expansion are documented patterns that limit how much data renders at once",
+      ],
+      risks: [
+        "Long tables, filters, and forms rendered all at once grow the DOM past the size Lighthouse flags",
+        "Expanding every row at once removes the loading advantage of expandable tables",
+      ],
+      conditions: [
+        "Paginate or virtualize long tables instead of rendering every row",
+        "Keep motion to short productive transitions on transform and opacity",
+      ],
+      evidence: [
+        "enterprise-admin-carbon-data-table",
+        "enterprise-admin-carbon-motion",
+        "enterprise-admin-atlassian-elevation",
+        "enterprise-admin-chrome-dom-size",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "moderate",
+      reason: "Design systems already document how the operational grammar adapts: Polaris renders tables as lists on narrow screens, and Carbon keeps overflow menus visible on touch devices that cannot hover. The defining strength still does not travel: many columns, a filter toolbar, and an inspector side by side become a sequence of screens on a phone, NN/g notes that complex data is hard to break into modules that reflow, and 24px rows sit at the WCAG target minimum.",
+      strengths: [
+        "Documented list fallbacks and touch behavior exist for data tables",
+        "Larger documented row sizes (48px and 64px) give a touch-friendly density step",
+      ],
+      risks: [
+        "Small screens cannot keep many columns, filters, and detail panes in view at once",
+        "Extra-small rows and icon buttons only reach the 24 by 24 CSS pixel minimum for touch",
+      ],
+      conditions: [
+        "Switch tables to lists or priority columns below tablet width, with column content that still reads as stacked key-value pairs",
+        "Raise row and target size on touch input and keep hover-only actions visible",
+      ],
+      evidence: [
+        "enterprise-admin-polaris-table",
+        "enterprise-admin-carbon-data-table",
+        "enterprise-admin-wcag-target-size",
+        "enterprise-admin-wcag-reflow",
+        "enterprise-admin-nng-rwd",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "weak",
+      reason: "The direction trades distinctiveness for consistency on purpose. Shopify asks apps in its admin to match the host surface with Polaris components and warns that over-branding sets an app apart from Shopify, and Carbon ships its components preset to a default theme that teams then adjust. Products built this way read as part of their host system or design-system family, and brand identity is limited to a light touch of color, illustration, and imagery.",
+      strengths: [
+        "Theme tokens let a product shift component styles toward its own visual identity in one place",
+        "Matching the host or system look builds trust in embedded and operational tools",
+      ],
+      risks: [
+        "Products that keep default themes look like every other tool built on the same system",
+        "Host guidelines actively limit brand expression inside the shared shell",
+      ],
+      conditions: [
+        "Express brand through a custom theme, iconography, illustration, and empty states rather than by changing component anatomy",
+        "Accept that distinctiveness is not the goal of the work surface and carry it on marketing and onboarding screens instead",
+      ],
+      evidence: [
+        "enterprise-admin-shopify-app-design",
+        "enterprise-admin-shopify-visual-design",
+        "enterprise-admin-carbon-themes",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources,
   claims,
@@ -626,9 +909,9 @@ export const enterpriseAdminResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "enterprise-admin",

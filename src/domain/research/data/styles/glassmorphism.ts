@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const source = {
@@ -356,6 +367,103 @@ export const glassmorphismResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "requires-care",
+      reason: "A fixed material recipe can be tokenized, but its result depends on whatever sits behind each pane, so every new backdrop is a new contrast case, and the look needs a parallel set of opaque fallbacks. Windows acrylic turns solid on its own in High Contrast, with transparency effects off, in Battery Saver, and on low-end hardware; a custom web build has to maintain those states itself, and prefers-reduced-transparency is not yet Baseline.",
+      strengths: [
+        "Native materials ship the recipe and its fallbacks, so the platform maintains them",
+        "Once the recipe is fixed, one or two material tokens can drive every pane",
+      ],
+      risks: [
+        "Each new backdrop or image behind a pane reopens contrast checks",
+        "Custom web glass carries its own fallback states for unsupported blur, reduced transparency, and low-power devices",
+      ],
+      conditions: [
+        "Limit glass to one or two named material roles with documented placement",
+        "Pair every translucent token with an opaque fallback token and test both",
+      ],
+      evidence: [
+        "glassmorphism-ms-acrylic",
+        "glassmorphism-nng-article",
+        "glassmorphism-mdn-transparency",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "Backdrop blur is applied to everything painted behind a pane, so the effect has to be recomputed whenever the content beneath it scrolls or changes; blur is among the slowest things to paint, Microsoft documents acrylic as GPU-intensive with a cost in battery life, and both Windows and the web need a solid fallback for low-end devices.",
+      strengths: [
+        "Native materials such as acrylic switch to a solid color automatically in Battery Saver mode and on low-end hardware",
+        "Limited to bars, menus, and transient overlays, the blurred area stays small",
+      ],
+      risks: [
+        "Large or full-screen blurred panes, or panes over video and animated backdrops, add GPU and battery cost on every frame the backdrop changes",
+        "backdrop-filter is only newly Baseline and may not work on older devices, and the reduced-transparency preference cannot be relied on to trigger a fallback",
+      ],
+      conditions: [
+        "Keep blur to small, transient surfaces and avoid large background panes and stacked glass layers",
+        "Ship an opaque fallback for unsupported blur and test scrolling on a low-end phone",
+      ],
+      evidence: [
+        "glassmorphism-ms-acrylic",
+        "glassmorphism-mdn-transparency",
+        "glassmorphism-mdn-backdrop-filter",
+        "glassmorphism-webdev-paint-complexity",
+        "glassmorphism-webdev-compositor-layers",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "requires-care",
+      reason: "Glass travels to small screens when it stays in the functional layer: Apple places Liquid Glass on tab bars and sidebars that let content scroll beneath, and Microsoft uses in-app acrylic for navigation panes that open over content in compact and minimal modes. On a phone the same panes cover a larger share of the content, and NN/g's iOS 26 review reports floating translucent controls that obscure content and touch targets that are crowded and shrunk.",
+      strengths: [
+        "Translucent bars and overlay panes keep context visible when narrow layouts stack navigation over content",
+        "Native platforms fall back to solid surfaces in tablet mode, on low-end hardware, and in Battery Saver",
+      ],
+      risks: [
+        "Floating panes take a larger share of a phone screen and hide the content beneath them",
+        "Text and controls over scrolling content change contrast as the content moves",
+      ],
+      conditions: [
+        "Limit glass to bars, sheets, and transient overlays at small widths and keep reading surfaces opaque",
+        "Keep touch targets generously sized and spaced, and test each pane over the busiest content that can scroll beneath it",
+      ],
+      evidence: [
+        "glassmorphism-apple-materials",
+        "glassmorphism-ms-acrylic",
+        "glassmorphism-nng-liquid-glass",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "requires-care",
+      reason: "Glass is now vendor system material. Apple crafts controls and navigation across iOS, iPadOS, macOS, watchOS, and tvOS from Liquid Glass and its standard components pick the material up automatically, while many Windows XAML controls draw acrylic by default. A glass pane therefore reads as operating-system chrome first; it carries a product's identity only when the backdrop and tint, which Microsoft added for personalization, are the brand's own.",
+      strengths: [
+        "Backdrop imagery and tint can make the same pane recipe look specific to one brand",
+        "Panes stand out strongly over a distinctive gradient or image",
+      ],
+      risks: [
+        "Default system materials make custom glass look like Apple or Windows chrome",
+        "The more platforms ship glass, the less the effect alone distinguishes a product",
+      ],
+      conditions: [
+        "Pair glass with an owned backdrop and brand tint rather than a generic gradient",
+        "Keep the brand's identity in carriers outside the material, such as type and imagery",
+      ],
+      evidence: [
+        "glassmorphism-apple-liquid-glass-2025",
+        "glassmorphism-apple-materials",
+        "glassmorphism-ms-acrylic",
+        "glassmorphism-nng-article",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -464,6 +572,83 @@ export const glassmorphismResearchStyle = {
       ],
       review,
     },
+    {
+      id: "glassmorphism-mdn-backdrop-filter",
+      title: "backdrop-filter CSS property",
+      type: "official-documentation",
+      url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter",
+      publisher: "MDN Web Docs",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Documents that backdrop-filter applies effects such as blur to the area behind an element, up to the nearest backdrop root, and marks the feature Baseline 2024, newly available since September 2024, with a warning that it might not work in older devices or browsers.",
+      limitations: [
+        "Reference documentation; it makes no statement about rendering cost.",
+        "Availability status reflects the retrieval date and will change.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline, that anything involving a blur takes longer to paint than a plain box, and that the per-frame budget is often too short for paint work on mobile devices.",
+      limitations: [
+        "Discusses blur in shadows generally, not backdrop-filter specifically.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-webdev-compositor-layers",
+      title: "Stick to compositor-only properties and manage layer count",
+      type: "official-documentation",
+      url: "https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains that only transform and opacity animate on the compositor, that every layer requires memory and management, that layer textures are uploaded to the GPU, and that on devices with limited memory the cost of a layer can outweigh its benefit.",
+      limitations: [
+        "General compositing guidance; it does not mention backdrop-filter or glass effects.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-nng-liquid-glass",
+      title: "Liquid Glass Is Cracked, and Usability Suffers in iOS 26",
+      type: "industry-analysis",
+      url: "https://www.nngroup.com/articles/liquid-glass/",
+      publisher: "Nielsen Norman Group",
+      authors: ["Raluca Budiu"],
+      publishedAt: "2025-10-10",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Usability review of Apple's Liquid Glass on iPhone: semitransparent floating controls that obscure page content, low contrast for text over images, crowded and shrunken touch targets, and controls that collapse and expand by context.",
+      limitations: [
+        "Expert review of one platform release rather than a controlled study",
+        "Judges Apple's implementation, not glass surfaces built under stricter rules",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-apple-liquid-glass-2025",
+      title: "Apple introduces a delightful and elegant new software design",
+      type: "official-documentation",
+      url: "https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/",
+      publisher: "Apple",
+      authors: [],
+      publishedAt: "2025-06-09",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Press release introducing Liquid Glass across iOS, iPadOS, macOS, watchOS, and tvOS: controls and navigation across apps, the Lock Screen clock, the Dock, app icons, and widgets are crafted from it, and updated SwiftUI, UIKit, and AppKit APIs make the new design easy for developers to adopt.",
+      limitations: [
+        "A product announcement written in marketing language.",
+        "Describes Apple platforms only, not web or other vendors.",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -565,6 +750,81 @@ export const glassmorphismResearchStyle = {
       interpretationNote: "Describes this repository's renderer, not a requirement of glassmorphism. The reduced-transparency branch takes effect only in browsers that support the prefers-reduced-transparency media feature, which MDN lists as experimental with limited availability; the more-contrast branch uses prefers-contrast.",
       review,
     },
+    {
+      id: "glassmorphism-maint-acrylic-solid-fallback",
+      statement: "Microsoft documents that acrylic appears as a solid color when the user turns off transparency effects, when Battery Saver is on, and when the app runs on low-end hardware, and that High Contrast mode shows the user's chosen background color in place of acrylic.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-ms-acrylic"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-maint-many-backgrounds",
+      statement: "NN/g advises that background blur account for the many possible backgrounds on which a glass element may appear, and recommends simple or single-color backgrounds where the designer controls them.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-nng-article"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-maint-reduced-transparency-limited",
+      statement: "MDN marks the prefers-reduced-transparency media feature as experimental with limited availability, not Baseline, because it does not work in some of the most widely used browsers.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-mdn-transparency"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-blur-gpu-cost",
+      statement: "web.dev states that anything involving a blur takes longer to paint than a plain box and that the frame budget is often too short for paint work on mobile devices; Microsoft states that rendering acrylic surfaces is GPU-intensive, can increase power consumption and shorten battery life, and advises against putting desktop acrylic on large background surfaces.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "glassmorphism-webdev-paint-complexity",
+        "glassmorphism-ms-acrylic",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-backdrop-filter-availability",
+      statement: "MDN marks backdrop-filter as Baseline 2024, newly available since September 2024, and warns that it might not work in older devices or browsers; the effect applies to everything painted behind the element up to the nearest backdrop root.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-mdn-backdrop-filter"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-layer-memory-cost",
+      statement: "Every compositor layer requires memory and management, its textures are uploaded to the GPU, and on devices with limited memory the impact of creating a layer can outweigh its benefit.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-webdev-compositor-layers"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-liquid-glass-mobile-review",
+      statement: "NN/g's review of iOS 26 reports that semitransparent floating controls obscure page content and compete for attention, that text over images often lacks contrast, and that touch targets are crowded and shrunk, setting aside the guideline of at least 0.4cm between targets.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-nng-liquid-glass"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-acrylic-compact-panes",
+      statement: "Microsoft recommends opaque backgrounds for vertical panes that section content but in-app acrylic for panes that open on top of content, as in NavigationView's Compact and Minimal modes, and replaces background acrylic with a solid color in tablet mode, on Xbox and HoloLens, on low-end hardware, and in Battery Saver.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-ms-acrylic"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "glassmorphism-liquid-glass-systemwide",
+      statement: "Apple's 2025 announcement states that controls and navigation across apps are crafted from Liquid Glass on iOS, iPadOS, macOS, watchOS, and tvOS, and that updated SwiftUI, UIKit, and AppKit APIs make the new design easy to adopt.",
+      claimType: "documented-fact",
+      sourceIds: ["glassmorphism-apple-liquid-glass-2025"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -604,9 +864,9 @@ export const glassmorphismResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "glassmorphism",

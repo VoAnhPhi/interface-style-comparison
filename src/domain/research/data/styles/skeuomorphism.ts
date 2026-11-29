@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const SOURCE = {
   appleHig2012: "skeuomorphism-apple-ios-hig-2012",
   nngDefinition: "skeuomorphism-nng-definition-2024",
@@ -297,6 +308,94 @@ export const skeuomorphismResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "weak",
+      reason: "Realism is carried by per-material textures, highlights, and shadows rather than shared tokens, so each new component needs its own object treatment under one light direction, and changes to color or layout become artwork changes. NN/g records that the detailed textures and shadows needed more processing power and that the designs came to feel outdated and cumbersome, so keeping the look current is a recurring redesign cost.",
+      strengths: ["A bounded metaphor, such as one control panel, can be kept consistent as a single art-directed asset set"],
+      risks: [
+        "Textures and highlights resist tokens, so theme and color changes become artwork changes",
+        "Each new component needs a matching object treatment with raised, pressed, and inset variants",
+        "The look dates, so staying current means repeated redesign",
+      ],
+      conditions: [
+        "Confine realism to a bounded layer and keep data and forms on plain, tokenized surfaces",
+        "Fix one light direction and a shared material library before adding components",
+      ],
+      evidence: [
+        "skeuomorphism-nng-definition-2024",
+        "skeuomorphism-nng-flat-origins-2015",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "Realistic materials depend on raster textures, multi-layer gradients, highlights, and stacked shadows on nearly every control; NN/g records that these details required more graphical processing power and led to slower load times, and the textures add the image weight that is often the heaviest part of a page.",
+      strengths: [
+        "The look is mostly static, so the cost is load and paint rather than continuous animation",
+        "Textures can be compressed, tiled, and served responsively",
+      ],
+      risks: [
+        "Texture images per material add load weight, multiplied by high-density screens",
+        "Stacked blurred shadows and highlights on every control add paint work on scroll and state change",
+      ],
+      conditions: [
+        "Build materials from small tiled or CSS-generated textures in modern formats rather than large bitmaps",
+        "Limit realistic treatment to a few focal controls and keep surrounding surfaces simple",
+      ],
+      evidence: [
+        "skeuomorphism-nng-definition-2024",
+        "skeuomorphism-smashing-claymorphism",
+        "skeuomorphism-webdev-image-performance",
+        "skeuomorphism-webdev-paint-complexity",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "weak",
+      reason: "Realistic objects are drawn for a fixed frame: a notepad with leather binding does not stretch, stack, or grow with larger text without new artwork, while Apple's current layout guidance expects adjacent views to stack and rows to grow when people raise their text size. Smashing records that realistic graphics were phased out as responsive design spread and mobile performance became a concern, and NN/g notes that simpler interfaces proved more versatile.",
+      strengths: ["A bounded object control, such as a dial or switch, can sit inside a flat responsive layout"],
+      risks: [
+        "Raster textures and object frames need new artwork per size and pixel density",
+        "Literal objects distort or letterbox when the layout stretches or stacks",
+      ],
+      conditions: [
+        "Keep realism to a few fixed-size object controls inside a flat, reflowing layout",
+        "Build textures and bevels in CSS or vectors so they scale, and let object frames grow with text size",
+      ],
+      evidence: [
+        "skeuomorphism-smashing-claymorphism",
+        "skeuomorphism-apple-hig-layout",
+        "skeuomorphism-nng-definition-2024",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "moderate",
+      reason: "Realistic materials are now rare in product UI, so a skeuomorphic product stands out, and its metaphors can be specific to what the product is, such as a tool drawn like its hardware. NN/g records that the trend became clunky, outdated, and unfashionable through overuse, and that skeuomorphism and realism had long been trademarks of Apple design, so recognition tends to attach to the iOS 6 era rather than to the product.",
+      strengths: [
+        "Rare in current interfaces, so it is noticed immediately",
+        "Product-specific materials and metaphors can belong to one brand",
+      ],
+      risks: [
+        "Reads as nostalgic or dated, which can signal an old product rather than a distinctive one",
+        "Recognition attaches to Apple's earlier platform look instead of the brand",
+      ],
+      conditions: [
+        "Base materials on the brand's own products or heritage rather than generic leather, felt, or brushed metal",
+        "Frame it as a deliberate theme with modern type and spacing around it",
+      ],
+      evidence: [
+        "skeuomorphism-nng-definition-2024",
+        "skeuomorphism-nng-flat-origins-2015",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -408,6 +507,67 @@ export const skeuomorphismResearchStyle = {
       ],
       review,
     },
+    {
+      id: "skeuomorphism-smashing-claymorphism",
+      title: "Claymorphism: Will It Stick Around?",
+      type: "industry-analysis",
+      url: "https://www.smashingmagazine.com/2022/03/claymorphism-css-ui-design-trend/",
+      publisher: "Smashing Magazine",
+      authors: ["Adrian Bece"],
+      publishedAt: "2022-03-16",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Trade-press history stating that skeuomorphism looks visually impressive and highly detailed but severely limits usability and performance, and that detailed graphics were phased out as mobile performance became a concern.",
+      limitations: [
+        "Qualitative trade-press judgment without measurements.",
+        "Its focus is claymorphism; the skeuomorphism statements are context.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-webdev-image-performance",
+      title: "Image performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/image-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module stating that images are often the heaviest and most prevalent resource on the web, with guidance on modern formats, responsive images, and lazy loading.",
+      limitations: [
+        "General web guidance; it does not discuss textures or skeuomorphism.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than a plain box.",
+      limitations: [
+        "Gives no measured cost for textures or multi-layer gradients.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-apple-hig-layout",
+      title: "Layout - Human Interface Guidelines",
+      type: "official-documentation",
+      url: "https://developer.apple.com/design/human-interface-guidelines/layout",
+      publisher: "Apple",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Current Apple guidance that layouts adapt to display sizes, orientation, windows, and size classes, that views restack and rows grow for Dynamic Type, and that background artwork may need to scale in response to display changes.",
+      limitations: [
+        "The HTML page renders client-side; it was read through the guidelines' JSON data endpoint for the same page",
+        "Current platform guidance, not a statement about skeuomorphism",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -492,6 +652,65 @@ export const skeuomorphismResearchStyle = {
       interpretationNote: "Describes the local renderer only; it is one bounded application of the movement, not its definition.",
       review,
     },
+    {
+      id: "skeuomorphism-maint-textures-outdated",
+      statement: "NN/g states that skeuomorphism's detailed textures and shadows required more graphical processing power, and that as the novelty wore off these designs began to feel outdated and cumbersome.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-nng-definition-2024"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-maint-heavy-clunky",
+      statement: "NN/g states that early pseudo-3D GUIs and Steve-Jobs-esque skeuomorphism often produced heavy, clunky interfaces.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-nng-flat-origins-2015"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-processing-load-cost",
+      statement: "NN/g states that skeuomorphism's detailed textures and shadows required more graphical processing power and that the trend led to slower load times; Smashing Magazine states that it severely limits usability and performance.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "skeuomorphism-nng-definition-2024",
+        "skeuomorphism-smashing-claymorphism",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-texture-image-weight",
+      statement: "web.dev states that images are often the heaviest and most prevalent resource on the web and that optimizing them mostly means sending fewer bytes.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-webdev-image-performance"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-shadow-paint-cost",
+      statement: "web.dev describes paint as often the most expensive part of the pixel pipeline and states that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-webdev-paint-complexity"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-phased-out-responsive",
+      statement: "Smashing Magazine writes that skeuomorphism's realistic, detailed graphics were gradually phased out as responsive web design grew in popularity and mobile performance became a concern.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-smashing-claymorphism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "skeuomorphism-hig-adapt-to-text-size",
+      statement: "Apple's layout guidance asks apps to adapt to different display sizes, orientation changes, window sizes, and multitasking states, and to support Dynamic Type by letting horizontally adjacent views stack and table rows grow so text is not cropped.",
+      claimType: "documented-fact",
+      sourceIds: ["skeuomorphism-apple-hig-layout"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -531,9 +750,9 @@ export const skeuomorphismResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "skeuomorphism",

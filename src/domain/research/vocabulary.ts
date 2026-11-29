@@ -86,6 +86,34 @@ export const CORE_EVALUATION_CRITERIA = [
 export type CoreEvaluationCriterion =
   (typeof CORE_EVALUATION_CRITERIA)[number];
 
+/**
+ * The four criteria evaluated after the core model (S3-RES-003). Finder reads
+ * them directly; Compare keeps its matrix to the six core criteria.
+ */
+export const EXTENDED_EVALUATION_CRITERIA = [
+  "maintainability",
+  "performance-risk",
+  "responsive-adaptability",
+  "brand-distinctiveness",
+] as const satisfies readonly EvaluationCriterion[];
+
+export type ExtendedEvaluationCriterion =
+  (typeof EXTENDED_EVALUATION_CRITERIA)[number];
+
+/** Criteria measured as a cost on the low-to-very-high scale, where higher reads as worse. */
+export const COST_EVALUATION_CRITERIA = [
+  "implementation-complexity",
+  "performance-risk",
+] as const satisfies readonly EvaluationCriterion[];
+
+export type CostEvaluationCriterion = (typeof COST_EVALUATION_CRITERIA)[number];
+
+const COST_CRITERION_SET: ReadonlySet<string> = new Set(COST_EVALUATION_CRITERIA);
+
+export function isCostEvaluationCriterion(criterion: EvaluationCriterion): criterion is CostEvaluationCriterion {
+  return COST_CRITERION_SET.has(criterion);
+}
+
 export const EVALUATION_LEVELS = [
   "very-strong",
   "strong",

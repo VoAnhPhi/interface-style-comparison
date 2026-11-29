@@ -10,6 +10,7 @@ import type { StyleRelationship } from "./relationships";
 import { type ResearchStyle, validateResearchStyle } from "./style";
 import {
   CORE_EVALUATION_CRITERIA,
+  EXTENDED_EVALUATION_CRITERIA,
   PRODUCT_TYPES,
   type StyleRelationshipType,
   VISUAL_DNA_DIMENSIONS,
@@ -70,6 +71,10 @@ function assessments(style: ResearchStyle): Assessment[] {
       ...style.evaluations[criterion],
       path: `evaluations.${criterion}`,
     })),
+    ...EXTENDED_EVALUATION_CRITERIA.map((criterion) => ({
+      ...style.extendedEvaluations[criterion],
+      path: `extendedEvaluations.${criterion}`,
+    })),
     ...style.productFit.map((fit) => ({ ...fit, path: `productFit.${fit.productType}` })),
   ];
 }
@@ -78,6 +83,8 @@ function evidenceReferences(style: ResearchStyle): EvidenceReference[] {
   return [
     ...CORE_EVALUATION_CRITERIA.flatMap((criterion) => style.evaluations[criterion].evidence
       .map((sourceId) => ({ path: `evaluations.${criterion}`, sourceId }))),
+    ...EXTENDED_EVALUATION_CRITERIA.flatMap((criterion) => style.extendedEvaluations[criterion].evidence
+      .map((sourceId) => ({ path: `extendedEvaluations.${criterion}`, sourceId }))),
     ...style.productFit.flatMap(({ productType, evidence }) => evidence
       .map((sourceId) => ({ path: `productFit.${productType}`, sourceId }))),
     ...style.relationships.flatMap(({ id, sourceIds }) => sourceIds
@@ -102,6 +109,21 @@ function evidenceSlots(style: ResearchStyle): EvidenceSlot[] {
           ...style,
           evaluations: {
             ...style.evaluations,
+            [criterion]: { ...evaluation, evidence: [...evaluation.evidence, sourceId] },
+          },
+        }) as ResearchStyle,
+      };
+    }),
+    ...EXTENDED_EVALUATION_CRITERIA.map((criterion): EvidenceSlot => {
+      const evaluation = style.extendedEvaluations[criterion];
+
+      return {
+        kind: "evaluation",
+        appendedPath: `${style.id}.extendedEvaluations.${criterion}.evidence[${evaluation.evidence.length}]`,
+        append: (sourceId) => ({
+          ...style,
+          extendedEvaluations: {
+            ...style.extendedEvaluations,
             [criterion]: { ...evaluation, evidence: [...evaluation.evidence, sourceId] },
           },
         }) as ResearchStyle,

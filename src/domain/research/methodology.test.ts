@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { PRODUCT_CONTEXTS } from "./context";
 import { modernSaasResearchStyle } from "./data/modernSaas";
-import type { CoreEvaluationSet, ProductFit } from "./evaluation";
+import type { CoreEvaluationSet, ExtendedEvaluationSet, ProductFit } from "./evaluation";
 import {
   METHODOLOGY_ANCHOR_IDS,
   METHODOLOGY_CLAIM_TYPES,
@@ -242,7 +242,7 @@ describe("Spec 3 methodology definitions and anchors", () => {
 });
 
 describe("Spec 3 methodology criteria, sources, and contexts", () => {
-  it("lists the six core criteria first and defers the four expansion criteria", () => {
+  it("lists the six core criteria first, then the four extended criteria", () => {
     expect(METHODOLOGY_CRITERIA.map(({ value, status }) => [value, status])).toEqual([
       ["usability", "core"],
       ["accessibility", "core"],
@@ -250,20 +250,15 @@ describe("Spec 3 methodology criteria, sources, and contexts", () => {
       ["scalability", "core"],
       ["information-density", "core"],
       ["visual-expression", "core"],
-      ["maintainability", "deferred"],
-      ["performance-risk", "deferred"],
-      ["responsive-adaptability", "deferred"],
-      ["brand-distinctiveness", "deferred"],
+      ["maintainability", "extended"],
+      ["performance-risk", "extended"],
+      ["responsive-adaptability", "extended"],
+      ["brand-distinctiveness", "extended"],
     ]);
 
     for (const criterion of METHODOLOGY_CRITERIA) {
-      if (criterion.status === "core") {
-        expect(criterion.considers.length).toBeGreaterThan(0);
-        expect(criterion.note ?? "").not.toMatch(/deferred/i);
-      } else {
-        expect(criterion.considers).toEqual([]);
-        expect(criterion.note).toMatch(/deferred/i);
-      }
+      expect(criterion.considers.length).toBeGreaterThan(0);
+      expect(criterion.note ?? "").not.toMatch(/deferred/i);
     }
 
     const complexity = METHODOLOGY_CRITERIA.find(
@@ -324,7 +319,9 @@ describe("Spec 3 methodology criteria, sources, and contexts", () => {
   });
 });
 
-type QualitativeCriterion = Exclude<CoreEvaluationCriterion, "implementation-complexity">;
+type QualitativeCriterion =
+  | Exclude<CoreEvaluationCriterion, "implementation-complexity">
+  | Exclude<ExtendedEvaluationSet[keyof ExtendedEvaluationSet]["criterion"], "performance-risk">;
 
 type FixtureRecord = {
   id: string;
@@ -358,6 +355,18 @@ function fixtureStyle({
       level: levels["visual-expression"] ?? "strong",
     },
   };
+  const extendedEvaluations: ExtendedEvaluationSet = {
+    maintainability: { ...base.extendedEvaluations.maintainability, level: levels.maintainability ?? "strong" },
+    "performance-risk": { ...base.extendedEvaluations["performance-risk"], level: "medium" },
+    "responsive-adaptability": {
+      ...base.extendedEvaluations["responsive-adaptability"],
+      level: levels["responsive-adaptability"] ?? "strong",
+    },
+    "brand-distinctiveness": {
+      ...base.extendedEvaluations["brand-distinctiveness"],
+      level: levels["brand-distinctiveness"] ?? "strong",
+    },
+  };
   const productFit: ProductFit[] = fitLevels.map((level, index) => ({
     ...base.productFit[index],
     level,
@@ -370,6 +379,7 @@ function fixtureStyle({
     review: { contentStatus, reviewStatus, version: "1.0.0" },
     version,
     evaluations,
+    extendedEvaluations,
     productFit,
   };
 }
@@ -422,7 +432,11 @@ const MIXED_RECORDS: readonly ResearchStyle[] = [
     contentStatus: "draft",
     reviewStatus: "not-reviewed",
     version: { schemaVersion: "2.0.0", contentVersion: "1.2.0", updatedAt: "2026-09-15" },
-    levels: { "information-density": "not-evaluated", accessibility: "not-applicable" },
+    levels: {
+      "information-density": "not-evaluated",
+      accessibility: "not-applicable",
+      "brand-distinctiveness": "not-evaluated",
+    },
     fitLevels: ["not-evaluated", "not-evaluated"],
   }),
   fixtureStyle({
@@ -477,6 +491,8 @@ describe("summarizeMethodologyDataset", () => {
       coreEvaluationCount: 24,
       notEvaluatedCoreEvaluationCount: 3,
       notApplicableCoreEvaluationCount: 2,
+      extendedEvaluationCount: 16,
+      notEvaluatedExtendedEvaluationCount: 1,
       productFitCount: 32,
       notEvaluatedProductFitCount: 5,
     });
@@ -494,6 +510,8 @@ describe("summarizeMethodologyDataset", () => {
       coreEvaluationCount: 0,
       notEvaluatedCoreEvaluationCount: 0,
       notApplicableCoreEvaluationCount: 0,
+      extendedEvaluationCount: 0,
+      notEvaluatedExtendedEvaluationCount: 0,
       productFitCount: 0,
       notEvaluatedProductFitCount: 0,
     });

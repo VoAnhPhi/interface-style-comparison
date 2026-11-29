@@ -6,14 +6,17 @@ import {
   type StyleMaturity,
   type VisualDNADimension,
   CORE_EVALUATION_CRITERIA,
+  EXTENDED_EVALUATION_CRITERIA,
   PRODUCT_TYPES,
   VISUAL_DNA_DIMENSIONS,
   isVocabularyValue,
 } from "./vocabulary";
 import {
   type CoreEvaluationSet,
+  type ExtendedEvaluationSet,
   type ProductFit,
   validateCoreEvaluationSet,
+  validateExtendedEvaluationSet,
   validateProductFit,
 } from "./evaluation";
 import {
@@ -95,6 +98,8 @@ export type ResearchStyle = {
   distinguishingSignals: readonly ResearchStatement[];
   visualDNA: VisualDNA;
   evaluations: CoreEvaluationSet;
+  /** Maintainability, performance risk, responsive adaptability, and brand distinctiveness (S3-RES-003). */
+  extendedEvaluations: ExtendedEvaluationSet;
   productFit: readonly ProductFit[];
   sources: readonly ResearchSource[];
   claims: readonly ResearchClaim[];
@@ -246,6 +251,7 @@ export function validateResearchStyle(
       `${path}.evidence`,
     ),
     ...validateCoreEvaluationSet(value.evaluations, `${path}.evaluations`),
+    ...validateExtendedEvaluationSet(value.extendedEvaluations, `${path}.extendedEvaluations`),
   );
 
   const claimIds = new Set(value.claims.map(({ id }) => id));
@@ -370,6 +376,13 @@ export function validateResearchStyle(
 
     if (isRecord(evaluation)) {
       validateEvidenceIds(evaluation.evidence, `${path}.evaluations.${criterion}.evidence`);
+    }
+  });
+  EXTENDED_EVALUATION_CRITERIA.forEach((criterion) => {
+    const evaluation: unknown = isRecord(value.extendedEvaluations) ? value.extendedEvaluations[criterion] : undefined;
+
+    if (isRecord(evaluation)) {
+      validateEvidenceIds(evaluation.evidence, `${path}.extendedEvaluations.${criterion}.evidence`);
     }
   });
   value.productFit.forEach((fit, index) => {

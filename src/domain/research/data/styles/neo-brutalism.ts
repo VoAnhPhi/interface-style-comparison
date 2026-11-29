@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const sourceId = {
@@ -323,6 +334,95 @@ export const neoBrutalismResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "moderate",
+      reason: "The look reduces to a few tokens: a border width, a hard shadow offset, and two or three flat colors, and one component recipe repeats without imagery or blur. The cost is governance: every saturated pairing needs a contrast check, and forced colors mode sets box-shadow to none, so any state carried by the offset needs a second cue that has to be kept in step.",
+      strengths: [
+        "Border width, offset, and a two or three color palette cover most components",
+        "Flat fills and unblurred shadows need no image assets or transparency fallbacks",
+      ],
+      risks: [
+        "Color pairings added over time can fail text contrast",
+        "States shown only by shadow offsets disappear when forced colors removes box-shadow",
+      ],
+      conditions: [
+        "Fix the palette as a small set of pre-checked color pairs",
+        "Give every offset-based state a border or color cue that survives forced colors",
+      ],
+      evidence: [
+        "neo-brutalism-nng-neobrutalism",
+        "neo-brutalism-mdn-forced-colors",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "low",
+      reason: "Thick borders, flat bold fills, and solid single-color offset shadows replace soft, layered shadows and gradients, so the look avoids the blur work that makes shadows slow to paint; the remaining costs are quirky display fonts and illustrations.",
+      strengths: [
+        "Unblurred offset shadows and flat fills avoid the blur paint cost of soft elevation",
+        "No gradients, translucency, or textures are needed for the look",
+      ],
+      risks: [
+        "Eccentric or multiple display typefaces add font weight and layout shift",
+        "Large outlined illustrations, if raster, add image weight",
+      ],
+      conditions: [
+        "Keep shadows at zero blur and limit display fonts to a subset file or two",
+        "Ship illustrations as optimized SVG or responsive images",
+      ],
+      evidence: [
+        "neo-brutalism-nng-neobrutalism",
+        "neo-brutalism-webdev-paint-complexity",
+        "neo-brutalism-webdev-web-fonts",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "moderate",
+      reason: "Solid blocks, thick outlines, and hard offset shadows are plain CSS that stacks into one column without losing the look, and outlined controls stay clearly bounded at phone size. The cost is space and interaction: NN/g pairs thick borders with 24 to 32px margins, which take a large bite out of a 320 CSS pixel width, and hover feedback such as underlines or shadow shifts has no direct equivalent where the primary input cannot hover.",
+      strengths: [
+        "Block layouts stack into one column and keep their graphic character",
+        "Thick outlines keep controls clearly bounded at any size",
+      ],
+      risks: [
+        "Fixed border widths, shadow offsets, and wide padding consume a large share of a narrow screen",
+        "Hover-only feedback is missing on touch devices",
+      ],
+      conditions: [
+        "Scale border, offset, and padding tokens down at small breakpoints and reserve room so offset shadows do not clip",
+        "Give every hover effect a pressed and focus state that works on touch",
+      ],
+      evidence: [
+        "neo-brutalism-nng-neobrutalism",
+        "neo-brutalism-wcag-22",
+        "neo-brutalism-mdn-hover",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "strong",
+      reason: "NN/g describes neobrutalism as a way for brands to stand out in a crowded digital landscape and shows Figma, Gumroad, and Tony's Chocolonely each giving it their own voice, from creative flexibility to quirky typography. Palette, type, and illustration are open, so the style carries brand tokens well. NN/g also frames it as a visual-design trend, and as more brands adopt thick outlines and offset shadows, those traits identify the trend rather than the company.",
+      strengths: [
+        "Stands out sharply against the polished, minimal look most of its categories share",
+        "Free choice of palette, typeface, and illustration lets each brand voice differ",
+      ],
+      risks: [
+        "Outlines and hard shadows copied from kits read as the trend, not the brand",
+        "Distinctiveness fades as more products in the same category adopt it",
+      ],
+      conditions: [
+        "Tie the palette, type, and illustration to the brand's personality rather than a generic neo-brutalist kit",
+        "Use it where few direct competitors do, and revisit it as adoption spreads",
+      ],
+      evidence: ["neo-brutalism-nng-neobrutalism"],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -433,6 +533,54 @@ export const neoBrutalismResearchStyle = {
       ],
       review,
     },
+    {
+      id: "neo-brutalism-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box.",
+      limitations: [
+        "Does not measure unblurred offset shadows; their lower cost is inferred from the blur statement.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-webdev-web-fonts",
+      title: "Optimize web fonts for Core Web Vitals",
+      type: "official-documentation",
+      url: "https://web.dev/articles/font-best-practices",
+      publisher: "web.dev",
+      authors: [
+        "Katie Hempenius",
+        "Barry Pollard",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains that browsers typically delay text rendering while a web font is pending, that font swaps cause layout shift when metrics differ, and that subsetting reduces font file size.",
+      limitations: [
+        "Focused on loading metrics; it does not compare particular typefaces.",
+        "The page shows no publication or update date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-mdn-hover",
+      title: "hover CSS media feature",
+      type: "official-documentation",
+      url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/hover",
+      publisher: "MDN Web Docs",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Defines the hover media feature, which tests whether the primary input mechanism can hover, and notes that many mobile devices only emulate hover with an inconvenient long tap.",
+      limitations: [
+        "Documents a detection mechanism, not design guidance",
+        "Says nothing about Neo-brutalism specifically",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -539,6 +687,65 @@ export const neoBrutalismResearchStyle = {
       interpretationNote: "Describes this project's renderer; contrast was computed from the token values with the WCAG 2.2 formula, and the alternate Signal Pop palette swaps colors without changing this anatomy. These tokens are one translation of the aesthetic, not its definition.",
       review,
     },
+    {
+      id: "neo-brutalism-maint-palette-limit",
+      statement: "NN/g advises limiting a neobrutalist palette to two or three bold, high-contrast colors, and checking color combinations with a contrast tool because vivid pairings such as yellow and cyan fail readability.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-nng-neobrutalism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-maint-forced-colors-shadow",
+      statement: "MDN documents that forced colors mode forces box-shadow to none and replaces author values for properties such as border-color with system colors.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-mdn-forced-colors"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-blur-paint-contrast",
+      statement: "web.dev states that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box; NN/g describes neobrutalism as using solid, single-color shadows, for example a black drop shadow offset by 4px, instead of soft, layered ones.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "neo-brutalism-webdev-paint-complexity",
+        "neo-brutalism-nng-neobrutalism",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-display-font-cost",
+      statement: "Browsers typically delay text rendering while a web font is pending, layout shifts occur when a web font and its fallback take up different space, and subsetting reduces font file size.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-webdev-web-fonts"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-nng-padding-and-hover",
+      statement: "NN/g advises offsetting dense geometric shapes and thick borders with generous padding, for example 24 to 32px margins, and suggests underlines on hover or subtle color shifts to indicate state changes.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-nng-neobrutalism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-hover-unavailable",
+      statement: "MDN documents that the hover media feature reports none when the primary input mechanism cannot hover or cannot conveniently hover, noting that many mobile devices emulate hovering only through an inconvenient long tap.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-mdn-hover"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neo-brutalism-reflow-requirement",
+      statement: "WCAG 2.2 Success Criterion 1.4.10 requires content to be presented without loss of information or functionality and without two-dimensional scrolling at a width equivalent to 320 CSS pixels.",
+      claimType: "documented-fact",
+      sourceIds: ["neo-brutalism-wcag-22"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -578,9 +785,9 @@ export const neoBrutalismResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "neo-brutalism",

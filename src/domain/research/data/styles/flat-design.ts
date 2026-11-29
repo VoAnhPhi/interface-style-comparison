@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const SOURCE = {
   nngOrigins: "flat-design-nng-origins-2015",
   nngSignifierStudy: "flat-design-nng-signifier-study-2017",
@@ -302,6 +313,99 @@ export const flatDesignResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "strong",
+      reason: "Flat components are solid fills, type, and vector icons without textures, gradients, or glossy shading, so a small token set covers them and nothing has to be re-rendered when colors or sizes change. The recurring cost is the state system: with depth removed, every control needs consistent, salient signifiers, and NN/g found flat designs hold up best with consistent layouts and high-contrast targets.",
+      strengths: [
+        "Few token families and no texture or image assets",
+        "Metro's reduction of unnecessary visual elements leaves little decoration to drift",
+      ],
+      risks: [
+        "State and signifier styling drifts as new controls are added",
+        "Color carries more meaning, so palette changes ripple into affordance and status",
+      ],
+      conditions: [
+        "Specify hover, focus, pressed, selected, and disabled states as tokens for every control",
+        "Keep clickable elements consistently styled and high contrast across screens",
+      ],
+      evidence: [
+        "flat-design-nng-origins-2015",
+        "flat-design-microsoft-metro-2011",
+        "flat-design-nng-signifier-study-2017",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "low",
+      reason: "Flat design is defined by the absence of glossy and three-dimensional effects, so solid fills, simple icons, and type paint cheaply; trade press credits it with being more performant than skeuomorphism, and its explicit state transitions stay cheap when they animate transform and opacity.",
+      strengths: [
+        "No shadows, textures, or highlights to paint",
+        "Simple icons and fills keep asset weight low",
+      ],
+      risks: [
+        "State transitions that animate color, size, or position properties other than transform and opacity can repaint or relayout",
+        "Brand web fonts remain a load cost",
+      ],
+      conditions: [
+        "Run state and page transitions on transform and opacity",
+        "Ship icons as SVG or an icon font subset",
+      ],
+      evidence: [
+        "flat-design-nng-origins-2015",
+        "flat-design-smashing-claymorphism",
+        "flat-design-webdev-animations-guide",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "strong",
+      reason: "Solid shapes, type, and vector icons resize without raster assets, and Smashing Magazine credits flat design with adapting easily to virtually any screen size and resolution; Metro's content-over-chrome stance was written for the phone. The remaining cost is touch: with no hover and few depth cues, clickability rests on color, labels, and layout, and NN/g found weak signifiers hurt least only with low density and conventional layouts.",
+      strengths: [
+        "Vector shapes and type adapt across breakpoints and pixel densities without new assets",
+        "Content-first layouts with little chrome fit small screens",
+      ],
+      risks: [
+        "Weak signifiers leave tappable and static text hard to tell apart on touch screens",
+        "Dense ultra-flat screens lose structure when columns collapse",
+      ],
+      conditions: [
+        "Give every control a visible signifier that does not depend on hover",
+        "Keep a conventional, consistent layout so collapsed screens stay predictable",
+      ],
+      evidence: [
+        "flat-design-smashing-claymorphism",
+        "flat-design-microsoft-metro-2011",
+        "flat-design-nng-signifier-study-2017",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "moderate",
+      reason: "Flat design became the shared baseline of digital UI after Microsoft's Metro popularized it around 2011, and NN/g notes it is still widely used, so flatness by itself marks nothing. Because it strips effects away, the brand's colors, typography, and illustration become the whole identity and travel unchanged across screens; Metro itself built its voice on type ('Type is information, type is beautiful'). Decorative add-ons such as long shadows did not help and faded from fashion.",
+      strengths: [
+        "Bold brand color and confident typography carry identity without competing effects",
+        "Illustration and iconography in a brand style stay legible and reusable",
+      ],
+      risks: [
+        "As the industry default, unbranded flat UI is indistinguishable from its neighbours",
+        "Trend add-ons such as long shadows date the product without adding identity",
+      ],
+      conditions: [
+        "Own a palette, typeface, and illustration style and apply them consistently",
+        "Avoid fashion add-ons and let color and type do the distinguishing",
+      ],
+      evidence: [
+        "flat-design-nng-origins-2015",
+        "flat-design-microsoft-metro-2011",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -413,6 +517,40 @@ export const flatDesignResearchStyle = {
       ],
       review,
     },
+    {
+      id: "flat-design-smashing-claymorphism",
+      title: "Claymorphism: Will It Stick Around?",
+      type: "industry-analysis",
+      url: "https://www.smashingmagazine.com/2022/03/claymorphism-css-ui-design-trend/",
+      publisher: "Smashing Magazine",
+      authors: ["Adrian Bece"],
+      publishedAt: "2022-03-16",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Trade-press history of the move from skeuomorphism to flat design: it links the shift to responsive design and mobile performance concerns and states that flat design is more performant than skeuomorphism.",
+      limitations: [
+        "Trade press making a qualitative comparison; it reports no measurements.",
+        "Its focus is claymorphism; the flat-design statements are context.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-webdev-animations-guide",
+      title: "How to create high-performance CSS animations",
+      type: "official-documentation",
+      url: "https://web.dev/articles/animations-guide",
+      publisher: "web.dev",
+      authors: [
+        "Kayce Basques",
+        "Rachel Andrew",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Advises restricting animations to opacity and transform where possible and avoiding animated properties that trigger layout or paint.",
+      limitations: [
+        "General animation guidance, not specific to flat design.",
+        "The page shows no publication date.",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -496,6 +634,54 @@ export const flatDesignResearchStyle = {
       interpretationNote: "Describes the local renderer only; it is one translation of the movement, not its definition.",
       review,
     },
+    {
+      id: "flat-design-maint-metro-reduction",
+      statement: "Microsoft's Metro designers described a 'fierce reduction' that removed unnecessary visual elements and feature bloat, and avoided skeuomorphic shading and glossiness that mimic real-world materials.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-microsoft-metro-2011"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-maint-signifier-conditions",
+      statement: "NN/g found the negative effects of weak signifiers reduced on sites with low information density, a traditional or consistent layout, and salient, high-contrast targets, and recommends meeting all three.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-nng-signifier-study-2017"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-performant-shift",
+      statement: "Smashing Magazine describes the move to flat design as coinciding with the growth of responsive web design and concern for mobile performance, and states that flat design is more performant than skeuomorphism, which severely limits usability and performance.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-smashing-claymorphism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-compositor-transitions",
+      statement: "web.dev recommends restricting animations to opacity and transform where possible to keep them on the compositing stage, and avoiding any animated property that triggers layout or paint unless absolutely necessary.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-webdev-animations-guide"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-smashing-any-screen-size",
+      statement: "Smashing Magazine describes flat design and its successor Material design as able to easily adapt to virtually any screen size and resolution, and as easy to implement, flexible, robust, and easy to make responsive.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-smashing-claymorphism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "flat-design-metro-content-not-chrome",
+      statement: "Microsoft's Metro designers wrote that reducing visuals on the phone that are not content creates a more open UI and promotes direct interaction with content, because it is the content people want, not the buttons.",
+      claimType: "documented-fact",
+      sourceIds: ["flat-design-microsoft-metro-2011"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -545,9 +731,9 @@ export const flatDesignResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "flat-design",

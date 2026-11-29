@@ -6,6 +6,7 @@ import {
   CONTENT_STATUSES,
   CORE_EVALUATION_CRITERIA,
   EVALUATION_CRITERIA,
+  EXTENDED_EVALUATION_CRITERIA,
   EVALUATION_LEVELS,
   EVIDENCE_STRENGTHS,
   PRODUCT_FIT_LEVELS,
@@ -109,8 +110,8 @@ export function getResearchLayerAnchorId(
 
 /** The methodology contract is versioned separately from the research records. */
 export const METHODOLOGY_VERSION = {
-  version: "1.0.0",
-  updatedAt: "2026-10-04",
+  version: "1.1.0",
+  updatedAt: "2026-11-28",
 } as const;
 
 export const METHODOLOGY_INTRO = {
@@ -177,7 +178,7 @@ export const METHODOLOGY_SECTIONS = [
     id: METHODOLOGY_SECTION_IDS.criteria,
     title: "Evaluation criteria",
     summary:
-      "Every style is evaluated against the same six core criteria. Four more criteria are defined now and deferred until the core model is applied consistently.",
+      "Every style is evaluated against the same ten criteria: six core criteria that Compare puts side by side, and four extended criteria that dossiers show and Finder reads.",
   },
   {
     id: METHODOLOGY_SECTION_IDS.evaluationLevels,
@@ -387,12 +388,12 @@ function linkTo(anchorId: string, label: string): MethodologyLink {
 /** Anchor of the complexity scale block inside the evaluation levels section. */
 export const METHODOLOGY_COMPLEXITY_SCALE_ID = "complexity-scale";
 
-export type MethodologyCriterionStatus = "core" | "deferred";
+export type MethodologyCriterionStatus = "core" | "extended";
 
 export type MethodologyCriterion = MethodologyTerm<EvaluationCriterion> & {
   status: MethodologyCriterionStatus;
   question: string;
-  /** Aspects the evaluation reasons about; empty for deferred criteria. */
+  /** Aspects the evaluation reasons about. */
   considers: readonly string[];
 };
 
@@ -496,48 +497,70 @@ const CRITERION_COPY: Record<EvaluationCriterion, CriterionCopy> = {
     question: "Can the direction's tokens, components, and exceptions stay consistent over time?",
     meaning:
       "How easily a team can keep the direction's tokens, components, and exceptions consistent as the product changes.",
-    considers: [],
+    considers: [
+      "Token coverage",
+      "Component reuse",
+      "Exceptions and fallbacks",
+      "Asset dependence",
+      "Documented system support",
+    ],
   },
   "performance-risk": {
     label: "Performance risk",
     question: "Could the direction's rendering cost slow the interface down?",
     meaning:
       "How likely the direction's rendering, compositing, and asset cost is to slow an interface, especially on low-end and mobile devices.",
-    considers: [],
+    considers: [
+      "Compositing and paint cost",
+      "Asset weight",
+      "Motion cost",
+      "Low-power fallbacks",
+    ],
+    note:
+      "Uses the complexity scale from low to very high, where higher means more risk: low is flat fills, borders, and little imagery; medium adds layered shadows, gradients, web fonts, or moderate imagery; high depends on blur over large areas, heavy textures or photography, or many stacked shadows; very high depends on continuously animated blur, 3D, or video backdrops.",
+    seeAlso: [linkTo(METHODOLOGY_COMPLEXITY_SCALE_ID, "Complexity scale")],
   },
   "responsive-adaptability": {
     label: "Responsive adaptability",
     question: "Does the direction survive the move between screen sizes?",
     meaning:
       "How well the direction keeps its character and usability across desktop, tablet, and mobile layouts.",
-    considers: [],
+    considers: [
+      "Signature on small screens",
+      "Reflow",
+      "Touch targets",
+      "Documented responsive guidance",
+    ],
   },
   "brand-distinctiveness": {
     label: "Brand distinctiveness",
     question: "Can the direction set a product apart within its category?",
     meaning: "How strongly the direction can distinguish a product from others in its category.",
-    considers: [],
+    considers: [
+      "Template and platform-default risk",
+      "Market saturation",
+      "Room for brand tokens",
+      "Novelty half-life",
+    ],
+    note:
+      "Visual expression asks how much expressive range a direction has; brand distinctiveness asks how ownable the look is among products that already use it.",
   },
 };
 
 const CORE_CRITERION_SET = new Set<string>(CORE_EVALUATION_CRITERIA);
 
-const DEFERRED_CRITERION_NOTE =
-  "Deferred until the six core criteria are applied consistently. It is defined now so its meaning is stable before any record uses it; no record evaluates it yet.";
-
-/** All ten criteria in vocabulary order: the six core criteria first, then the four deferred ones. */
+/** All ten criteria in vocabulary order: the six core criteria first, then the four extended ones. */
 export const METHODOLOGY_CRITERIA: readonly MethodologyCriterion[] =
   EVALUATION_CRITERIA.map((criterion) => {
     const copy = CRITERION_COPY[criterion];
     const status: MethodologyCriterionStatus = CORE_CRITERION_SET.has(criterion)
       ? "core"
-      : "deferred";
+      : "extended";
 
     return {
       value: criterion,
       anchorId: getCriterionAnchorId(criterion),
       ...copy,
-      note: status === "deferred" ? DEFERRED_CRITERION_NOTE : copy.note,
       status,
     };
   });
@@ -1147,7 +1170,7 @@ export const METHODOLOGY_LIMITATIONS: readonly MethodologyRule[] = [
     id: "coverage-is-uneven",
     title: "Coverage is uneven",
     detail:
-      "Some criteria and product contexts remain not evaluated, and the four deferred criteria are not evaluated for any style yet. The dataset status at the top of this page shows the current gaps.",
+      "Some criteria and product contexts remain not evaluated. The dataset status at the top of this page shows the current gaps.",
     seeAlso: [linkTo(METHODOLOGY_DATASET_STATUS_ID, "Current dataset status")],
   },
 ].map((limitation) => ({ ...limitation, anchorId: `limitation-${limitation.id}` }));
@@ -1239,6 +1262,9 @@ export type MethodologyDatasetStatus = {
   coreEvaluationCount: number;
   notEvaluatedCoreEvaluationCount: number;
   notApplicableCoreEvaluationCount: number;
+  /** Four extended evaluations per record. */
+  extendedEvaluationCount: number;
+  notEvaluatedExtendedEvaluationCount: number;
   productFitCount: number;
   notEvaluatedProductFitCount: number;
 };
@@ -1272,6 +1298,7 @@ export function summarizeMethodologyDataset(
 ): MethodologyDatasetStatus {
   let notEvaluatedCoreEvaluationCount = 0;
   let notApplicableCoreEvaluationCount = 0;
+  let notEvaluatedExtendedEvaluationCount = 0;
   let productFitCount = 0;
   let notEvaluatedProductFitCount = 0;
 
@@ -1283,6 +1310,14 @@ export function summarizeMethodologyDataset(
         notEvaluatedCoreEvaluationCount += 1;
       } else if (level === "not-applicable") {
         notApplicableCoreEvaluationCount += 1;
+      }
+    });
+
+    EXTENDED_EVALUATION_CRITERIA.forEach((criterion) => {
+      const level: string = style.extendedEvaluations[criterion].level;
+
+      if (level === "not-evaluated") {
+        notEvaluatedExtendedEvaluationCount += 1;
       }
     });
 
@@ -1314,6 +1349,8 @@ export function summarizeMethodologyDataset(
     coreEvaluationCount: styles.length * CORE_EVALUATION_CRITERIA.length,
     notEvaluatedCoreEvaluationCount,
     notApplicableCoreEvaluationCount,
+    extendedEvaluationCount: styles.length * EXTENDED_EVALUATION_CRITERIA.length,
+    notEvaluatedExtendedEvaluationCount,
     productFitCount,
     notEvaluatedProductFitCount,
   };

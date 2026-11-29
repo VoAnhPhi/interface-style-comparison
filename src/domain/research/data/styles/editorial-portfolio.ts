@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const sourceId = {
@@ -329,6 +340,98 @@ export const editorialPortfolioResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "requires-care",
+      reason: "Type and grid tokens are easy to keep, but the look rests on photography and art direction: every crop per layout is a separate image file someone has to produce, and text over images has to hold for the worst-case picture, so each new piece of content brings its own checks. It stays consistent only when templates fix where images, crops, and overlays go.",
+      strengths: [
+        "Type scale, grid, and ink-on-paper colors fit a small token set",
+        "Repeatable templates such as article and case study reuse one layout recipe",
+      ],
+      risks: [
+        "Every art-directed crop is another asset to produce and update when layouts change",
+        "A text-over-image treatment that works on one photo fails on the next",
+      ],
+      conditions: [
+        "Define templates with fixed image slots, crop ratios, and one overlay treatment tested on the worst-case image",
+        "Budget photography and copy production as ongoing work rather than a launch task",
+      ],
+      evidence: [
+        "editorial-portfolio-mdn-responsive-images",
+        "editorial-portfolio-nng-text-over-images",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "high",
+      reason: "Photography, art-directed crops, display fonts, and often a hero video are the look itself, not decoration on top of it; images are often the heaviest resource on a page, autoplaying video starts downloading immediately, and display fonts delay text, so load weight is the main risk rather than paint effects.",
+      strengths: [
+        "Surfaces are mostly flat, so once media has loaded there is little blur or shadow paint work",
+        "Documented tools such as picture, srcset, sizes, lazy loading, and poster images directly address the weight",
+      ],
+      risks: [
+        "Full-bleed photography and hero video dominate page weight and the largest contentful paint, especially on mobile connections",
+        "Several display weights or families delay headlines and shift layout when they swap in",
+      ],
+      conditions: [
+        "Serve art-directed crops per layout with picture and responsive srcset, in modern formats, lazy-loading below the fold",
+        "Give any hero video a poster image and preload none where it is not essential, and subset display fonts",
+      ],
+      evidence: [
+        "editorial-portfolio-mdn-responsive-images",
+        "editorial-portfolio-webdev-image-performance",
+        "editorial-portfolio-webdev-video-performance",
+        "editorial-portfolio-webdev-web-fonts",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "requires-care",
+      reason: "Linear, type-led storytelling reads naturally in one column, but the signature (asymmetric grids, art-directed crops, and oversized display type) is composed for a wide canvas. MDN treats serving a different crop per layout as a separate art direction problem, and WCAG 2.2 requires a programmatically determinable reading sequence and reflow at 320 CSS pixels, which asymmetric source order and desktop-sized headlines easily break.",
+      strengths: [
+        "Linear stories read naturally in a single column",
+        "The picture element lets each breakpoint get its own crop rather than a shrunken desktop image",
+      ],
+      risks: [
+        "Asymmetric grids that reorder content visually scramble reading order when they collapse",
+        "Display headlines sized for desktop overflow or break awkwardly on narrow screens",
+      ],
+      conditions: [
+        "Art-direct key images per breakpoint with the picture element",
+        "Cap display type with fluid size limits and keep source order equal to the intended reading order",
+      ],
+      evidence: [
+        "editorial-portfolio-mdn-responsive-images",
+        "editorial-portfolio-wcag-22",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "strong",
+      reason: "Identity rests on material a competitor cannot copy: the brand's own photography, typography, and composition. NN/g finds that users scrutinize photos of real products and people and ignore stock photos of generic people, and it presents commissioned work, such as the illustrations Linda Merad drew for the Hermès homepage, as something a tool can imitate in style but not in the story behind it. The direction stays ownable as long as the content is original.",
+      strengths: [
+        "Original photography and art direction are unique to the brand by definition",
+        "Typography and composition can carry identity even where imagery is sparse",
+      ],
+      risks: [
+        "Stock photography or a portfolio template turns the layout into a recognizable theme",
+        "Distinctiveness depends on a steady supply of strong original content",
+      ],
+      conditions: [
+        "Commission or produce original imagery and keep stock photos out of signature positions",
+        "Define an art direction (type pairing, crop rules, grid) that stays consistent across pages",
+      ],
+      evidence: [
+        "editorial-portfolio-nng-photos-as-content",
+        "editorial-portfolio-nng-handmade-designs",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -437,6 +540,70 @@ export const editorialPortfolioResearchStyle = {
         "Implementation choices describe this project specimen, not every editorial or portfolio interface.",
       ],
       review,
+    },
+    {
+      id: "editorial-portfolio-webdev-image-performance",
+      title: "Image performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/image-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module stating that images are often the heaviest and most prevalent resource on the web, that modern formats can lower Largest Contentful Paint, and that lazy loading defers off-screen downloads.",
+      limitations: [
+        "General web guidance, not specific to editorial layouts.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-webdev-video-performance",
+      title: "Video performance",
+      type: "official-documentation",
+      url: "https://web.dev/learn/performance/video-performance",
+      publisher: "web.dev",
+      authors: [],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "A Learn Performance module explaining that video elements with autoplay begin downloading immediately, that preload none fetches nothing before playback, and that a poster image or the first painted frame can become the LCP candidate.",
+      limitations: [
+        "General web guidance on video delivery; it does not discuss design styles.",
+        "The page shows no author byline or date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-webdev-web-fonts",
+      title: "Optimize web fonts for Core Web Vitals",
+      type: "official-documentation",
+      url: "https://web.dev/articles/font-best-practices",
+      publisher: "web.dev",
+      authors: [
+        "Katie Hempenius",
+        "Barry Pollard",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Explains that browsers typically delay text rendering while a web font is pending, that web fonts and their fallbacks cause layout shift when their metrics differ, and that subsetting reduces font file size.",
+      limitations: [
+        "Focused on loading metrics; it does not compare particular typefaces.",
+        "The page shows no publication or update date.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-nng-handmade-designs",
+      title: "Handmade Designs: The New Trust Signal",
+      type: "industry-analysis",
+      url: "https://www.nngroup.com/articles/handmade-designs/",
+      publisher: "Nielsen Norman Group",
+      authors: ["Megan Chan"],
+      publishedAt: "2026-04-10",
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Uses the Hermès 2026 homepage, illustrated by the credited artist Linda Merad, and the Paris Olympics identity as examples of commissioned work; argues that an AI tool could replicate a style but not the human story behind the work, and that trends go out of style while an aesthetic authentic to the product keeps working.",
+      limitations: [
+        "Trend analysis built on brand examples; it reports no measured user outcomes.",
+        "Frames the benefit of handmade work as trust and warmth, not as measured differentiation.",
+      ],
+      review: extendedReview,
     },
   ],
   claims: [
@@ -547,6 +714,65 @@ export const editorialPortfolioResearchStyle = {
       interpretationNote: "Describes this project's renderer and tokens; contrast was computed from the token values with the WCAG 2.2 formula. The hairlines suit quiet pacing but cannot be the only boundary of a control. These choices are one translation of the direction, not its definition.",
       review,
     },
+    {
+      id: "editorial-portfolio-maint-art-direction-files",
+      statement: "MDN treats art direction, serving different crops of an image for different layouts through the picture element, as a separate problem from resolution switching, and each crop is its own image file.",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-mdn-responsive-images"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-maint-worst-case-image",
+      statement: "NN/g advises considering all possible images before choosing a text-overlay technique, because a solution may work for one image but not for others, and the method must work for the worst-case background image and text placement.",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-nng-text-over-images"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-image-weight",
+      statement: "web.dev states that images are often the heaviest and most prevalent resource on the web, and MDN notes that sending a large desktop image to a mobile screen wastes bandwidth when a smaller image would do.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "editorial-portfolio-webdev-image-performance",
+        "editorial-portfolio-mdn-responsive-images",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-autoplay-video-cost",
+      statement: "Video elements with the autoplay attribute begin downloading immediately, preload none tells the browser to fetch none of the video in advance, and a video's poster image or first painted frame can be the page's LCP candidate.",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-webdev-video-performance"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-display-font-cost",
+      statement: "Browsers typically delay text rendering while a web font is pending, and layout shifts occur when a web font and its fallback font take up different amounts of space on the page.",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-webdev-web-fonts"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-sequence-and-reflow",
+      statement: "WCAG 2.2 requires that a correct reading sequence be programmatically determinable when sequence affects meaning (1.3.2) and that content be presented without loss of information or two-dimensional scrolling at a width equivalent to 320 CSS pixels (1.4.10).",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-wcag-22"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "editorial-portfolio-commissioned-work",
+      statement: "NN/g states that an AI tool could theoretically replicate a handmade style but not the human story behind the work, citing commissioned examples such as the Hermès homepage illustrated by Linda Merad, and notes that trends go out of style while an aesthetic authentic to the product keeps working.",
+      claimType: "documented-fact",
+      sourceIds: ["editorial-portfolio-nng-handmade-designs"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -575,9 +801,9 @@ export const editorialPortfolioResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "editorial-portfolio",

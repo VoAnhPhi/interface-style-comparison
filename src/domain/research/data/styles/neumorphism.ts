@@ -9,6 +9,17 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
+const extendedReview = {
+  contentStatus: "under-review",
+  reviewStatus: "research-reviewed",
+  reviewedBy: "claude-research-pass-2026-11-28",
+  reviewedAt: "2026-11-28",
+  version: "1.0.0",
+} as const;
+
+const EXTENDED_RETRIEVED_AT = "2026-11-28";
+
 const RETRIEVED_AT = "2026-10-04";
 
 const source = {
@@ -337,6 +348,93 @@ export const neumorphismResearchStyle = {
       claimType: "project-inference",
     },
   },
+  extendedEvaluations: {
+    maintainability: {
+      criterion: "maintainability",
+      level: "weak",
+      reason: "The recipe is two shadows matched to one surface color, so every new surface tone, nesting level, status color, or theme needs its own matched pair, and Smashing reports that this background constraint severely limited customization. The accessible version needs a second layer of borders, labels, and contrast on top, and forced colors mode removes every shadow, so the depth language itself is an exception that has to be maintained.",
+      strengths: [
+        "No image assets, and both shadows can be generated from the surface color",
+        "A single surface tone keeps the palette small",
+      ],
+      risks: [
+        "Adding status colors, brand color, or a dark theme breaks the matched-background rule",
+        "Borders and focus outlines added for accessibility have to be kept in step with the shadows",
+      ],
+      conditions: [
+        "Derive both shadows from the surface token so tone changes regenerate them",
+        "Ship borders and focus outlines in the base recipe rather than as a later fix",
+      ],
+      evidence: [
+        "neumorphism-smashing-claymorphism",
+        "neumorphism-axess-lab",
+        "neumorphism-mdn-forced-colors",
+      ],
+      claimType: "project-inference",
+    },
+    "performance-risk": {
+      criterion: "performance-risk",
+      level: "medium",
+      reason: "Every raised or inset control is drawn with a light and a dark blurred shadow on a matching background, so the blur paint cost that other styles spend on a few floating surfaces is spread across almost every element, and pressed states usually animate the shadow itself.",
+      strengths: [
+        "No imagery, textures, or translucency is required",
+        "A single surface tone keeps backgrounds as flat fills",
+      ],
+      risks: [
+        "Paired blurred shadows on every control multiply paint work across a screen",
+        "Transitions that animate box-shadow for press and toggle states repaint on every frame instead of running on the compositor",
+      ],
+      conditions: [
+        "Limit the number of shadowed elements per view and keep blur radii small",
+        "Animate press feedback with transform or opacity, for example by fading a pre-rendered pressed layer, rather than the shadow",
+      ],
+      evidence: [
+        "neumorphism-smashing-claymorphism",
+        "neumorphism-webdev-paint-complexity",
+        "neumorphism-webdev-animations-guide",
+      ],
+      claimType: "project-inference",
+    },
+    "responsive-adaptability": {
+      criterion: "responsive-adaptability",
+      level: "requires-care",
+      reason: "Soft cards on one background reflow like any card layout and need no assets, but the signature does not hold up well on phones: Axess Lab points out that barely visible elements get worse in sunlight or on a small, old phone, and on touch screens there is no hover to reveal what is tappable, so faint shading carries the whole affordance. It works across devices only in the accessible form, with 3:1 borders, labelled icons, and obvious clickable states.",
+      strengths: ["Soft cards stack into one column with no imagery to resize"],
+      risks: [
+        "Same-tone shading fades further in sunlight and on low-quality phone screens",
+        "Outer shadows need clear space around each element, which crowds narrow layouts",
+      ],
+      conditions: [
+        "Add 3:1 borders or outlines and text labels to every control so it stays identifiable on touch screens",
+        "Keep the matching background constant across breakpoints, since the shadows only work on a surface of the same color",
+      ],
+      evidence: [
+        "neumorphism-axess-lab",
+        "neumorphism-smashing-claymorphism",
+        "neumorphism-nng-skeuomorphism",
+      ],
+      claimType: "project-inference",
+    },
+    "brand-distinctiveness": {
+      criterion: "brand-distinctiveness",
+      level: "weak",
+      reason: "The soft relief only works when components share the background tone, so Smashing notes that branding could not be featured prominently and color was hard to use for hierarchy, and that the look became visually boring and old quickly. NN/g adds that neumorphism never quite made it mainstream. Its recognizability belongs to the trend: two neumorphic products look alike because the recipe leaves almost nothing for brand tokens to change.",
+      strengths: [
+        "Still uncommon in shipped products, so a careful use can feel unusual",
+        "A soft, calm tone can suit a small set of wellness or hardware-like brands",
+      ],
+      risks: [
+        "One shared surface tone leaves little room for a brand palette",
+        "The look dated quickly and reads as a concept-trend artifact",
+      ],
+      conditions: ["Confine neumorphic relief to accent containers and carry identity in typography and brand-color accents"],
+      evidence: [
+        "neumorphism-smashing-claymorphism",
+        "neumorphism-nng-skeuomorphism",
+      ],
+      claimType: "project-inference",
+    },
+  },
   productFit,
   sources: [
     {
@@ -464,6 +562,39 @@ export const neumorphismResearchStyle = {
       ],
       review,
     },
+    {
+      id: "neumorphism-webdev-paint-complexity",
+      title: "Simplify paint complexity and reduce paint areas",
+      type: "official-documentation",
+      url: "https://web.dev/articles/simplify-paint-complexity-and-reduce-paint-areas",
+      publisher: "web.dev",
+      authors: ["Paul Lewis"],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "States that paint is often the most expensive part of the pixel pipeline and that anything involving a blur, such as a shadow, takes longer to paint than a plain box.",
+      limitations: [
+        "Gives no measured cost for paired or inset shadows.",
+        "Written around Chrome's rendering pipeline, with no publication date shown.",
+      ],
+      review: extendedReview,
+    },
+    {
+      id: "neumorphism-webdev-animations-guide",
+      title: "How to create high-performance CSS animations",
+      type: "official-documentation",
+      url: "https://web.dev/articles/animations-guide",
+      publisher: "web.dev",
+      authors: [
+        "Kayce Basques",
+        "Rachel Andrew",
+      ],
+      retrievedAt: EXTENDED_RETRIEVED_AT,
+      notes: "Advises avoiding animated properties that trigger layout or paint, restricting animations to opacity and transform where possible, and notes that blurred shadows take longer to paint than plain boxes.",
+      limitations: [
+        "Does not discuss box-shadow animation specifically beyond the paint-cost note.",
+        "The page shows no publication date.",
+      ],
+      review: extendedReview,
+    },
   ],
   claims: [
     {
@@ -566,6 +697,49 @@ export const neumorphismResearchStyle = {
       interpretationNote: "Describes this repository's renderer, not a definition of neumorphism; the borders and focus outline are accessibility additions the pure style lacks.",
       review,
     },
+    {
+      id: "neumorphism-maint-customization-limited",
+      statement: "Smashing Magazine reports that neumorphism needs a background color that matches the element behind it, and that customization was severely limited as a result.",
+      claimType: "documented-fact",
+      sourceIds: ["neumorphism-smashing-claymorphism"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neumorphism-maint-accessible-additions",
+      statement: "Axess Lab's conditions for an accessible neumorphic design include at least 3:1 contrast for button borders, icons, and other interface elements, at least 4.5:1 for text, a clear indication of what is clickable, and text labels on icons.",
+      claimType: "documented-fact",
+      sourceIds: ["neumorphism-axess-lab"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neumorphism-paired-shadow-paint",
+      statement: "Smashing Magazine describes neumorphism as building depth from a light and a dark shadow on a background that matches the element behind it, and web.dev states that anything involving a blur, such as a shadow, takes longer to paint than drawing a plain box.",
+      claimType: "documented-fact",
+      sourceIds: [
+        "neumorphism-smashing-claymorphism",
+        "neumorphism-webdev-paint-complexity",
+      ],
+      evidenceStrength: "corroborated",
+      review: extendedReview,
+    },
+    {
+      id: "neumorphism-animate-compositor-only",
+      statement: "web.dev advises avoiding any animated property that triggers layout or paint unless it is absolutely necessary, and restricting animations to opacity and transform where possible to keep them on the compositing stage.",
+      claimType: "documented-fact",
+      sourceIds: ["neumorphism-webdev-animations-guide"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
+    {
+      id: "neumorphism-axess-mobile-conditions",
+      statement: "Axess Lab notes that neumorphic elements already barely visible with perfect vision become harder still for someone using a device in sunlight or a small, old phone, and lists conditions for an accessible version: 4.5:1 text contrast, 3:1 for button borders and icons, clickable elements that are easy to identify, and text labels on icons.",
+      claimType: "documented-fact",
+      sourceIds: ["neumorphism-axess-lab"],
+      evidenceStrength: "primary",
+      review: extendedReview,
+    },
   ],
   relationships: [
     {
@@ -604,9 +778,9 @@ export const neumorphismResearchStyle = {
   evolution: [],
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
-    schemaVersion: "1.0.0",
-    contentVersion: "1.0.0",
-    updatedAt: "2026-10-04",
+    schemaVersion: "1.1.0",
+    contentVersion: "1.1.0",
+    updatedAt: "2026-11-28",
   },
   legacyRenderer: {
     rendererId: "neumorphism",

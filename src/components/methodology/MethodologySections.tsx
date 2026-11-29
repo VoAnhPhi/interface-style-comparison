@@ -204,33 +204,23 @@ function ThreeLayerSection() {
 
 function CriteriaSection() {
   const coreCriteria = METHODOLOGY_CRITERIA.filter(({ status }) => status === "core");
-  const deferredCriteria = METHODOLOGY_CRITERIA.filter(({ status }) => status === "deferred");
+  const extendedCriteria = METHODOLOGY_CRITERIA.filter(({ status }) => status === "extended");
+  const renderCriterion = (criterion: (typeof METHODOLOGY_CRITERIA)[number]) => (
+    <TermItem hint={criterion.question} key={criterion.value} term={criterion}>
+      <TermValues
+        label="Considers"
+        values={criterion.considers.map((aspect) => ({ value: aspect, label: aspect }))}
+      />
+    </TermItem>
+  );
 
   return (
     <SectionFrame id={METHODOLOGY_SECTION_IDS.criteria}>
       <SubHeading>Six core criteria</SubHeading>
-      <TermList>
-        {coreCriteria.map((criterion) => (
-          <TermItem hint={criterion.question} key={criterion.value} term={criterion}>
-            <TermValues
-              label="Considers"
-              values={criterion.considers.map((aspect) => ({ value: aspect, label: aspect }))}
-            />
-          </TermItem>
-        ))}
-      </TermList>
+      <TermList>{coreCriteria.map(renderCriterion)}</TermList>
 
-      <SubHeading>Four deferred criteria</SubHeading>
-      <TermList>
-        {deferredCriteria.map((criterion) => (
-          <TermItem
-            hint={criterion.question}
-            key={criterion.value}
-            tags={<MethodologyTag tone="dashed">Deferred</MethodologyTag>}
-            term={criterion}
-          />
-        ))}
-      </TermList>
+      <SubHeading>Four extended criteria</SubHeading>
+      <TermList>{extendedCriteria.map(renderCriterion)}</TermList>
     </SectionFrame>
   );
 }

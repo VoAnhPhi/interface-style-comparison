@@ -2,11 +2,15 @@ import {
   type ClaimType,
   type ComplexityLevel,
   type CoreEvaluationCriterion,
+  type CostEvaluationCriterion,
   type EvaluationCriterion,
   type EvaluationLevel,
+  type ExtendedEvaluationCriterion,
   type ProductFitLevel,
   type ProductType,
   CORE_EVALUATION_CRITERIA,
+  EXTENDED_EVALUATION_CRITERIA,
+  isCostEvaluationCriterion,
   isVocabularyValue,
 } from "./vocabulary";
 import {
@@ -27,27 +31,40 @@ export type EvaluationDetail = {
 };
 
 export type QualitativeEvaluation = EvaluationDetail & {
-  criterion: Exclude<EvaluationCriterion, "implementation-complexity">;
+  criterion: Exclude<EvaluationCriterion, CostEvaluationCriterion>;
   level: EvaluationLevel;
 };
 
-export type ImplementationComplexityEvaluation = EvaluationDetail & {
-  criterion: "implementation-complexity";
+/** Implementation complexity and performance risk: a cost on the low-to-very-high scale. */
+export type CostEvaluation = EvaluationDetail & {
+  criterion: CostEvaluationCriterion;
   level: ComplexityLevel;
+};
+
+export type ImplementationComplexityEvaluation = CostEvaluation & {
+  criterion: "implementation-complexity";
 };
 
 export type Evaluation =
   | QualitativeEvaluation
-  | ImplementationComplexityEvaluation;
+  | CostEvaluation;
 
 export type EvaluationFor<Criterion extends EvaluationCriterion> =
-  Criterion extends "implementation-complexity"
-    ? ImplementationComplexityEvaluation
+  Criterion extends CostEvaluationCriterion
+    ? CostEvaluation & { criterion: Criterion }
     : QualitativeEvaluation & { criterion: Criterion };
 
 export type CoreEvaluationSet = {
   [Criterion in CoreEvaluationCriterion]: EvaluationFor<Criterion>;
 };
+
+export type ExtendedEvaluationSet = {
+  [Criterion in ExtendedEvaluationCriterion]: EvaluationFor<Criterion>;
+};
+
+export function isCostEvaluation(evaluation: Evaluation): evaluation is CostEvaluation {
+  return isCostEvaluationCriterion(evaluation.criterion);
+}
 
 export type ProductFit = {
   productType: ProductType;
@@ -125,51 +142,49 @@ export function validateEvaluation(
     return issues;
   }
 
-  const expectedVocabulary =
-    value.criterion === "implementation-complexity"
-      ? "complexityLevel"
-      : "evaluationLevel";
+  const isCost = isCostEvaluationCriterion(value.criterion);
 
-  if (!isVocabularyValue(expectedVocabulary, value.level)) {
+  if (!isVocabularyValue(isCost ? "complexityLevel" : "evaluationLevel", value.level)) {
     issues.push({
       code: "invalid-level",
       path: `${path}.level`,
-      message:
-        value.criterion === "implementation-complexity"
-          ? "Implementation complexity must use low through very-high."
-          : "Qualitative evaluation must use an EvaluationLevel.",
+      message: isCost
+        ? `${value.criterion} must use low through very-high.`
+        : "Qualitative evaluation must use an EvaluationLevel.",
     });
   }
 
   return issues;
 }
 
-export function validateCoreEvaluationSet(
+function validateEvaluationSet(
   value: unknown,
-  path = "evaluations",
+  criteria: readonly EvaluationCriterion[],
+  setName: string,
+  path: string,
 ): DomainValidationIssue[] {
   if (!isRecord(value)) {
     return [{
       code: "invalid-value",
       path,
-      message: "Core evaluations must be an object keyed by criterion.",
+      message: `${setName} evaluations must be an object keyed by criterion.`,
     }];
   }
 
   const issues: DomainValidationIssue[] = [];
-  const acceptedCriteria = new Set<string>(CORE_EVALUATION_CRITERIA);
+  const acceptedCriteria = new Set<string>(criteria);
 
   Object.keys(value).forEach((criterion) => {
     if (!acceptedCriteria.has(criterion)) {
       issues.push({
         code: "invalid-criterion",
         path: `${path}.${criterion}`,
-        message: `${criterion} is not one of the six core evaluation criteria.`,
+        message: `${criterion} is not one of the ${criteria.length} ${setName.toLowerCase()} evaluation criteria.`,
       });
     }
   });
 
-  CORE_EVALUATION_CRITERIA.forEach((criterion) => {
+  criteria.forEach((criterion) => {
     const evaluation = value[criterion];
     const evaluationPath = `${path}.${criterion}`;
 
@@ -177,7 +192,7 @@ export function validateCoreEvaluationSet(
       issues.push({
         code: "missing-criterion",
         path: evaluationPath,
-        message: `Missing core evaluation: ${criterion}.`,
+        message: `Missing ${setName.toLowerCase()} evaluation: ${criterion}.`,
       });
       return;
     }
@@ -194,6 +209,20 @@ export function validateCoreEvaluationSet(
   });
 
   return issues;
+}
+
+export function validateCoreEvaluationSet(
+  value: unknown,
+  path = "evaluations",
+): DomainValidationIssue[] {
+  return validateEvaluationSet(value, CORE_EVALUATION_CRITERIA, "Core", path);
+}
+
+export function validateExtendedEvaluationSet(
+  value: unknown,
+  path = "extendedEvaluations",
+): DomainValidationIssue[] {
+  return validateEvaluationSet(value, EXTENDED_EVALUATION_CRITERIA, "Extended", path);
 }
 
 export function validateProductFit(
