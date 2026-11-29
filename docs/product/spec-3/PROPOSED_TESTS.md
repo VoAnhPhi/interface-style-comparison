@@ -209,3 +209,12 @@ skeuomorphism for "skeuomorph".
 3. Browser: an axe-core audit (WCAG 2.2 AA) of every route, as a regression
    guard for the renderer contrast and ARIA fixes.
 4. Browser: catalog thumbnails never cut their label from 360px to 1440px.
+5. Browser (US-020): no route scrolls sideways at 768px, added to the J1
+   widths (320 and 1440 today); the header defect lived at 724-800px.
+6. Browser (US-020): the dossier tabs show Next only at the start and Previous
+   only at the end with a mouse, show neither with touch, and a Next press
+   reveals the last section link.
+7. Browser (US-020): at 812x375 the pinned chrome of Evolution and Methodology
+   holds under 30% of the height, and a deep link lands below it.
+8. Browser (US-020): no interface text under 12px on any route, outside the
+   renderer scenes and specimens.

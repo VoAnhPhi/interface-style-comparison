@@ -2,7 +2,7 @@
 
 ## Status
 
-implemented (owner review of the agent defaults pending)
+implemented (the owner approved the twelve agent defaults on 2026-11-28)
 
 ## Lane
 
@@ -30,6 +30,13 @@ high-risk (touches every route, URL/anchor/scroll contracts, and existing tests)
 - Orchestration: workflows approved, under 10 agents per phase, report after
   each phase.
 - Commits: one local commit per implementation step on `developer`; no push.
+
+## Owner Decisions (2026-11-28)
+
+- All twelve agent defaults below are approved as implemented.
+- Licences: the owner accepts the current image and icon licences (the
+  editorial photos with an "Unknown" licence and the Font Awesome Pro kit
+  and icons in the public repository); no action is planned.
 
 ## Baseline (dev build, 1440x900, words inside `main` / page height)
 
@@ -110,7 +117,7 @@ Implementation steps (each step owns its files; see `critique.implementationOrde
 8. Workspace shell and Explorer gallery (after 7).
 9. Docs, then completion gates on the final tree.
 
-### Agent defaults for the open owner questions (2026-10-07, pending review)
+### Agent defaults for the open owner questions (2026-10-07, approved 2026-11-28)
 
 The owner asked to continue without pausing, so the critique's recommended
 option was taken for each question. Any of them can be reversed.
@@ -155,7 +162,8 @@ None yet.
 
 ## Evidence
 
-Final tree `02bc2eb6`, branch `developer`, not pushed:
+Final tree `02bc2eb6`, branch `developer` (pushed to `origin/developer` on
+2026-11-28 together with the follow-up fixes in `US-020`):
 
 - `npm run typecheck`: exit 0. `npm run lint`: exit 0.
 - `npx vitest run`: 26 files, 350 tests passed (was 28 files, 380 tests; the
@@ -184,11 +192,12 @@ Visible words, innerText of `main` at 1440x900, disclosures closed:
 
 Open for the owner:
 
-- The twelve agent defaults above.
-- Compare budget: exclude the specimens' fixture text (about 185 words) or
+- The twelve agent defaults above: approved 2026-11-28.
+- Compare budget (still open): exclude the specimens' fixture text (about 185 words) or
   raise the target to about 560.
 - Licences: editorial images are "Unknown"; neumorphism-soft-surface-cool and
-  flat-design-dossier-layout-b(-teal) have no manifest record.
+  flat-design-dossier-layout-b(-teal) have no manifest record. Accepted by the
+  owner as they stand on 2026-11-28.
 - The shared content frame widens Evolution, Methodology, and the gallery
   from 1200px to 1360px.
 - Seen once under machine load: J6 skeuomorphism at 1024 timed out on
