@@ -10,7 +10,10 @@ function chunkFor(id: string): string | undefined {
   // from listing the entry as a dependency to preload again.
   if (path.includes("/src/components/icons/") || path.includes("/src/assets/icons/")) return "icons";
   // Normalized research records: shared by every route, versioned apart from UI code.
-  if (path.includes("/src/domain/research/data/")) return "research-data";
+  // One chunk per data file keeps each under the 500 kB budget as research grows,
+  // and a change to one style's record leaves the other records cached.
+  const researchData = path.match(/\/src\/domain\/research\/data\/(?:styles\/)?([\w-]+)\.ts$/);
+  if (researchData) return `research-${researchData[1]}`;
 
   return undefined;
 }
