@@ -6,12 +6,18 @@ import type {
   EvaluationCriterion,
   EvaluationLevel,
   EvidenceStrength,
+  FinderConstraint,
+  FinderPriority,
   ProductFitLevel,
   ProductionReadiness,
   ProductType,
+  RecommendationLevel,
   ResearchSourceType,
   ReviewStatus,
+  RiskSeverity,
+  RiskType,
   StyleRelationshipType,
+  UsageContext,
   VisualDNADimension,
 } from "./vocabulary";
 
@@ -139,6 +145,63 @@ export const PRODUCT_TYPE_LABELS = Object.fromEntries(
   PRODUCT_CONTEXTS.map(({ id, name }) => [id, name]),
 ) as Record<ProductType, string>;
 
+export const USAGE_CONTEXT_LABELS: Record<UsageContext, string> = {
+  "frequent-daily-use": "Frequent daily use",
+  "long-session": "Long session",
+  "short-session": "Short session",
+  "data-heavy": "Data-heavy",
+  "task-heavy": "Task-heavy",
+  transactional: "Transactional",
+  "content-reading": "Content reading",
+  "brand-discovery": "Brand discovery",
+  "accessibility-critical": "Accessibility-critical",
+};
+
+export const FINDER_PRIORITY_LABELS: Record<FinderPriority, string> = {
+  accessibility: "Accessibility",
+  "information-density": "Information density",
+  "brand-expression": "Brand expression",
+  "visual-impact": "Visual impact",
+  scalability: "Scalability",
+  "fast-implementation": "Fast implementation",
+  "long-term-maintainability": "Long-term maintainability",
+};
+
+export const FINDER_CONSTRAINT_LABELS: Record<FinderConstraint, string> = {
+  "accessibility-critical": "Accessibility-critical",
+  "data-heavy": "Data-heavy",
+  "low-end-devices": "Low-end devices",
+  "complex-responsive": "Complex responsive needs",
+  "strict-brand-guidelines": "Strict brand guidelines",
+  "small-development-team": "Small development team",
+};
+
+export const RISK_TYPE_LABELS: Record<RiskType, string> = {
+  accessibility: "Accessibility",
+  usability: "Usability",
+  performance: "Performance",
+  maintainability: "Maintainability",
+  scalability: "Scalability",
+  responsive: "Responsive",
+  "visual-noise": "Visual noise",
+  "brand-genericity": "Generic brand",
+};
+
+export const RISK_SEVERITY_LABELS: Record<RiskSeverity, string> = {
+  low: "Low",
+  medium: "Medium",
+  high: "High",
+  critical: "Critical",
+};
+
+export const RECOMMENDATION_LEVEL_LABELS: Record<RecommendationLevel, string> = {
+  "very-strong-fit": "Very strong fit",
+  "strong-fit": "Strong fit",
+  "conditional-fit": "Conditional fit",
+  "use-selectively": "Use selectively",
+  "low-fit": "Low fit",
+};
+
 /** The stance a level communicates; every page maps it to its own colors and glyphs. */
 export type LevelTone = "strong" | "positive" | "neutral" | "caution" | "negative" | "muted" | "missing";
 
@@ -160,4 +223,12 @@ export const PRODUCT_FIT_TONES: Record<ProductFitLevel, LevelTone> = {
   low: "caution",
   "not-recommended": "negative",
   "not-evaluated": "missing",
+};
+
+export const RECOMMENDATION_LEVEL_TONES: Record<RecommendationLevel, LevelTone> = {
+  "very-strong-fit": "strong",
+  "strong-fit": "positive",
+  "conditional-fit": "neutral",
+  "use-selectively": "caution",
+  "low-fit": "caution",
 };

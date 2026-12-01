@@ -1,4 +1,5 @@
 import { PRODUCT_CONTEXTS } from "./context";
+import { USAGE_CONTEXT_LABELS } from "./labels";
 import type { ResearchStyle, ResearchVersion } from "./style";
 import {
   CLAIM_TYPES,
@@ -685,18 +686,6 @@ const PLATFORM_LABELS: Record<ProductPlatform, string> = {
   "native-mobile": "Native mobile",
   "desktop-application": "Desktop application",
   "cross-platform": "Cross-platform",
-};
-
-const USAGE_CONTEXT_LABELS: Record<UsageContext, string> = {
-  "frequent-daily-use": "Frequent daily use",
-  "long-session": "Long session",
-  "short-session": "Short session",
-  "data-heavy": "Data-heavy",
-  "task-heavy": "Task-heavy",
-  transactional: "Transactional",
-  "content-reading": "Content reading",
-  "brand-discovery": "Brand discovery",
-  "accessibility-critical": "Accessibility-critical",
 };
 
 export type MethodologyProductContext = MethodologyTerm<ProductType> & {

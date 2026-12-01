@@ -8,6 +8,7 @@ export * from "./data/evolution";
 export * from "./data/modernSaas";
 export * from "./evidence";
 export * from "./evolution";
+export * from "./finder";
 export * from "./explorer";
 export * from "./labels";
 export * from "./evaluation";

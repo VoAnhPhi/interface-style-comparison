@@ -1,11 +1,11 @@
 import type { ResearchStatusLabel } from "../research/researchStatus";
-import type {
-  ClaimType,
-  ProductType,
-  RecommendationLevel,
-  RiskSeverity,
-  RiskType,
-  UsageContext,
+import type { FinderAnswers } from "../research/finder";
+import {
+  MAX_FINDER_PRIORITIES,
+  type ClaimType,
+  type RecommendationLevel,
+  type RiskSeverity,
+  type RiskType,
 } from "../research/vocabulary";
 
 /*
@@ -13,41 +13,12 @@ import type {
  * imports a provider SDK; adapters that do live outside the domain layer.
  */
 
-/** The Finder step 3 priorities (docs/product/spec-3/FINDER_RULES.md). */
-export const FINDER_PRIORITIES = [
-  "accessibility",
-  "information-density",
-  "brand-expression",
-  "visual-impact",
-  "scalability",
-  "fast-implementation",
-  "long-term-maintainability",
-] as const;
-
-export type FinderPriority = (typeof FINDER_PRIORITIES)[number];
-
-/** The Finder step 4 constraints (docs/product/spec-3/FINDER_RULES.md). */
-export const FINDER_CONSTRAINTS = [
-  "accessibility-critical",
-  "data-heavy",
-  "low-end-devices",
-  "complex-responsive",
-  "strict-brand-guidelines",
-  "small-development-team",
-] as const;
-
-export type FinderConstraint = (typeof FINDER_CONSTRAINTS)[number];
-
-export const MAX_ADVISOR_PRIORITIES = 3;
+/** The advisor takes the same answers as Finder, with the same limit. */
+export const MAX_ADVISOR_PRIORITIES = MAX_FINDER_PRIORITIES;
 export const MAX_RESEARCH_QUESTION_LENGTH = 500;
 
-/** Mirrors the Finder steps. Free text is not accepted. */
-export type AdvisorRequest = {
-  productType: ProductType;
-  usageContexts: readonly UsageContext[];
-  priorities: readonly FinderPriority[];
-  constraints: readonly FinderConstraint[];
-};
+/** The Finder answers. Free text is not accepted. */
+export type AdvisorRequest = FinderAnswers;
 
 export type ResearchQuestion = {
   /** Trimmed, 1 to MAX_RESEARCH_QUESTION_LENGTH characters. */

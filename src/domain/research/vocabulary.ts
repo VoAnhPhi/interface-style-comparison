@@ -297,6 +297,33 @@ export const RECOMMENDATION_LEVELS = [
 
 export type RecommendationLevel = (typeof RECOMMENDATION_LEVELS)[number];
 
+/** Finder step 3: what matters most, at most MAX_FINDER_PRIORITIES of them. */
+export const FINDER_PRIORITIES = [
+  "accessibility",
+  "information-density",
+  "brand-expression",
+  "visual-impact",
+  "scalability",
+  "fast-implementation",
+  "long-term-maintainability",
+] as const;
+
+export type FinderPriority = (typeof FINDER_PRIORITIES)[number];
+
+export const MAX_FINDER_PRIORITIES = 3;
+
+/** Finder step 4: conditions that can turn a style's weak signal into a typed risk. */
+export const FINDER_CONSTRAINTS = [
+  "accessibility-critical",
+  "data-heavy",
+  "low-end-devices",
+  "complex-responsive",
+  "strict-brand-guidelines",
+  "small-development-team",
+] as const;
+
+export type FinderConstraint = (typeof FINDER_CONSTRAINTS)[number];
+
 export const SPEC3_VOCABULARIES = {
   styleClassification: STYLE_CLASSIFICATIONS,
   styleMaturity: STYLE_MATURITIES,
