@@ -15,25 +15,27 @@
 
 ```text
 Current sprint: Spec 3 completion pass (2026-10-04)
-Active phase: Human research approval
+Active phase: none (the deferred epics wait for outside input)
 Foundation closure: completed
 Architecture decisions: completed (ADR 0010 adds the canonical evolution dataset)
 Controlled vocabulary: completed (risk, comparison context, recommendation vocabularies landed)
 Normalized research model and compatibility adapter: completed
-13-style research review pass: completed (research-reviewed, human approval pending)
-Typed routing shell: completed (/, /styles, /styles/:slug, /compare, /evolution, /methodology)
+13-style research review pass: completed (records approved by the owner 2026-12-01)
+Typed routing shell: completed (/, /styles, /styles/:slug, /finder, /compare, /evolution, /methodology)
 Explorer and dossier: completed
 Comparison engine: completed
 Evolution: completed
 Methodology: completed
 Landing motion and route wiring: completed
-Finder: rules approved 2026-11-28; extended criteria researched; UI waits for S3-RES-002
+Finder: completed 2026-12-01 (US-023), rules approved by the owner the same day
 Report: blocked on the missing source report
 Analytics: event taxonomy defined; no tracking added
 US-019 declutter, gallery landing, AI contract: completed 2026-10-07, owner approved the defaults 2026-11-28
 US-020 UX review fixes: completed 2026-11-28, pushed to origin/developer
-US-021 extended criteria research (S3-RES-003): completed 2026-11-28, awaits human approval with S3-RES-002
-Next task: S3-RES-002 (human approval of the research records)
+US-021 extended criteria research (S3-RES-003): completed 2026-11-28, approved 2026-12-01
+US-022 research approval (S3-RES-002): completed 2026-12-01
+US-023 Finder (S3-FND-002): completed 2026-12-01
+Next task: none ready; S3-RPT-001 needs the source report, S3-AI-002 needs a provider decision
 ```
 
 ## Ledger
@@ -72,14 +74,14 @@ Next task: S3-RES-002 (human approval of the research records)
 | S3-MET-001 | Research | Methodology contract | Publish workflow, evaluation definitions, source standards, limitations, and versioning | P2 | S3-DOM-003, S3-DOM-004 | completed | `methodology.ts` publishes the workflow, three-layer rule, criteria, levels, contexts, claim and source types, evidence strength, statuses, comparison and specimen rules, limitations, and versioning with stable anchors |
 | S3-MET-002 | UX | `/methodology` | Build accessible methodology page and cross-links | P2 | S3-MET-001, S3-ROUTE-001 | completed | `/methodology` renders every definition anchor; dossier criteria, levels, product contexts, claim types, source types, statuses, and version labels link to their definitions |
 | S3-RES-001 | Research | 13-style dataset | Research review of all 13 normalized records | P1 | S3-DATA-003 | completed | Each record has at least three verified external sources, labelled claims, six evaluations, ten product fits with strengths, risks, and conditions, and outgoing relationships; status is `under-review` / `research-reviewed`, never published |
-| S3-RES-002 | Research | 13-style dataset | Human approval review of the research-reviewed records | P1 | S3-RES-001 | ready | A human reviewer confirms sources, levels, and flagged judgment calls, then moves records to `published` with `approved` review metadata |
+| S3-RES-002 | Research | 13-style dataset | Human approval review of the research-reviewed records | P1 | S3-RES-001 | completed | A human reviewer confirms sources, levels, and flagged judgment calls, then moves records to `published` with `approved` review metadata; done 2026-12-01 in `US-022` (record-level approval; sources and claims keep their research-pass review) |
 | S3-RES-003 | Research | 13-style dataset | Research the four deferred criteria (maintainability, performance risk, responsive adaptability, brand distinctiveness) for every style | P2 | S3-RES-001; owner decision 2026-11-28 (Finder ships without proxies) | completed | Each criterion has a methodology definition with its `considers` list and level scale; each of the 13 records carries all four evaluations with a level, reason, claim type, and at least one cited source, or `not-evaluated` with the missing evidence named; records stay `research-reviewed` until human approval; done 2026-11-28 in `US-021`: 52 evaluations, 58 sources, 98 claims, none not-evaluated |
 | S3-INT-001 | UX | `/styles`, `/styles/:slug` | Integrate the workspace with Spec 3 routes and normalized data | P1 | S3-CMP-003, S3-EVO-002, S3-MET-002 | completed | Normalized decision rail, dossier cross-links to Compare, Evolution, and Methodology, a sticky dossier section navigation that writes no fragment, header navigation, skip links, route titles, search input keeps every keystroke, dialog focus trap, empty-state recovery; renderer scenes adapt to the dossier width through container queries in `src/styles/renderers/` |
 | S3-LND-001 | UX | `/` | Landing GSAP motion and Spec 3 wiring | P1 | S3-ROUTE-001 | completed | GSAP entrance, scroll reveals, scrubbed timeline, and pointer parallax with reduced-motion and cleanup; numeric scores replaced by qualitative levels; CTAs reach real routes |
 | S3-PERF-001 | Engineering | All routes | Route code splitting, CSS split, and image optimization | P1 | S3-ROUTE-001 | completed | Lazy workspace, Compare, Evolution, and Methodology routes; vendor chunks and one research chunk per data file (split in `US-021` when the single research-data chunk reached 567 kB); no chunk above 500 kB; referenced style assets served as WebP |
 | S3-ENG-001 | Engineering | Tooling | Lint and typecheck scripts | P1 | none | completed | ESLint flat config with TypeScript and React hooks rules, `npm run lint` and `npm run typecheck`, Vite config with the React plugin and a watcher that ignores `vendor/` |
-| S3-FND-001 | Product | Finder engine | Define matching inputs, weights, penalties, explanation, and alternative rules | P3 | S3-CMP-002, product-context validation | completed | `FINDER_RULES.md` defines inputs, internal ordinal mapping, weights, risk penalties, recommendation levels, output contract, acceptance scenario, and open questions; nothing is implemented |
-| S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001, S3-RES-002, S3-RES-003 | blocked | `FINDER_RULES.md` approved 2026-11-28 (weights kept, `use-selectively` styles in a separate group, no proxies); waits for the research-reviewed records (`S3-RES-002`), the four deferred criteria (`S3-RES-003`), and the Compare reasoning review (ROADMAP Finder rule) |
+| S3-FND-001 | Product | Finder engine | Define matching inputs, weights, penalties, explanation, and alternative rules | P3 | S3-CMP-002, product-context validation | completed | `FINDER_RULES.md` defines inputs, internal ordinal mapping, weights, risk penalties, recommendation levels, output contract, acceptance scenario, and open questions; implemented by `S3-FND-002` |
+| S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001, S3-RES-002, S3-RES-003 | completed | Meets the output contract, URL contract, and acceptance scenario in `FINDER_RULES.md`: four steps beside live results, levels with reasons, trade-offs, risks, and alternatives but no scores, a separate group for selected surfaces, and a Compare handoff; done 2026-12-01 in `US-023` |
 | S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | blocked | The source report named in SPEC3 section 50 is not in the repository; the report pipeline cannot start without it |
 | S3-ANL-001 | Product | Analytics | Define product events and privacy constraints | Future | mature core journeys | completed | `ANALYTICS_EVENTS.md` defines the event taxonomy and privacy constraints; no tracking code is added |
 | S3-LND-002 | UX | `/` | Rebuild the landing as a style gallery (supersedes the motion scope of S3-LND-001) | P1 | US-019 shared primitives | completed | Full-bleed hero with one CTA, 13-style scroll-snap strip, facts row, no GSAP; about 110 visible words; `#directions` lands without layout shift |

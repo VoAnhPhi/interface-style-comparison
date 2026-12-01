@@ -9,11 +9,11 @@
 | S3.1 | Research domain foundation | Stable taxonomy, context, evaluation, evidence, relationship, and scenario contracts | P0 | completed | F0 disposition |
 | S3.2 | Shared research data | One source of truth with an incremental legacy adapter and validated 13-style migration | P0 | completed | S3.1 |
 | S3.3 | Routing and information architecture | Shareable routes for Explorer, Dossier, Compare, Evolution, and Methodology | P0 | completed | S3.1, routing decision |
-| S3.4 | Explorer and dossier | Searchable taxonomy and complete research dossier on stable style URLs | P1 | completed (records await human approval) | S3.2, S3.3 |
+| S3.4 | Explorer and dossier | Searchable taxonomy and complete research dossier on stable style URLs | P1 | completed (records approved 2026-12-01) | S3.2, S3.3 |
 | S3.5 | Comparison engine | Contextual 2-3 style comparison with same-context specimens and trade-off guidance | P1 | completed | S3.2, S3.3, canonical scenarios |
 | S3.6 | Evolution system | Explain movements, causes, reactions, influences, and taxonomy over time | P2 | completed | S3.2, S3.3 |
 | S3.7 | Methodology | Public research workflow, source standards, limitations, and interpretation rules | P2 | completed | S3.1, S3.3 |
-| S3.8 | Finder | Explainable product-context recommendations | P3 | blocked (rules defined, UI waits for human review) | S3.4, S3.5, evaluation validation |
+| S3.8 | Finder | Explainable product-context recommendations | P3 | completed 2026-12-01 (`US-023`) | S3.4, S3.5, evaluation validation |
 | S3.9 | Full report | Deep research publication | P3 | blocked (source report missing) | normalized research pipeline |
 
 ## Epic F0: Foundation Closure
@@ -89,13 +89,13 @@
 /
 /styles
 /styles/:slug
+/finder?product=...
 /compare?styles=...&context=...
 /evolution
 /methodology
 ```
 
-`/finder` and `/report` remain registered as future scope until their phase is
-approved.
+`/report` remains registered as future scope until its phase is approved.
 
 ### Exit criteria
 
@@ -188,9 +188,10 @@ approved.
 
 ### Finder
 
-Do not implement until product contexts, evaluation, compare logic, and
-explainability are validated. Internal ranking may exist later, but every
-recommendation must explain fit, trade-offs, risks, and alternatives.
+Completed on 2026-12-01 (`US-023`), after the records and Compare reasoning
+were approved. Internal ordering never reaches the page, and every
+recommendation explains fit, trade-offs, risks, and alternatives
+(`FINDER_RULES.md`).
 
 ### Full report
 

@@ -31,9 +31,9 @@ skeuomorphism for "skeuomorph".
    or relationship evidence.
 3. Every source is cited by at least one claim or relationship, and its
    source card lists both.
-4. Research-reviewed records carry `under-review` / `research-reviewed`,
-   `reviewedBy`, and `reviewedAt` on the record, every source, and every claim;
-   nothing is `published` or `approved` without human review. Each record has
+4. Each record is `published` / `approved` by the project owner (`US-022`),
+   while every source and claim keeps `under-review` / `research-reviewed`;
+   all of them carry `reviewedBy` and `reviewedAt`. Each record has
    at least three external https sources and one local renderer reference
    whose path exists.
 5. No core evaluation or product fit is `not-evaluated` without a reason that
@@ -217,4 +217,21 @@ skeuomorphism for "skeuomorph".
 7. Browser (US-020): at 812x375 the pinned chrome of Evolution and Methodology
    holds under 30% of the height, and a deep link lands below it.
 8. Browser (US-020): no interface text under 12px on any route, outside the
-   renderer scenes and specimens.
+   renderer scenes and specimens. Include open disclosures and the open
+   command palette: US-020's check missed text that US-023 then fixed.
+9. Unit (US-023): the Finder tests listed in `FINDER_RULES.md`, plus: a
+   constraint never raises a level or puts a flagged direction ahead of an
+   unflagged one with the same level and fit; every alternative differs from
+   the trade-off and is never selective; every constraint and usage row
+   triggers exactly as its table says.
+10. Unit (US-023): `parseFinderQuery` and `serializeFinderQuery` round-trip,
+    including `usage=none`, the hints, case, repeats, limits, and rejections.
+11. Browser (US-023): quick clicks on Finder and Compare keep every answer,
+    and Back or a header link right after a click still wins.
+12. Browser (US-023): the Finder flow by keyboard: the fourth priority stays
+    blocked and explained, risks show on closed rows, reload restores the
+    answers, the Compare handoff matches the named directions, Back returns to
+    the answers, and a broken link is corrected and explained.
+13. Browser (US-023): add `/finder`, empty and with results, to the J1 route
+    sweep, and extend J8 to 721-1280px so the search is checked where it
+    shrinks to its icon, its contents included.

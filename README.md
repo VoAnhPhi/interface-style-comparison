@@ -20,6 +20,10 @@ how directions evolved, and check how every conclusion was reached.
   Evaluation, Product fit, Related directions, Sources), a live dashboard
   specimen, the style-specific visual renderer, and links to Compare,
   Evolution, and Methodology.
+- `/finder` for a product need without a direction yet: describe the product,
+  its usage, priorities, and limits, and read which directions fit, where, and
+  what each one costs. No scores and no winner; the first directions open in
+  Compare.
 - `/compare?styles=a,b&context=...` for two or three directions: at-a-glance
   positioning, the same dashboard rendered in each style, a criteria matrix,
   Visual DNA, and conditional decision guidance. There is never a winner or a
@@ -45,9 +49,9 @@ how directions evolved, and check how every conclusion was reached.
 - Dark Futuristic / Neon Tech
 - Web 2.0 Gloss / Frutiger Aero
 
-All 13 research records completed a research pass with verified external
-sources on 2026-10-04. They are marked `under-review` until a human reviewer
-approves them.
+All 13 research records cite external sources from AI-assisted research passes
+(2026-10-04 and 2026-11-28). The project owner approved the records on
+2026-12-01; each source and claim keeps the review of its research pass.
 
 ## Tech Stack
 
@@ -79,6 +83,7 @@ src/
     LandingPage.tsx, landing/ landing page and motion
     workspace/                Explorer and dossier route
     dossiers/                 research dossier and the 13 style renderers
+    finder/                   /finder
     compare/                  /compare
     specimens/                same-context dashboard specimen
     evolution/                /evolution
@@ -86,11 +91,12 @@ src/
   domain/research/
     vocabulary.ts, style.ts, evaluation.ts, evidence.ts, relationships.ts
     comparison.ts, compareInterpretation.ts, evolution.ts, methodology.ts
+    finder.ts                 Finder matching and its URL contract
     labels.ts                 display labels for every vocabulary
     data/                     the 13 research records and the evolution dataset
   data/designStyles.ts        legacy renderer fields behind the adapter
   routing/                    typed routes and document titles
-  styles/                     base, site, landing, compare, evolution, methodology, specimens
+  styles/                     base, site, landing, finder, compare, evolution, methodology, specimens
 ```
 
 ## Research Data Model
@@ -113,7 +119,7 @@ tracked), `scripts/` (except `scripts/enable-project-skills.ps1`), and
 
 ## Status
 
-Spec 3 is implemented apart from its deferred epics. Next: a human review of
-the research records (`S3-RES-002`). The Finder UI waits for that review and
-for the rules in `docs/product/spec-3/FINDER_RULES.md`; the long-form report
-waits for its source document. See `docs/product/spec-3/CURRENT_STATE.md`.
+Spec 3 is implemented, Finder included, apart from the long-form report,
+which waits for its source document. Finder follows
+`docs/product/spec-3/FINDER_RULES.md`. See
+`docs/product/spec-3/CURRENT_STATE.md`.

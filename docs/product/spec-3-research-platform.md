@@ -20,12 +20,7 @@ The product must not publish a universal ranking or winner.
 ```text
 Landing -> Explore -> Dossier -> Compare -> Decision
 Landing -> Evolution -> Dossier
-```
-
-### Later
-
-```text
-Landing -> Finder -> Recommendation -> Compare -> Dossier
+Finder -> Recommendation -> Compare -> Dossier
 ```
 
 ## Research Contract
@@ -150,11 +145,11 @@ The canonical evaluation and Definition of Done rules live in
 - Migrated records use normalized-first precedence.
 - A compatibility adapter preserves current `DesignStyle` consumers.
 - React Router owns paths and shareable query state.
-- Accepted routes are `/`, `/styles`, `/styles/:slug`, `/compare`,
+- Accepted routes are `/`, `/styles`, `/styles/:slug`, `/finder`, `/compare`,
   `/evolution`, `/methodology`, and Not Found.
 
 ## Deferred Contract
 
 Finder, report publication, analytics, persistence, authentication, and
 collaborative research editing are not part of the first Spec 3 implementation
-sprint.
+sprint. Finder was built later, on 2026-12-01 (`US-023`).

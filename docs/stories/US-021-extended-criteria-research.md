@@ -2,7 +2,8 @@
 
 ## Status
 
-implemented (2026-11-28); research awaits human approval with `S3-RES-002`
+implemented (2026-11-28); approved with the records on 2026-12-01, see
+`US-022`, which also settles the Geist statement flagged below
 
 ## Lane
 

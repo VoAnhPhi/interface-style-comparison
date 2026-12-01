@@ -553,7 +553,7 @@ Proof:
 8. Publish research contract and build `/methodology`. **Completed by
    `S3-MET-001` and `S3-MET-002`.**
 9. Define Finder rules only after Compare reasoning is reviewed. **Rules
-   written in `FINDER_RULES.md`; UI blocked on human review.**
+   written in `FINDER_RULES.md`; UI completed by `S3-FND-002`.**
 10. Defer report, analytics, persistence, authentication, and collaboration.
     **Analytics events defined in `ANALYTICS_EVENTS.md`; nothing tracked.**
 

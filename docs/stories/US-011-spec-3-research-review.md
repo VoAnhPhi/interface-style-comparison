@@ -2,7 +2,7 @@
 
 ## Status
 
-implemented (research-reviewed; human approval pending in `S3-RES-002`)
+implemented (records approved by the owner on 2026-12-01, see `US-022`)
 
 ## Lane
 

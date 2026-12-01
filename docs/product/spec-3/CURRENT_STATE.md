@@ -1,18 +1,24 @@
 # Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-11-28 (US-020 UX review fixes)
+Implementation update: 2026-12-01 (US-023 Finder)
 
 ## Executive Status
 
-All non-deferred Spec 3 epics are implemented: Explorer, Dossier, Compare,
-Evolution, and Methodology run on normalized research data, and the landing
-page links into each of them. All 13 style records completed a research pass
-with verified external sources; they are `under-review` /
-`research-reviewed`, so human approval (`S3-RES-002`) is the next step before
-any record is published. Finder has a proposed rule set awaiting review and no UI,
-the Report is blocked on its missing source document, and analytics is defined
-without tracking.
+Every Spec 3 epic except the Report is implemented: Explorer, Dossier,
+Finder, Compare, Evolution, and Methodology run on normalized research data.
+The shared navigation links to each of them. All 13 style records completed a research pass
+with external sources, and the project owner approved them on 2026-12-01
+(`S3-RES-002`, `US-022`): each record is `published` / `approved`, while its
+sources and claims keep the research pass that checked them. The owner also
+approved the Compare reasoning (`CONTEXT_FOCUS`). The Report is blocked on its
+missing source document, and analytics is defined without tracking.
+
+US-023 (2026-12-01) built Finder (`S3-FND-002`): four steps about the product
+beside explained directions, with no scores and a Compare handoff. It also
+fixed quick clicks losing answers on Finder and Compare, the Explorer search
+icon and its narrow-phone row, the Not Found route map, and the interface text
+under 12px that US-020 missed.
 
 US-019 (2026-10-07) rebuilt the landing as a style gallery, made every route
 summary-first with keyboard-reachable disclosures, turned `/styles` into a
@@ -23,8 +29,8 @@ Its open owner decisions are listed in
 US-021 (2026-11-28) researched the four extended criteria (maintainability,
 performance risk, responsive adaptability, brand distinctiveness) for all 13
 styles: 52 evaluations with 58 new sources, shown in each dossier's
-Evaluation section and defined on Methodology. They await human approval
-with `S3-RES-002`.
+Evaluation section and defined on Methodology. They were approved with the
+records on 2026-12-01.
 
 US-020 (2026-11-28) fixed the seven defects of a browser review of every
 route plus two the end-to-end suite surfaced: style cards show captures of
@@ -38,13 +44,13 @@ chrome on Compare. Everything through `29bf9ba5` is on `origin/developer`.
 | --- | --- | --- |
 | Landing | `/` is a style gallery: a full-bleed Claymorphism hero with one CTA, a scroll-snap strip of all 13 styles linking to `/styles/:slug` (Previous and Next, no native scrollbar), and a facts row linking to Compare, Evolution, and Methodology; no GSAP | None (the owner accepted the image licences as they stand on 2026-11-28) |
 | Explorer | `/styles` is a filterable gallery of style cards (no dossier until a style is chosen); each card image is a capture of the style's own renderer from `scripts/capture-style-thumbnails.mjs`; URL-backed search and facet filters in a command palette; catalog and gallery links keep the Explorer query string | Sorting stays future scope (SPEC3 section 22) |
-| Dossier | `/styles/:slug` shows nine normalized sections summary-first (Evaluation holds ten criteria: six core, four extended): level rows and short summaries stay visible, reasons and evidence open in disclosures; a sticky section navigation (12 links; with a mouse, Previous and Next show while links remain past an edge), cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | Research records await human approval |
+| Dossier | `/styles/:slug` shows nine normalized sections summary-first (Evaluation holds ten criteria: six core, four extended): level rows and short summaries stay visible, reasons and evidence open in disclosures; a sticky section navigation (12 links; with a mouse, Previous and Next show while links remain past an edge), cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | The visible word budget needs an owner decision (`US-021`) |
 | Decision guide | Reads normalized product fit and relationships; links to context-specific comparisons | None |
 | Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, a criteria matrix whose reasons open per row (Why) or all at once, Visual DNA, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered; the word budget (420) needs an owner decision on counting specimen text |
 | Evolution | `/evolution` with 14 movements, 13 transitions, a relationship map, a taxonomy guide, and 19 sources; detail sits in disclosures that open on a deep link; the section bar shows at every width | Dark Futuristic has no dated movement yet |
 | Methodology | `/methodology` publishes the research contract with stable anchors; definitions open from summary rows and a deep link opens its definition; live dataset status panel | Several definitions are project-authored and need human review |
 | AI readiness | `src/domain/ai` holds a provider-agnostic contract: deterministic grounding with citation ids, prompt contract, and answer validation with no scores or winners; ADR 0011 (local) keeps the provider open | No UI, no proxy, no network by design |
-| Finder | `FINDER_RULES.md` defines the matching contract; the owner approved the weights on 2026-11-28, put `use-selectively` styles in a separate group, and chose to research the four deferred criteria instead of using proxies | the four extended criteria are researched (`US-021`) | UI waits for `S3-RES-002` (research approval, extended evaluations included) |
+| Finder | `/finder?product=&platform=&usage=&priorities=&constraints=` with four steps and live results: three full directions, then rows, selected-surface directions, low fit, not recommended, and missing data; every direction has reasons, trade-offs, risks, and an alternative, and the first two or three open in Compare | None (the owner approved the added rules on 2026-12-01) |
 | Report | Not started | Blocked on the source report named in SPEC3 section 50 |
 | Analytics | `ANALYTICS_EVENTS.md` defines events and privacy constraints | No tracking by design |
 
@@ -64,8 +70,15 @@ The active Foundation story is `US-003`.
 ### Routing
 
 - React Router owns the route shell; `src/routing/routes.ts` provides typed
-  constants and helpers for `/`, `/styles`, `/styles/:slug`, `/compare`,
-  `/evolution`, and `/methodology`.
+  constants and helpers for `/`, `/styles`, `/styles/:slug`, `/finder`,
+  `/compare`, `/evolution`, and `/methodology`, and `PRIMARY_LINKS`, the
+  navigation order that the header and the Not Found map share.
+- `src/routing/useOptimisticSearch.ts` gives Finder and Compare the query the
+  reader just asked for. The router applies navigation in a React transition,
+  so building the next query from `location.search` loses a quick click.
+- Compare and Finder share `compare.css`, and the build may load shared
+  stylesheets in another order than the dev server. A rule that overrides
+  another file needs a more specific selector; check it on the build.
 - Every route, the landing included, is a lazy chunk with its own stylesheet;
   the entry chunk holds only the router shell. GSAP loads with Evolution only.
 - `useDocumentTitle` sets every route title; unknown paths and unknown slugs
@@ -147,17 +160,20 @@ The active Foundation story is `US-003`.
 - All 13 style renderers and their local assets (PNG originals stay as
   provenance; the app serves WebP copies).
 - Font Awesome icon usage.
-- URL contracts: style slugs, Explorer query keys, Compare `styles` and
-  `context`, Evolution and Methodology anchor ids.
+- URL contracts: style slugs, Explorer query keys, Finder answers, Compare
+  `styles` and `context`, Evolution and Methodology anchor ids.
 
 ## Open Items
 
-1. `S3-RES-002`: human approval of the 13 research-reviewed records, including
-   the judgment calls flagged in `docs/stories/US-011-spec-3-research-review.md`.
+1. Done 2026-12-01: the owner approved the 13 records and the Compare
+   reasoning (`S3-RES-002`, `US-022`). The rule for `corroborated` project
+   inferences (`US-011`) is still open, and the Evolution dataset stays under
+   review.
 2. Done 2026-11-28: `S3-RES-003` researched the four extended criteria for
-   all 13 styles (`US-021`); its judgment calls join the `S3-RES-002` review,
-   and the dossier word budget needs an owner decision (see `US-021`).
-3. `S3-FND-002`: Finder UI after `S3-RES-002`.
+   all 13 styles (`US-021`); approved with
+   the records. The dossier word budget needs an owner decision (see `US-021`).
+3. Done 2026-12-01: `S3-FND-002`, Finder (`US-023`). The owner approved the
+   three rules added during implementation.
 4. `S3-RPT-001`: needs the source report.
 5. Closed 2026-11-28: the owner accepts the Font Awesome Pro kit under
    `vendor/`, the 51 Pro Light SVGs, and the editorial photos with an
@@ -165,5 +181,5 @@ The active Foundation story is `US-003`.
 6. US-019: the owner approved the twelve agent defaults on 2026-11-28. Still
    open: the Compare word budget (exclude about 185 words of specimen text,
    or raise the target to about 560).
-7. Proposed tests in `PROPOSED_TESTS.md`, US-020's 5-8 included: deferred by
-   the owner on 2026-11-28.
+7. Proposed tests in `PROPOSED_TESTS.md`: the owner deferred 1-8 on
+   2026-11-28; the Finder tests 9-13 are new.

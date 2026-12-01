@@ -2,11 +2,11 @@
 
 ## Status
 
-All non-deferred Spec 3 epics are implemented: Explorer, Dossier, Compare,
-Evolution, and Methodology run on normalized research data, and the landing
-links into each of them. The 13 research-reviewed records await human
-approval (`S3-RES-002`). Finder has rules but no UI, and the Report is blocked
-on its missing source document.
+Every Spec 3 epic except the Report is implemented: Explorer, Dossier,
+Finder, Compare, Evolution, and Methodology run on normalized research data. The owner approved the 13 research records and the
+Compare reasoning on 2026-12-01 (`S3-RES-002`, `US-022`), and
+Finder followed the same day (`US-023`). The Report is blocked on its missing
+source document.
 
 ## Source
 
@@ -66,7 +66,7 @@ Spec 3 completion pass (2026-10-04)
   S3-MET-001, S3-MET-002 Methodology complete
   S3-INT-001, S3-LND-001, S3-PERF-001, S3-ENG-001 complete
   S3-FND-001, S3-ANL-001 defined as documents
-  next task: human approval of the research records (`S3-RES-002`)
+  S3-RES-002, S3-RES-003, S3-FND-002 complete
 ```
 
 ## Documents
@@ -142,7 +142,7 @@ Feature code may begin only when:
 
 ### Spec 3 later phase
 
-- Finder recommendation engine and UI.
+- Finder recommendation engine and UI (completed 2026-12-01).
 - Full report route.
 
 ### Future

@@ -6,7 +6,7 @@ Accepted on 2026-07-29.
 
 This file is the canonical vocabulary contract for Spec 3. TypeScript code,
 normalized research records, adapters, validation, routes, Compare, Evolution,
-Methodology, and the later Finder must use these terms without silently
+Methodology, and Finder must use these terms without silently
 collapsing distinct domains.
 
 ## Core Modeling Rules
@@ -416,7 +416,7 @@ type RecommendationLevel =
   | "low-fit";
 ```
 
-Every later Finder result must include reasons, trade-offs, risks, conditions,
+Every Finder result must include reasons, trade-offs, risks, conditions,
 and alternatives. A percentage alone is invalid.
 
 ## 18. Sprint 01 Vocabulary
@@ -462,5 +462,8 @@ Implementation note, 2026-10-04:
   `influence`, `revival`, `parallel`, `convergence` (ADR 0010).
 - Display labels for every vocabulary live in `src/domain/research/labels.ts`.
 
-`UsageContext`, `RiskType`, and `RecommendationLevel` must exist before Finder
-implementation.
+Implementation note, 2026-12-01:
+
+- `FinderPriority` and `FinderConstraint` moved from `src/domain/ai/types.ts`
+  to `vocabulary.ts`, and Finder uses them with `UsageContext`, `RiskType`,
+  `RiskSeverity`, and `RecommendationLevel` (`S3-FND-002`).
