@@ -17,6 +17,7 @@ import { focusInPageTarget } from "../../routing/focusInPageTarget";
 import { decodeHashId } from "../../routing/hash";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
+import { useOptimisticSearch } from "../../routing/useOptimisticSearch";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { SiteHeader } from "../SiteHeader";
 import { CompareCriteria } from "./CompareCriteria";
@@ -111,7 +112,8 @@ export default function ComparePage() {
   const location = useLocation();
   const navigate = useNavigate();
   const navigationType = useNavigationType();
-  const parsed = useMemo(() => parseCompareQuery(location.search, VALID_SLUGS), [location.search]);
+  const { search, navigateSearch } = useOptimisticSearch();
+  const parsed = useMemo(() => parseCompareQuery(search, VALID_SLUGS), [search]);
   // The normalization notice travels with the history entry it explains, so a later
   // selection (a new entry) clears it and back/forward shows it again where it applies.
   const [dismissedNoticeKey, setDismissedNoticeKey] = useState<string | null>(null);
@@ -170,6 +172,8 @@ export default function ComparePage() {
   // The router also matches "/compare/" and other spellings of the path, so those are rewritten too.
   useEffect(() => {
     if (location.pathname === APP_ROUTES.compare && location.search === parsed.canonicalSearch) return;
+    // A requested query that has not rendered yet is already canonical.
+    if (search !== location.search) return;
 
     const items = describeAdjustments(parsed);
 
@@ -177,7 +181,7 @@ export default function ComparePage() {
       { pathname: APP_ROUTES.compare, search: parsed.canonicalSearch, hash: location.hash },
       { replace: true, state: items.length > 0 ? { compareAdjustments: items } : null },
     );
-  }, [location.hash, location.pathname, location.search, navigate, parsed]);
+  }, [location.hash, location.pathname, location.search, navigate, parsed, search]);
 
   useEffect(() => {
     if (comparison && focusResultsRef.current) {
@@ -217,7 +221,7 @@ export default function ComparePage() {
     nextContext: ComparisonContext,
     options: { replace?: boolean } = {},
   ) => {
-    navigate(getCompareRoute(serializeCompareQuery({ styles, context: nextContext })), options);
+    navigateSearch(getCompareRoute(serializeCompareQuery({ styles, context: nextContext })), options);
   };
 
   // Section links scroll in place and keep the history entry (and its notice) intact.
@@ -251,7 +255,7 @@ export default function ComparePage() {
     setDismissedNoticeKey(location.key);
     // Clearing the entry's state keeps the notice dismissed after a reload.
     navigate(
-      { pathname: APP_ROUTES.compare, search: location.search, hash: location.hash },
+      { pathname: APP_ROUTES.compare, search, hash: location.hash },
       { replace: true, state: null },
     );
     // The dismiss button unmounts; focus moves to the next control instead of the page body.
