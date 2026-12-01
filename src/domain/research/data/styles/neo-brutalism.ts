@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -212,7 +224,7 @@ export const neoBrutalismResearchStyle = {
   eras: ["2020s"],
   maturity: "emerging",
   productionReadiness: "use-selectively",
-  review,
+  review: approvedReview,
   definition: {
     id: "neo-brutalism-definition",
     text: "A graphic visual aesthetic built from thick dark outlines, hard offset shadows, saturated flat fills, and bold type that deliberately exposes interface structure instead of polishing it away.",

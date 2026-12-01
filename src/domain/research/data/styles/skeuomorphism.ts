@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -195,7 +207,7 @@ export const skeuomorphismResearchStyle = {
   eras: ["2000s", "2010s", "revival"],
   maturity: "legacy",
   productionReadiness: "historical-reference",
-  review,
+  review: approvedReview,
   definition: {
     id: "skeuomorphism-definition",
     text: "A historically significant interface movement that imitates physical objects and materials, such as paper, leather, wood, and metal, through texture, bevels, shadows, and gradients so people can apply what they already know about the real-world precedent.",

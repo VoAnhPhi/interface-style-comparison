@@ -110,8 +110,8 @@ export function getResearchLayerAnchorId(
 
 /** The methodology contract is versioned separately from the research records. */
 export const METHODOLOGY_VERSION = {
-  version: "1.1.0",
-  updatedAt: "2026-11-28",
+  version: "1.1.1",
+  updatedAt: "2026-12-01",
 } as const;
 
 export const METHODOLOGY_INTRO = {
@@ -1130,17 +1130,18 @@ export const METHODOLOGY_SPECIMEN_RULES: MethodologySpecimenRules = {
     "Specimens are implementation choices. They show each direction solving the same problem; they do not define the direction.",
 };
 
-/** Date of the AI-assisted research pass that still awaits human approval. */
-export const METHODOLOGY_AI_RESEARCH_PASS_DATE = "2026-10-04";
+/** Date of the latest AI-assisted research pass over the style records. */
+export const METHODOLOGY_AI_RESEARCH_PASS_DATE = "2026-11-28";
 
 export const METHODOLOGY_LIMITATIONS: readonly MethodologyRule[] = [
   {
     id: "project-authored",
     title: "Research is authored by this project",
     detail:
-      `Every record is written by this project. The latest research pass, dated ${METHODOLOGY_AI_RESEARCH_PASS_DATE}, ` +
-      "was AI-assisted and is pending human approval. Until a record shows the approved review status, read its levels " +
-      "and fit as the project's current interpretation, not as settled findings.",
+      `Every record is written by this project with AI-assisted research; the latest pass is dated ${METHODOLOGY_AI_RESEARCH_PASS_DATE}. ` +
+      "An approved record was approved as a whole by the project owner. Its sources and claims keep the status of the " +
+      "research pass that checked them, so approval does not mean each source was checked by hand. Approved levels and " +
+      "fit remain the project's judgment; a record without that status is still a research draft.",
   },
   {
     id: "demos-are-choices",

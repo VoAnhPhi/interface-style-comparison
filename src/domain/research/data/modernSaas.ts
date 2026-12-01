@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -210,7 +222,7 @@ export const modernSaasResearchStyle = {
   eras: ["2010s", "2020s"],
   maturity: "established",
   productionReadiness: "production-ready",
-  review,
+  review: approvedReview,
   definition: {
     id: "modern-saas-definition",
     text: "A production-oriented interface direction that pairs familiar, reusable product components and a clear action hierarchy with layered neutral surfaces and brand color reserved for actions, focus, and product proof.",

@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -255,7 +267,7 @@ export const web20GlossResearchStyle = {
   eras: ["2000s", "2010s", "revival"],
   maturity: "legacy",
   productionReadiness: "historical-reference",
-  review,
+  review: approvedReview,
   definition: {
     id: "web20-gloss-definition",
     text: "A historical interface movement of roughly 2004 to 2013 that combines glossy gel controls, luminous and translucent chrome, bright aqua and green palettes, and optimistic imagery of technology in harmony with nature.",

@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -192,7 +204,7 @@ export const claymorphismResearchStyle = {
   eras: ["2020s"],
   maturity: "emerging",
   productionReadiness: "use-selectively",
-  review,
+  review: approvedReview,
   definition: {
     id: "claymorphism-definition",
     text: "A soft-3D visual aesthetic that renders interface surfaces as inflated, matte, clay-like objects, using large radii, a light inner highlight and dark inner shade, one floating outer shadow, and pastel color, often beside soft 3D illustration.",

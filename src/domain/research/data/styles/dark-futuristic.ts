@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.1",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -193,7 +205,7 @@ export const darkFuturisticResearchStyle = {
   eras: ["2020s"],
   maturity: "emerging",
   productionReadiness: "production-with-constraints",
-  review,
+  review: approvedReview,
   definition: {
     id: "dark-futuristic-definition",
     text: "A dark technical visual aesthetic that pairs near-black, layered surfaces with a few luminous signal colors, fine grid or mesh texture, glow edges, and sans and mono type to signal advanced tooling.",
@@ -488,8 +500,8 @@ export const darkFuturisticResearchStyle = {
       url: "https://vercel.com/geist/introduction",
       publisher: "Vercel",
       authors: [],
-      retrievedAt: "2026-10-04",
-      notes: "Vercel's design system introduction: it calls the grid a huge part of the new Vercel aesthetic, ships Geist Sans and Geist Mono for developers and designers, and offers system, light, and dark display themes.",
+      retrievedAt: "2026-12-01",
+      notes: "Vercel's design system introduction: it calls the grid a core part of the Vercel aesthetic, typesets with Geist Sans and Geist Mono, and lists materials as presets for radii, fills, strokes, and shadows.",
       limitations: [
         "One company's design system; it does not use the term Dark Futuristic.",
         "The pages describe components and tokens, not the reasoning behind the aesthetic.",
@@ -597,7 +609,7 @@ export const darkFuturisticResearchStyle = {
       publisher: "Vercel",
       authors: [],
       retrievedAt: EXTENDED_RETRIEVED_AT,
-      notes: "Documents Geist's Grid component with responsive rows and columns at three breakpoints, decorative guides marked aria-hidden, and cross markers; advises setting columns and rows at all breakpoints so cells reflow predictably.",
+      notes: "Documents Geist's Grid component with responsive rows and columns at three breakpoints, decorative guides marked aria-hidden, and cross markers; advises setting columns and rows at all breakpoints so cells reflow predictably. Its accessibility guidance asks teams to confirm guide contrast on both themes (read 2026-12-01).",
       limitations: [
         "Breakpoints are named only in code examples; pixel values are not given",
         "One vendor's component; glows and meshes are not covered",
@@ -689,7 +701,7 @@ export const darkFuturisticResearchStyle = {
     },
     {
       id: "dark-futuristic-grid-and-mono",
-      statement: "Vercel's Geist design system calls its grid a huge part of the new Vercel aesthetic and pairs Geist Sans with Geist Mono, typefaces it describes as designed for developers and designers.",
+      statement: "Vercel's Geist design system calls its grid a core part of the Vercel aesthetic and typesets with Geist Sans and Geist Mono.",
       claimType: "documented-fact",
       sourceIds: [GEIST],
       evidenceStrength: "primary",
@@ -824,11 +836,11 @@ export const darkFuturisticResearchStyle = {
       sourceStyleId: "dark-futuristic",
       type: "often-combined-with",
       targetStyleId: "modern-saas",
-      explanation: "Developer-tool and AI products usually apply this dark, luminous treatment to Modern SaaS structures such as product-led heroes, feature grids, and product previews; Vercel's Geist, for example, serves light and dark display themes from one system.",
+      explanation: "Developer-tool and AI products usually apply this dark, luminous treatment to Modern SaaS structures such as product-led heroes, feature grids, and product previews; Vercel's Geist, for example, asks teams to confirm its grid guides' contrast on both themes.",
       claimType: "project-inference",
-      sourceIds: [GEIST],
+      sourceIds: ["dark-futuristic-geist-grid"],
       evidenceStrength: "interpretive",
-      interpretationNote: "Geist shows one design system serving both appearances; describing the dark treatment as a layer over Modern SaaS structure is the project's taxonomy reading.",
+      interpretationNote: "Geist's Grid guidance covers two themes in one system without naming them; describing the dark treatment as a layer over Modern SaaS structure is the project's taxonomy reading.",
     },
     {
       id: "dark-futuristic-shares-principles-with-material-fluent",
@@ -857,8 +869,8 @@ export const darkFuturisticResearchStyle = {
   scenarioIds: ["dashboard", "form", "ecommerce-product"],
   version: {
     schemaVersion: "1.1.0",
-    contentVersion: "1.1.0",
-    updatedAt: "2026-11-28",
+    contentVersion: "1.1.1",
+    updatedAt: "2026-12-01",
   },
   legacyRenderer: {
     rendererId: "dark-futuristic",

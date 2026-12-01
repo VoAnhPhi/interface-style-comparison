@@ -38,10 +38,10 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
     ).toEqual([]);
 
     for (const style of normalizedStyles) {
-      // The research pass is reviewed but not approved: nothing may claim publication yet.
-      expect(style.review.contentStatus).toBe("under-review");
-      expect(style.review.reviewStatus).toBe("research-reviewed");
-      expect(style.review.reviewedBy).toBeTruthy();
+      // The project owner approved every record on 2026-12-01 (S3-RES-002).
+      expect(style.review.contentStatus).toBe("published");
+      expect(style.review.reviewStatus).toBe("approved");
+      expect(style.review.reviewedBy).toBe("project-owner");
       expect(style.review.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(style.sources.some(({ url }) => url?.startsWith("https://"))).toBe(true);
     }

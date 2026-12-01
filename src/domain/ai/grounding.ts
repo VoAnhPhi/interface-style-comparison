@@ -59,7 +59,8 @@ const GROUNDING_CONTENT_STATUSES: ReadonlySet<ContentStatus> = new Set<ContentSt
 
 const DATASET_STATUS_NOTE =
   "Every record is authored by this project. Research drafts await human review; " +
-  "only approved records passed publication and review approval.";
+  "only approved records passed publication and review approval. Approval covers a record as a whole; " +
+  "its sources and claims keep their own research status.";
 
 export type GroundingStatement = {
   id: string;

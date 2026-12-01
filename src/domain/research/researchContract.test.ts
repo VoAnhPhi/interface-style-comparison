@@ -160,10 +160,13 @@ function sourceIdOfAnotherRecord(style: ResearchStyle): string {
   return foreign.id;
 }
 
-function reviewProblems(review: ReviewMetadata): string[] {
+function reviewProblems(
+  review: ReviewMetadata,
+  expected: Pick<ReviewMetadata, "contentStatus" | "reviewStatus">,
+): string[] {
   return [
-    review.contentStatus === "under-review" ? "" : `contentStatus is ${review.contentStatus}`,
-    review.reviewStatus === "research-reviewed" ? "" : `reviewStatus is ${review.reviewStatus}`,
+    review.contentStatus === expected.contentStatus ? "" : `contentStatus is ${review.contentStatus}`,
+    review.reviewStatus === expected.reviewStatus ? "" : `reviewStatus is ${review.reviewStatus}`,
     review.reviewedBy?.trim() ? "" : "reviewedBy is missing",
     ISO_DATE.test(review.reviewedAt ?? "") ? "" : "reviewedAt is missing",
   ].filter(Boolean);
@@ -265,13 +268,16 @@ describe("Spec 3 research data contract", () => {
   });
 
   describe("review state and sources", () => {
-    it("keeps the record, every source, and every claim research-reviewed and unpublished, with a reviewer and date", () => {
+    it("marks only the record approved by the owner and keeps the research pass on every source and claim", () => {
+      const approved = { contentStatus: "published", reviewStatus: "approved" } as const;
+      const researched = { contentStatus: "under-review", reviewStatus: "research-reviewed" } as const;
+
       expect(violations((style) => [
-        { owner: style.id, review: style.review },
-        ...style.sources.map(({ id, review }) => ({ owner: id, review })),
-        ...style.claims.map(({ id, review }) => ({ owner: id, review })),
-      ].flatMap(({ owner, review }) =>
-        reviewProblems(review).map((problem) => `${style.id}: ${owner} ${problem}`)))).toEqual([]);
+        { owner: style.id, review: style.review, expected: approved },
+        ...style.sources.map(({ id, review }) => ({ owner: id, review, expected: researched })),
+        ...style.claims.map(({ id, review }) => ({ owner: id, review, expected: researched })),
+      ].flatMap(({ owner, review, expected }) =>
+        reviewProblems(review, expected).map((problem) => `${style.id}: ${owner} ${problem}`)))).toEqual([]);
     });
 
     it("cites at least three external https sources per record", () => {

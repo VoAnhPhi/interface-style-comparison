@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -212,7 +224,7 @@ export const glassmorphismResearchStyle = {
   eras: ["2020s"],
   maturity: "established",
   productionReadiness: "use-selectively",
-  review,
+  review: approvedReview,
   definition: {
     id: "glassmorphism-definition",
     text: "A visual aesthetic that uses translucency and background blur to separate foreground surfaces from a background that stays partly visible, mimicking frosted glass.",

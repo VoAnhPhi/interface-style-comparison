@@ -9,6 +9,18 @@ const review = {
   version: "1.0.0",
 } as const;
 
+/**
+ * The project owner approved this record as a whole (S3-RES-002). Sources and
+ * claims keep the review of the research pass that checked them.
+ */
+const approvedReview = {
+  contentStatus: "published",
+  reviewStatus: "approved",
+  reviewedBy: "project-owner",
+  reviewedAt: "2026-12-01",
+  version: "1.1.0",
+} as const;
+
 /** Review of the sources and claims the extended-criteria pass added (S3-RES-003). */
 const extendedReview = {
   contentStatus: "under-review",
@@ -195,7 +207,7 @@ export const flatDesignResearchStyle = {
   eras: ["2010s"],
   maturity: "established",
   productionReadiness: "production-with-constraints",
-  review,
+  review: approvedReview,
   definition: {
     id: "flat-design-definition",
     text: "A two-dimensional interface movement, popularized in the early 2010s, that removes bevels, shine, texture, and other simulated depth so solid color, typography, layout, and explicit state changes carry hierarchy and affordance.",
