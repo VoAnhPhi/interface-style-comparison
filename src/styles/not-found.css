@@ -256,70 +256,48 @@
   font-size: 0.98rem;
 }
 
+/* Home with its sections and the unknown path below it, as a tree that stays readable at every width. */
 .not-found-route-graph {
-  position: relative;
-  min-height: 320px;
-  margin-top: 18px;
-}
-
-.not-found-graph-line {
-  position: absolute;
-  display: block;
-  border-color: #9aa9c1;
-  border-style: dashed;
-  border-width: 0;
-}
-
-/* Home, then the four top-level sections as siblings; the unknown path branches off the middle. */
-.not-found-graph-line.is-vertical {
-  top: 48px;
-  left: 50%;
-  height: 46px;
-  border-left-width: 1px;
-}
-
-.not-found-graph-line.is-bar {
-  top: 94px;
-  left: 12.5%;
-  width: 75%;
-  border-top-width: 1px;
-}
-
-.not-found-graph-line.is-drop {
-  top: 94px;
-  height: 30px;
-  border-left-width: 1px;
-}
-
-.not-found-graph-line.is-drop-1 { left: 12.5%; }
-.not-found-graph-line.is-drop-2 { left: 37.5%; }
-.not-found-graph-line.is-drop-3 { left: 62.5%; }
-.not-found-graph-line.is-drop-4 { left: 87.5%; }
-
-.not-found-graph-line.is-branch-unknown {
-  top: 94px;
-  left: 50%;
-  height: 152px;
-  border-left-width: 1px;
+  --not-found-row: 44px;
+  --not-found-dot: 32px;
+  display: grid;
+  grid-auto-rows: var(--not-found-row);
+  margin: 14px 0 18px;
 }
 
 .not-found-route-node {
-  position: absolute;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   color: #4a586e;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 620;
-  text-align: center;
+}
+
+.not-found-route-node:not(.is-root) {
+  margin-left: calc(var(--not-found-dot) + 8px);
+}
+
+/* Each branch rises to the node above and turns in to its own dot, which covers the end of the line. */
+.not-found-route-node:not(.is-root)::before {
+  position: absolute;
+  bottom: 50%;
+  left: calc(var(--not-found-dot) / -2 - 8px);
+  width: calc(var(--not-found-dot) + 8px);
+  height: var(--not-found-row);
+  border: dashed #9aa9c1;
+  border-width: 0 0 1px 1px;
+  content: "";
 }
 
 .not-found-route-dot {
+  position: relative;
+  z-index: 1;
   display: grid;
-  width: 32px;
-  height: 32px;
-  flex: 0 0 32px;
+  width: var(--not-found-dot);
+  height: var(--not-found-dot);
+  flex: none;
   place-items: center;
   border: 1px solid #a9b7cb;
   border-radius: 50%;
@@ -327,34 +305,18 @@
   color: var(--not-found-accent);
 }
 
+.not-found-route-node.is-section .not-found-route-dot {
+  width: calc(var(--not-found-dot) / 2);
+  height: calc(var(--not-found-dot) / 2);
+  margin: 0 calc(var(--not-found-dot) / 4);
+}
+
 .not-found-route-node.is-root {
-  top: 16px;
-  left: 50%;
   color: var(--not-found-ink);
-  transform: translateX(-50%);
-}
-
-.not-found-route-node.is-section {
-  top: 124px;
-  transform: translateX(-50%);
-}
-
-.not-found-route-node.is-section-1 { left: 12.5%; }
-.not-found-route-node.is-section-2 { left: 37.5%; }
-.not-found-route-node.is-section-3 { left: 62.5%; }
-.not-found-route-node.is-section-4 { left: 87.5%; }
-
-.not-found-route-node b {
-  border-radius: 6px;
-  background: #ffffff;
-  padding: 1px 4px;
 }
 
 .not-found-route-node.is-unknown {
-  top: 246px;
-  left: 50%;
   color: var(--not-found-accent);
-  transform: translateX(-50%);
 }
 
 .not-found-route-node.is-unknown .not-found-route-dot {

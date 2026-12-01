@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { APP_ROUTES } from "../routing/routes";
+import { APP_ROUTES, PRIMARY_LINKS } from "../routing/routes";
 import { useDocumentTitle } from "../routing/useDocumentTitle";
 import { FontAwesomeIcon } from "./icons/FontAwesomeIcon";
 import { SkipLink } from "./SiteHeader";
@@ -70,35 +70,18 @@ export function NotFoundPage() {
               <FontAwesomeIcon name="code-branch" size={17} />
             </div>
             <div className="not-found-route-graph" aria-hidden="true">
-              <span className="not-found-graph-line is-vertical" />
-              <span className="not-found-graph-line is-bar" />
-              <span className="not-found-graph-line is-drop is-drop-1" />
-              <span className="not-found-graph-line is-drop is-drop-2" />
-              <span className="not-found-graph-line is-drop is-drop-3" />
-              <span className="not-found-graph-line is-drop is-drop-4" />
-              <span className="not-found-graph-line is-branch-unknown" />
               <span className="not-found-route-node is-root">
                 <span className="not-found-route-dot">
                   <FontAwesomeIcon name="magnifying-glass" size={15} />
                 </span>
                 <b>Research home</b>
               </span>
-              <span className="not-found-route-node is-section is-section-1">
-                <span className="not-found-route-dot" />
-                <b>Styles</b>
-              </span>
-              <span className="not-found-route-node is-section is-section-2">
-                <span className="not-found-route-dot" />
-                <b>Compare</b>
-              </span>
-              <span className="not-found-route-node is-section is-section-3">
-                <span className="not-found-route-dot" />
-                <b>Evolution</b>
-              </span>
-              <span className="not-found-route-node is-section is-section-4">
-                <span className="not-found-route-dot" />
-                <b>Methodology</b>
-              </span>
+              {PRIMARY_LINKS.map(({ label, to }) => (
+                <span className="not-found-route-node is-section" key={to}>
+                  <span className="not-found-route-dot" />
+                  <b>{label}</b>
+                </span>
+              ))}
               <span className="not-found-route-node is-unknown">
                 <span className="not-found-route-dot">
                   <FontAwesomeIcon name="circle-exclamation" size={15} />
