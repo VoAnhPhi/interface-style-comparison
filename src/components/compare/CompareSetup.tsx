@@ -12,6 +12,7 @@ import {
 } from "../../domain/research";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { Disclosure } from "../research/Disclosure";
+import { SelectionToggle } from "../research/SelectionToggle";
 import { formatChipName } from "./compareLabels";
 
 type CompareSetupProps = {
@@ -138,14 +139,9 @@ export function CompareSetup({
 
             return (
               <li key={style.slug}>
-                <button
-                  aria-describedby={isUnavailable ? limitId : undefined}
-                  aria-disabled={isUnavailable || undefined}
-                  aria-pressed={isSelected}
-                  className="cmp-toggle"
-                  onClick={() => {
-                    if (!isUnavailable) onToggleStyle(style.slug);
-                  }}
+                <SelectionToggle
+                  onToggle={() => onToggleStyle(style.slug)}
+                  pressed={isSelected}
                   ref={(node) => {
                     if (!node) return undefined;
                     toggleRefs.current.set(style.slug, node);
@@ -153,13 +149,10 @@ export function CompareSetup({
                       toggleRefs.current.delete(style.slug);
                     };
                   }}
-                  type="button"
+                  unavailableReasonId={isUnavailable ? limitId : undefined}
                 >
-                  <span aria-hidden="true" className="cmp-toggle-box">
-                    {isSelected ? <FontAwesomeIcon name="check" size={12} /> : null}
-                  </span>
-                  <span className="cmp-toggle-name">{formatChipName(style.name)}</span>
-                </button>
+                  {formatChipName(style.name)}
+                </SelectionToggle>
               </li>
             );
           })}

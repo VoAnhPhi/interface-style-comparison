@@ -19,6 +19,7 @@ import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { useOptimisticSearch } from "../../routing/useOptimisticSearch";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { LinkAdjustmentNotice } from "../research/LinkAdjustmentNotice";
 import { SiteHeader } from "../SiteHeader";
 import { CompareCriteria } from "./CompareCriteria";
 import { CompareDecision } from "./CompareDecision";
@@ -171,9 +172,9 @@ export default function ComparePage() {
   // The URL is the source of truth; rewrite it to the canonical shape and explain what changed.
   // The router also matches "/compare/" and other spellings of the path, so those are rewritten too.
   useEffect(() => {
-    if (location.pathname === APP_ROUTES.compare && location.search === parsed.canonicalSearch) return;
     // A requested query that has not rendered yet is already canonical.
     if (search !== location.search) return;
+    if (location.pathname === APP_ROUTES.compare && location.search === parsed.canonicalSearch) return;
 
     const items = describeAdjustments(parsed);
 
@@ -276,31 +277,11 @@ export default function ComparePage() {
           </Link>
         </header>
 
-        <div className={adjustments.length > 0 ? "cmp-adjustment has-message" : "cmp-adjustment"}>
-          <div className="cmp-adjustment-body" role="status">
-            {adjustments.length > 0 ? (
-              <>
-                <FontAwesomeIcon name="circle-info" size={16} />
-                <div>
-                  <p className="cmp-adjustment-title">This comparison link was adjusted.</p>
-                  <ul>
-                    {adjustments.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </div>
-              </>
-            ) : null}
-          </div>
-          {adjustments.length > 0 ? (
-            <button
-              aria-label="Dismiss link adjustment message"
-              className="cmp-icon-button"
-              onClick={handleDismissNotice}
-              type="button"
-            >
-              <FontAwesomeIcon name="xmark" size={16} />
-            </button>
-          ) : null}
-        </div>
+        <LinkAdjustmentNotice
+          items={adjustments}
+          onDismiss={handleDismissNotice}
+          title="This comparison link was adjusted."
+        />
 
         <CompareSetup
           context={context}

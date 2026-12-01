@@ -440,8 +440,16 @@ function toCriterionCell(
   };
 }
 
-/** Internal ordinal only; never displayed. Null for missing or not-applicable levels. */
-function getHeadroomRank(cell: CompareCriterionCell): number | null {
+export type LevelReading =
+  | { kind: "evaluation"; level: EvaluationLevel }
+  | { kind: "complexity"; level: ComplexityLevel };
+
+/**
+ * Internal ordinal only; never displayed. Null for missing or not-applicable
+ * levels. Compare and Finder both read who leads on a criterion from here, so
+ * the two pages cannot disagree.
+ */
+export function getHeadroomRank(cell: LevelReading): number | null {
   if (cell.kind === "complexity") {
     return COST_RANK[cell.level];
   }
