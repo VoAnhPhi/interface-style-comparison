@@ -7,12 +7,15 @@ import {
   EVALUATION_LEVEL_TONES,
   PRODUCT_FIT_LEVEL_LABELS,
   PRODUCT_FIT_TONES,
+  RECOMMENDATION_LEVEL_LABELS,
+  RECOMMENDATION_LEVEL_TONES,
   type LevelTone,
   type CompareCriterionCell,
   type ComplexityLevel,
   type DimensionLevel,
   type EvaluationLevel,
   type ProductFitLevel,
+  type RecommendationLevel,
 } from "../../domain/research";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
 import "../../styles/levels.css";
@@ -43,6 +46,14 @@ const PRODUCT_FIT_ICONS: Record<ProductFitLevel, FontAwesomeIconName> = {
   "not-evaluated": "hourglass-half",
 };
 
+const RECOMMENDATION_LEVEL_ICONS: Record<RecommendationLevel, FontAwesomeIconName> = {
+  "very-strong-fit": "circle-check",
+  "strong-fit": "check",
+  "conditional-fit": "circle-half-stroke",
+  "use-selectively": "sliders",
+  "low-fit": "circle-exclamation",
+};
+
 function LevelBadge({ display, label }: { display: LevelDisplay; label: string }) {
   return (
     <span className={`cmp-level cmp-level--${display.tone}`}>
@@ -70,7 +81,16 @@ export function ProductFitBadge({ level }: { level: ProductFitLevel }) {
   );
 }
 
-/** Implementation complexity is a cost: more filled pips mean more work, not lower quality. */
+export function RecommendationLevelBadge({ level }: { level: RecommendationLevel }) {
+  return (
+    <LevelBadge
+      display={{ icon: RECOMMENDATION_LEVEL_ICONS[level], tone: RECOMMENDATION_LEVEL_TONES[level] }}
+      label={RECOMMENDATION_LEVEL_LABELS[level]}
+    />
+  );
+}
+
+/** A cost (implementation complexity, performance risk): more filled pips mean more of it, not lower quality. */
 export function ComplexityBadge({ level }: { level: ComplexityLevel }) {
   const filled = COMPLEXITY_LEVELS.indexOf(level) + 1;
 

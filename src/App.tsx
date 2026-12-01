@@ -10,6 +10,7 @@ const LandingPage = lazy(() =>
   import("./components/LandingPage").then((module) => ({ default: module.LandingPage })),
 );
 const ResearchWorkspace = lazy(() => import("./components/workspace/ResearchWorkspace"));
+const FinderPage = lazy(() => import("./components/finder/FinderPage"));
 const ComparePage = lazy(() => import("./components/compare/ComparePage"));
 const EvolutionPage = lazy(() => import("./components/evolution/EvolutionPage"));
 const MethodologyPage = lazy(() => import("./components/methodology/MethodologyPage"));
@@ -33,6 +34,7 @@ function App() {
         <Route path={APP_ROUTES.landing} element={<LazyRoute quiet><LandingPage /></LazyRoute>} />
         <Route path={APP_ROUTES.explorer} element={<LazyRoute><ResearchWorkspace /></LazyRoute>} />
         <Route path={APP_ROUTES.styleDetail} element={<LazyRoute><ResearchWorkspace /></LazyRoute>} />
+        <Route path={APP_ROUTES.finder} element={<LazyRoute><FinderPage /></LazyRoute>} />
         <Route path={APP_ROUTES.compare} element={<LazyRoute><ComparePage /></LazyRoute>} />
         <Route path={APP_ROUTES.evolution} element={<LazyRoute><EvolutionPage /></LazyRoute>} />
         <Route path={APP_ROUTES.methodology} element={<LazyRoute><MethodologyPage /></LazyRoute>} />

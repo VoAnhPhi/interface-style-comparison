@@ -1,13 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Link, NavLink } from "react-router";
-import { APP_ROUTES } from "../routing/routes";
-
-const primaryLinks = [
-  { to: APP_ROUTES.explorer, label: "Styles" },
-  { to: APP_ROUTES.compare, label: "Compare" },
-  { to: APP_ROUTES.evolution, label: "Evolution" },
-  { to: APP_ROUTES.methodology, label: "Methodology" },
-] as const;
+import { APP_ROUTES, PRIMARY_LINKS } from "../routing/routes";
 
 /** Height of the sticky header pinned at the top of the viewport, if any. */
 function getStickyHeaderHeight() {
@@ -105,7 +98,7 @@ export function SiteHeader({
 export function SiteNav({ className }: { className?: string }) {
   return (
     <nav aria-label="Research sections" className={className ? `site-nav ${className}` : "site-nav"}>
-      {primaryLinks.map((link) => (
+      {PRIMARY_LINKS.map((link) => (
         <NavLink
           className={({ isActive }) => (isActive ? "is-active" : undefined)}
           end={link.to !== APP_ROUTES.explorer}

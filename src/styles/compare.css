@@ -1,4 +1,8 @@
-/* /compare: contextual comparison of two or three directions (S3-CMP-003, S3-CMP-004). */
+/*
+ * /compare: contextual comparison of two or three directions (S3-CMP-003,
+ * S3-CMP-004). /finder loads it too, for the tokens, hero, notice, selects,
+ * toggles, cards, and text links.
+ */
 
 .cmp-page {
 	--cmp-gutter: var(--site-gutter);
@@ -1756,18 +1760,19 @@ a.cmp-pill:hover {
 		gap: 8px;
 	}
 
-	/* A half-width card is narrower than the full meter: the level label moves under the bar, whose segments may give way. */
-	.cmp-dna-value {
+	/* A half-width card is narrower than the full meter: the level label moves under the bar, whose segments may give way.
+	   Scoped to the card, so it beats levels.css in any load order and leaves Finder's full-width meters alone. */
+	.cmp-dna-card .cmp-dna-value {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 2px;
 	}
 
-	.cmp-dna-level {
+	.cmp-dna-card .cmp-dna-level {
 		min-width: 0;
 	}
 
-	.cmp-dna-bar {
+	.cmp-dna-card .cmp-dna-bar {
 		grid-template-columns: repeat(5, minmax(0, 16px));
 		gap: 2px;
 	}

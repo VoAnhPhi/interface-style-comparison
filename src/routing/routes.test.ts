@@ -7,6 +7,7 @@ describe("typed application routes", () => {
       landing: "/",
       explorer: "/styles",
       styleDetail: "/styles/:slug",
+      finder: "/finder",
       compare: "/compare",
       evolution: "/evolution",
       methodology: "/methodology",

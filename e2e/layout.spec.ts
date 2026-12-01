@@ -50,7 +50,7 @@ test.describe("page width (J1)", () => {
         };
       }, links);
 
-      expect.soft(layout, `navigation on ${path}`).toEqual({ count: 4, pastEdge: [], rows: 1 });
+      expect.soft(layout, `navigation on ${path}`).toEqual({ count: 5, pastEdge: [], rows: 1 });
     }
   });
 });

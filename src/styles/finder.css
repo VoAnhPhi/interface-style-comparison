@@ -1,0 +1,600 @@
+/*
+ * /finder: product answers on the left, explained directions on the right
+ * (S3-FND-002). Controls, cards, and tokens come from compare.css.
+ */
+
+.fnd-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 28px;
+	align-items: start;
+}
+
+.fnd-page :is(p, h2, h3, h4, ul) {
+	margin: 0;
+}
+
+.fnd-page ul {
+	padding: 0;
+	list-style: none;
+}
+
+/* Answers */
+
+.fnd-setup {
+	display: grid;
+	gap: 22px;
+	min-width: 0;
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: calc(var(--cmp-card-radius) + 2px);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+}
+
+.fnd-setup-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 36px;
+}
+
+.fnd-setup-title {
+	color: var(--text);
+	font-size: 1.15rem;
+	font-weight: 760;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+}
+
+.fnd-reset {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--cmp-ink-2);
+	font-size: 0.82rem;
+	font-weight: 650;
+}
+
+.fnd-reset:hover {
+	border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+	color: var(--accent);
+}
+
+.fnd-step {
+	display: grid;
+	gap: 12px;
+	min-width: 0;
+}
+
+.fnd-step + .fnd-step {
+	padding-top: 20px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.fnd-step-head {
+	display: grid;
+	gap: 4px;
+}
+
+.fnd-step-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--text);
+	font-size: 0.98rem;
+	font-weight: 750;
+	line-height: 1.3;
+}
+
+.fnd-step-number {
+	display: grid;
+	flex: none;
+	width: 24px;
+	height: 24px;
+	place-items: center;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent);
+	font-size: 0.8rem;
+	font-weight: 800;
+}
+
+.fnd-step-note {
+	color: var(--cmp-ink-2);
+	font-size: 0.82rem;
+	line-height: 1.5;
+}
+
+.fnd-toggles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.fnd-toggles > li {
+	display: flex;
+	min-width: 0;
+}
+
+.fnd-toggles .cmp-toggle {
+	gap: 8px;
+	min-height: 38px;
+	padding: 6px 12px 6px 8px;
+	border-radius: 10px;
+}
+
+.fnd-toggles .cmp-toggle-box {
+	width: 18px;
+	height: 18px;
+}
+
+.fnd-toggles .cmp-toggle-name {
+	font-size: 0.84rem;
+	font-weight: 650;
+}
+
+.fnd-platform {
+	display: grid;
+	gap: 6px;
+}
+
+.fnd-platform > label {
+	color: var(--text);
+	font-size: 0.84rem;
+	font-weight: 700;
+}
+
+/* A text link drawn as a button, for a jump inside the page. */
+.fnd-jump {
+	width: fit-content;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+}
+
+/* Results */
+
+.fnd-results {
+	display: grid;
+	gap: 26px;
+	min-width: 0;
+}
+
+.fnd-results-head {
+	display: grid;
+	gap: 10px 24px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--line);
+}
+
+.fnd-results-head h2 {
+	color: var(--text);
+	font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+	font-weight: 760;
+	letter-spacing: -0.025em;
+	line-height: 1.15;
+	scroll-margin-top: calc(var(--cmp-header-height) + 16px);
+}
+
+.fnd-results-head p {
+	margin-top: 6px;
+	color: var(--cmp-ink-2);
+	font-size: 0.92rem;
+	line-height: 1.5;
+}
+
+.fnd-results-head .fnd-compare-names {
+	margin: 0;
+	font-size: 0.82rem;
+}
+
+.fnd-compare {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: fit-content;
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--surface);
+	font-size: 0.9rem;
+	font-weight: 700;
+	line-height: 1.3;
+	text-decoration: none;
+}
+
+.fnd-compare:hover {
+	background: color-mix(in srgb, var(--accent) 86%, var(--text));
+}
+
+.fnd-cards,
+.fnd-rows {
+	display: grid;
+	gap: 14px;
+}
+
+.fnd-card {
+	display: grid;
+	gap: 18px;
+}
+
+.fnd-card-head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.fnd-card-image {
+	flex: none;
+	width: 128px;
+	height: auto;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+}
+
+.fnd-card-text {
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+}
+
+.fnd-card-name {
+	color: var(--text);
+	font-size: 1.25rem;
+	font-weight: 760;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.fnd-card-name a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 4px;
+}
+
+.fnd-card-name a:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
+}
+
+.fnd-card-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	color: var(--cmp-ink-2);
+	font-size: 0.82rem;
+}
+
+.fnd-body {
+	display: grid;
+	gap: 18px;
+	min-width: 0;
+	color: var(--cmp-ink-2);
+	font-size: 0.92rem;
+	line-height: 1.6;
+}
+
+.fnd-block {
+	display: grid;
+	align-content: start;
+	gap: 6px;
+	min-width: 0;
+	max-width: 78ch;
+}
+
+.fnd-block > h4 {
+	color: var(--text);
+	font-size: 0.86rem;
+	font-weight: 750;
+	line-height: 1.4;
+}
+
+.fnd-page .fnd-list {
+	display: grid;
+	gap: 4px;
+	padding-left: 18px;
+	list-style: disc;
+}
+
+.fnd-supports,
+.fnd-conflicts,
+.fnd-trade > li {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.fnd-supports > .fa-icon,
+.fnd-conflicts > .fa-icon,
+.fnd-trade .fa-icon {
+	flex: none;
+	margin-top: 5px;
+}
+
+.fnd-supports > .fa-icon {
+	color: var(--cmp-green-ink);
+}
+
+.fnd-conflicts > .fa-icon {
+	color: var(--cmp-orange-ink);
+}
+
+.fnd-trade {
+	display: grid;
+	gap: 4px;
+}
+
+.fnd-relations {
+	display: grid;
+	gap: 18px;
+}
+
+.fnd-inline-link {
+	color: var(--accent);
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Risks: always visible, with the level and the record's reason behind each. */
+
+.fnd-risks {
+	display: grid;
+	gap: 10px;
+}
+
+.fnd-risk {
+	--fnd-risk-ink: var(--cmp-orange-ink);
+	--fnd-risk-soft: var(--cmp-orange-soft);
+	--fnd-risk-line: color-mix(in srgb, var(--orange) 40%, var(--line));
+	display: grid;
+	gap: 6px;
+	padding: 12px 14px;
+	border: 1px solid var(--fnd-risk-line);
+	border-radius: 10px;
+	background: var(--fnd-risk-soft);
+}
+
+.fnd-risk[data-severity="critical"] {
+	--fnd-risk-ink: var(--cmp-red-ink);
+	--fnd-risk-soft: var(--cmp-red-soft);
+	--fnd-risk-line: color-mix(in srgb, var(--red) 40%, var(--line));
+}
+
+.fnd-risk-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--fnd-risk-ink);
+	font-weight: 750;
+}
+
+.fnd-signals {
+	display: grid;
+	gap: 10px;
+}
+
+.fnd-signal {
+	display: grid;
+	gap: 4px;
+}
+
+.fnd-signal-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+}
+
+.fnd-signal-name {
+	color: var(--text);
+	font-weight: 700;
+}
+
+.fnd-page .cmp-detail-list .fnd-signals {
+	padding: 0;
+	list-style: none;
+}
+
+.fnd-evidence > .disclosure-body {
+	gap: 14px;
+}
+
+/* Stacked disclosures in one card read as one list. */
+.fnd-evidence + .fnd-evidence {
+	margin-top: -14px;
+}
+
+/* Rows: one line per direction, opened on demand */
+
+.fnd-group {
+	display: grid;
+	gap: 10px;
+}
+
+.fnd-group-title {
+	color: var(--text);
+	font-size: 1.1rem;
+	font-weight: 750;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+
+.fnd-group-note,
+.fnd-empty-note,
+.fnd-missing {
+	color: var(--cmp-ink-2);
+	font-size: 0.9rem;
+	line-height: 1.55;
+}
+
+.fnd-missing {
+	display: grid;
+	gap: 8px;
+}
+
+.fnd-row {
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--surface);
+}
+
+.fnd-row > .disclosure-summary {
+	min-height: 56px;
+	padding: 10px 16px;
+	color: var(--text);
+	font-size: 0.95rem;
+	font-weight: 700;
+}
+
+.fnd-row > .disclosure-body {
+	display: grid;
+	gap: 16px;
+	padding: 4px 16px 18px;
+}
+
+.fnd-row > .disclosure-summary > .disclosure-summary-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.fnd-row-summary {
+	display: flex;
+	flex: 1;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px 16px;
+}
+
+.fnd-row-text {
+	display: grid;
+	flex: 1 1 220px;
+	gap: 2px;
+	min-width: 0;
+}
+
+.fnd-row-risks {
+	color: var(--cmp-orange-ink);
+	font-size: 0.82rem;
+	font-weight: 600;
+	line-height: 1.45;
+}
+
+.fnd-row-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 16px;
+	color: var(--cmp-ink-2);
+	font-size: 0.86rem;
+}
+
+.fnd-exclusions {
+	display: grid;
+	gap: 14px;
+	color: var(--cmp-ink-2);
+	font-size: 0.9rem;
+	line-height: 1.6;
+}
+
+.fnd-how {
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
+}
+
+/* Two columns once the results keep a readable width beside the answers. */
+@media (min-width: 921px) {
+	.fnd-layout {
+		grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+		gap: clamp(24px, 3vw, 44px);
+	}
+
+	/*
+	 * The answers stay beside the results. When they are taller than the window
+	 * they pin once their last step shows, so no step hides in a nested scroller.
+	 */
+	.fnd-setup {
+		position: sticky;
+		top: min(
+			calc(var(--cmp-header-height) + 16px),
+			calc(100vh - var(--fnd-setup-height, 0px) - 16px)
+		);
+	}
+
+	/* The results start beside the first step, so the jump has nowhere to go. */
+	.fnd-jump {
+		display: none;
+	}
+
+	.fnd-results-head {
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: end;
+	}
+
+	.fnd-results-head .fnd-compare-names {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1180px) {
+	.fnd-relations {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+}
+
+/* Short windows: the header and the answers scroll with the page instead of filling it. */
+@media (max-height: 500px) {
+	.fnd-page > .site-header,
+	.fnd-setup {
+		position: static;
+	}
+}
+
+@media (max-width: 480px) {
+	.fnd-setup,
+	.fnd-card {
+		padding: 16px;
+	}
+
+	.fnd-card-head {
+		align-items: flex-start;
+		gap: 12px;
+	}
+
+	.fnd-card-image {
+		width: 92px;
+	}
+
+	.fnd-compare {
+		width: 100%;
+	}
+}
+
+@media print {
+	.fnd-setup {
+		position: static;
+	}
+
+	.fnd-compare,
+	.fnd-jump,
+	.fnd-reset {
+		display: none;
+	}
+}
