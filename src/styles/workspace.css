@@ -110,9 +110,9 @@
 	outline-offset: 2px;
 }
 
-/* Down to 721px the header stays one row: the brand and the four links keep the
-   width they have on every route and the search takes the rest, which is too
-   narrow for the shortcut hint. Below 641px the search shrinks to its icon. */
+/* Down to 721px the header stays one row: the brand and the links keep the width
+   they have on every route and the search takes the rest, which is too narrow
+   for the shortcut hint. From 1000px down, and on phones, only its icon fits. */
 @media (max-width: 1100px) {
 	.search-trigger kbd {
 		display: none;
@@ -135,17 +135,18 @@
 	}
 }
 
-/* The search shares the brand row on phones, so it shrinks to its icon; the copy stays its accessible name. */
-@media (max-width: 640px) {
+/* Where the search has no room for its copy it shrinks to its icon; the copy stays its accessible name. */
+@media (max-width: 640px), (min-width: 721px) and (max-width: 1000px) {
 	.app-header .site-header-actions {
 		flex: 0 0 auto;
 	}
 
-	/* As tall as the brand mark, so the brand row is the same height on every route. */
 	.app-header .search-trigger {
 		width: auto;
-		height: 32px;
-		grid-template-columns: 20px auto;
+		min-width: 40px;
+		grid-template-columns: none;
+		grid-auto-flow: column;
+		justify-content: center;
 		gap: 6px;
 		padding: 0 10px;
 	}
@@ -164,10 +165,22 @@
 	}
 }
 
-/* The brand and the search button share one row down to 320px. */
+/* On the phone's brand row it is as tall as the brand mark, so that row has one height on every route. */
+@media (max-width: 640px) {
+	.app-header .search-trigger {
+		height: 32px;
+	}
+}
+
+/* The brand and the search button share one row down to 320px, with the filter count too. */
 @media (max-width: 380px) {
 	.app-header .site-brand strong {
 		font-size: 14px;
+	}
+
+	.app-header .search-trigger {
+		gap: 4px;
+		padding: 0 6px;
 	}
 }
 
