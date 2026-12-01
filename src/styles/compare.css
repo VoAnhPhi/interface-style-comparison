@@ -79,7 +79,7 @@
 	display: block;
 	margin: 0;
 	color: var(--cmp-ink-2);
-	font-size: 0.7rem;
+	font-size: 0.75rem;
 	font-weight: 750;
 	letter-spacing: 0.07em;
 	line-height: 1.4;
@@ -1283,7 +1283,7 @@ a.cmp-pill:hover {
 	border-radius: 999px;
 	background: var(--surface-soft);
 	color: var(--cmp-ink-2);
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	font-variant-numeric: tabular-nums;
 	font-weight: 750;
 	line-height: 1;
