@@ -17,46 +17,6 @@
 	user-select: none;
 }
 
-.pointer-feedback {
-	position: fixed;
-	inset: 0;
-	z-index: 9999;
-	overflow: hidden;
-	pointer-events: none;
-}
-
-.touch-cursor {
-	position: fixed;
-	left: 0;
-	top: 0;
-	opacity: 0;
-	transition: opacity 120ms ease;
-	will-change: transform;
-}
-
-.touch-cursor.is-visible {
-	opacity: 1;
-}
-
-.touch-cursor-ring {
-	display: block;
-	width: 22px;
-	height: 22px;
-	margin: -11px 0 0 -11px;
-	border: 1.5px solid rgba(37, 95, 232, 0.86);
-	border-radius: 999px;
-	background: rgba(37, 95, 232, 0.12);
-	box-shadow:
-		0 0 0 4px rgba(37, 95, 232, 0.1),
-		0 8px 22px rgba(15, 23, 42, 0.12);
-	transition: transform 120ms ease, background-color 120ms ease;
-}
-
-.touch-cursor.is-pressed .touch-cursor-ring {
-	background: rgba(37, 95, 232, 0.2);
-	transform: scale(1.55);
-}
-
 /* The workspace SiteHeader: brand and navigation on the left, the search box takes the right. */
 .app-header {
 	justify-content: flex-start;

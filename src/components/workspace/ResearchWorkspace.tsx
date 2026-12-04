@@ -613,14 +613,11 @@ function getScrollableTarget(target: EventTarget | null) {
 }
 
 /**
- * Desktop "touch" feel for the workspace: drag-to-scroll with the mouse and a
- * halo that follows the pointer. The halo moves through a DOM ref, never React
- * state, so pointer movement does not re-render the workspace. The native
- * cursor stays visible, and text selection is only paused during a real drag.
+ * Desktop drag-to-scroll with the mouse. The native cursor stays visible, and
+ * text selection is only paused during a real drag. (A halo that followed the
+ * pointer was removed on 2026-12-04: it drew over the content and specimens.)
  */
 function useTouchPointer(active: boolean) {
-  const [enabled, setEnabled] = useState(false);
-  const haloRef = useRef<HTMLSpanElement>(null);
   const dragRef = useRef({
     active: false,
     moved: false,
@@ -639,9 +636,7 @@ function useTouchPointer(active: boolean) {
     const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
 
     const syncPointerMode = () => {
-      const next = active && finePointerQuery.matches;
-      finePointerRef.current = next;
-      setEnabled(next);
+      finePointerRef.current = active && finePointerQuery.matches;
     };
 
     syncPointerMode();
@@ -653,32 +648,14 @@ function useTouchPointer(active: boolean) {
     };
   }, [active]);
 
-  const moveHalo = (x: number, y: number) => {
-    const halo = haloRef.current;
-    if (!halo) return;
-
-    halo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    halo.classList.add("is-visible");
-  };
-
-  const setHaloPressed = (pressed: boolean) => {
-    haloRef.current?.classList.toggle("is-pressed", pressed);
-  };
-
   const endDrag = () => {
     dragRef.current = { ...dragRef.current, active: false, moved: false, pointerId: -1 };
     document.documentElement.classList.remove("is-drag-scrolling");
-    setHaloPressed(false);
   };
 
   const handlers = {
     onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
       const isDesktopPointer = finePointerRef.current && event.pointerType === "mouse";
-
-      if (isDesktopPointer) {
-        moveHalo(event.clientX, event.clientY);
-      }
-
       const drag = dragRef.current;
       if (!isDesktopPointer || !drag.active || drag.locked || drag.pointerId !== event.pointerId) return;
 
@@ -725,11 +702,6 @@ function useTouchPointer(active: boolean) {
         locked: isTextInputTarget(event.target),
         scroller: getScrollableTarget(event.target),
       };
-
-      if (isDesktopPointer) {
-        moveHalo(event.clientX, event.clientY);
-        setHaloPressed(true);
-      }
     },
     onPointerUp: (event: ReactPointerEvent<HTMLElement>) => {
       const isDesktopPointer = finePointerRef.current && event.pointerType === "mouse";
@@ -754,11 +726,6 @@ function useTouchPointer(active: boolean) {
 
       endDrag();
     },
-    onPointerLeave: () => {
-      if (!dragRef.current.active) {
-        haloRef.current?.classList.remove("is-visible", "is-pressed");
-      }
-    },
     onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
       if (!suppressClickRef.current) return;
 
@@ -767,15 +734,7 @@ function useTouchPointer(active: boolean) {
     },
   };
 
-  const feedback = enabled ? (
-    <div className="pointer-feedback" aria-hidden="true">
-      <span className="touch-cursor" ref={haloRef}>
-        <span className="touch-cursor-ring" />
-      </span>
-    </div>
-  ) : null;
-
-  return { feedback, handlers };
+  return { handlers };
 }
 
 export default function ResearchWorkspace() {
@@ -909,7 +868,6 @@ export default function ResearchWorkspace() {
 
   return (
     <div className="research-shell" {...touchPointer.handlers}>
-      {touchPointer.feedback}
       <SiteHeader
         actions={(
           <SearchTrigger
