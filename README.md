@@ -73,6 +73,10 @@ npm run build
 npm run preview
 ```
 
+The local AI trial at `/ask` runs on the dev server only. Copy `.env.example`
+to `.env.local` (ignored by git) and set `OPENAI_API_KEY`; each question is
+billed to that key. See `docs/stories/US-024-local-ai-trial.md`.
+
 ## Project Structure
 
 ```text
@@ -119,7 +123,7 @@ tracked), `scripts/` (except `scripts/enable-project-skills.ps1`), and
 
 ## Status
 
-Spec 3 is implemented, Finder included, apart from the long-form report,
-which waits for its source document. Finder follows
-`docs/product/spec-3/FINDER_RULES.md`. See
-`docs/product/spec-3/CURRENT_STATE.md`.
+Spec 3 is complete, Finder included. The long-form report was closed on
+2026-12-04 because its source document is lost. Finder follows
+`docs/product/spec-3/FINDER_RULES.md`, and a local AI trial runs at `/ask` on
+the dev server. See `docs/product/spec-3/CURRENT_STATE.md`.

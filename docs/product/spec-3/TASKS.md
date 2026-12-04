@@ -10,6 +10,7 @@
 | planned | Accepted but dependencies remain |
 | blocked | A named dependency or decision prevents progress |
 | deferred | Explicitly outside the current development horizon |
+| closed | Dropped by an owner decision; the reason is recorded and nothing is pending |
 
 ## Current Position
 
@@ -28,14 +29,15 @@ Evolution: completed
 Methodology: completed
 Landing motion and route wiring: completed
 Finder: completed 2026-12-01 (US-023), rules approved by the owner the same day
-Report: blocked on the missing source report
+Report: closed 2026-12-04 (source report lost)
 Analytics: event taxonomy defined; no tracking added
 US-019 declutter, gallery landing, AI contract: completed 2026-10-07, owner approved the defaults 2026-11-28
 US-020 UX review fixes: completed 2026-11-28, pushed to origin/developer
 US-021 extended criteria research (S3-RES-003): completed 2026-11-28, approved 2026-12-01
 US-022 research approval (S3-RES-002): completed 2026-12-01
 US-023 Finder (S3-FND-002): completed 2026-12-01
-Next task: none ready; S3-RPT-001 needs the source report, S3-AI-002 needs a provider decision
+US-024 local AI trial (S3-AI-002): completed 2026-12-04, OpenAI gpt-6-luna
+Next task: none; S3-AI-003 (AI online) waits for an owner decision
 ```
 
 ## Ledger
@@ -82,13 +84,14 @@ Next task: none ready; S3-RPT-001 needs the source report, S3-AI-002 needs a pro
 | S3-ENG-001 | Engineering | Tooling | Lint and typecheck scripts | P1 | none | completed | ESLint flat config with TypeScript and React hooks rules, `npm run lint` and `npm run typecheck`, Vite config with the React plugin and a watcher that ignores `vendor/` |
 | S3-FND-001 | Product | Finder engine | Define matching inputs, weights, penalties, explanation, and alternative rules | P3 | S3-CMP-002, product-context validation | completed | `FINDER_RULES.md` defines inputs, internal ordinal mapping, weights, risk penalties, recommendation levels, output contract, acceptance scenario, and open questions; implemented by `S3-FND-002` |
 | S3-FND-002 | UX | `/finder` | Build product-context wizard and compare handoff | P3 | S3-FND-001, S3-RES-002, S3-RES-003 | completed | Meets the output contract, URL contract, and acceptance scenario in `FINDER_RULES.md`: four steps beside live results, levels with reasons, trade-offs, risks, and alternatives but no scores, a separate group for selected surfaces, and a Compare handoff; done 2026-12-01 in `US-023` |
-| S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | blocked | The source report named in SPEC3 section 50 is not in the repository; the report pipeline cannot start without it |
+| S3-RPT-001 | Research | `/report` | Transform long-form report into a deep publication | P3 | normalized report pipeline | closed | Closed 2026-12-04: the owner reported on 2026-12-04 that the source report is lost; the research it was meant to feed is already in the 13 approved records |
 | S3-ANL-001 | Product | Analytics | Define product events and privacy constraints | Future | mature core journeys | completed | `ANALYTICS_EVENTS.md` defines the event taxonomy and privacy constraints; no tracking code is added |
 | S3-LND-002 | UX | `/` | Rebuild the landing as a style gallery (supersedes the motion scope of S3-LND-001) | P1 | US-019 shared primitives | completed | Full-bleed hero with one CTA, 13-style scroll-snap strip, facts row, no GSAP; about 110 visible words; `#directions` lands without layout shift |
 | S3-DCL-001 | UX | All routes | Summary-first declutter of dossier, Compare, Explorer, Evolution, and Methodology | P1 | US-019 shared primitives | completed | Disclosures remember open state per history entry, open on deep links and for print; flagged risks stay visible; word counts recorded in US-019 |
 | S3-UX-001 | UX | All routes | Fix the defects of the post-US-019 browser review (`US-020`) | P1 | S3-LND-002, S3-DCL-001 | completed | No route scrolls sideways from 320 to 1440px; no scrollbar outside the content frame; mouse-only Previous/Next on the dossier tabs; interface text at least 12px outside renderers; pinned chrome under 30% at 812x375; one shared route top spacing; 24px Compare criterion links; keyboard focus never under sticky chrome; renderer-capture thumbnails |
 | S3-AI-001 | Engineering | `src/domain/ai` | AI-readiness domain contract | P2 | S3-RES-001 | completed | Deterministic grounding with unique citation ids, prompt contract, answer validation with no scores or winners; no UI, no network; ADR 0011 keeps the provider open |
-| S3-AI-002 | Engineering | Server proxy | AI proxy, client service, and endpoint config | P3 | S3-AI-001, S3-RES-002, provider decision | planned | A server-side proxy holds the key; the client calls it through an env-configured endpoint; nothing secret reaches the bundle |
+| S3-AI-002 | Engineering | Server proxy | AI proxy, client service, and endpoint config | P3 | S3-AI-001, S3-RES-002, provider decision | completed | Local trial (`US-024`, 2026-12-04): the dev server holds the OpenAI key and answers `/ask` with `gpt-6-luna`; answers pass `parseResearchAnswer`; the build has no page, endpoint, or key; the owner accepted it |
+| S3-AI-003 | Engineering | Hosting | Put AI Q&A online | P3 | S3-AI-002, owner decision | deferred | A hosted server-side endpoint with a spend cap and a per-visitor request limit; the production build calls it only when configured |
 
 ## Dependency Spine
 

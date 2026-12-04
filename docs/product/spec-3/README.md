@@ -2,11 +2,12 @@
 
 ## Status
 
-Every Spec 3 epic except the Report is implemented: Explorer, Dossier,
-Finder, Compare, Evolution, and Methodology run on normalized research data. The owner approved the 13 research records and the
+Spec 3 is complete: Explorer, Dossier, Finder, Compare, Evolution, and
+Methodology run on normalized research data. The owner approved the 13 research records and the
 Compare reasoning on 2026-12-01 (`S3-RES-002`, `US-022`), and
-Finder followed the same day (`US-023`). The Report is blocked on its missing
-source document.
+Finder followed the same day (`US-023`). The Report was closed on 2026-12-04
+because its source document is lost; a local AI trial (`US-024`) runs on the
+dev server.
 
 ## Source
 

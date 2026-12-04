@@ -235,3 +235,8 @@ skeuomorphism for "skeuomorph".
 13. Browser (US-023): add `/finder`, empty and with results, to the J1 route
     sweep, and extend J8 to 721-1280px so the search is checked where it
     shrinks to its icon, its contents included.
+14. Unit (US-024): `estimateCostUsd` for cached, cache-written, and
+    long-context requests; `answerQuestion` with a stubbed `fetch` for a valid
+    answer, a refusal, an incomplete answer, a 429 quota error, and an answer
+    citing an unknown id.
+15. Browser (US-024): the build has no `/ask` route (it renders Not Found).

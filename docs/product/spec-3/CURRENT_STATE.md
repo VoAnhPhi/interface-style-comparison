@@ -1,18 +1,19 @@
 # Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-12-01 (US-023 Finder)
+Implementation update: 2026-12-04 (US-024 local AI trial)
 
 ## Executive Status
 
-Every Spec 3 epic except the Report is implemented: Explorer, Dossier,
-Finder, Compare, Evolution, and Methodology run on normalized research data.
+Spec 3 is complete. Explorer, Dossier, Finder, Compare, Evolution, and
+Methodology run on normalized research data. The Report was closed on
+2026-12-04 because its source document is lost.
 The shared navigation links to each of them. All 13 style records completed a research pass
 with external sources, and the project owner approved them on 2026-12-01
 (`S3-RES-002`, `US-022`): each record is `published` / `approved`, while its
 sources and claims keep the research pass that checked them. The owner also
-approved the Compare reasoning (`CONTEXT_FOCUS`). The Report is blocked on its
-missing source document, and analytics is defined without tracking.
+approved the Compare reasoning (`CONTEXT_FOCUS`). Analytics is defined without
+tracking.
 
 US-023 (2026-12-01) built Finder (`S3-FND-002`): four steps about the product
 beside explained directions, with no scores and a Compare handoff. It also
@@ -49,9 +50,9 @@ chrome on Compare. Everything through `29bf9ba5` is on `origin/developer`.
 | Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, a criteria matrix whose reasons open per row (Why) or all at once, Visual DNA, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered; the word budget (420) needs an owner decision on counting specimen text |
 | Evolution | `/evolution` with 14 movements, 13 transitions, a relationship map, a taxonomy guide, and 19 sources; detail sits in disclosures that open on a deep link; the section bar shows at every width | Dark Futuristic has no dated movement yet |
 | Methodology | `/methodology` publishes the research contract with stable anchors; definitions open from summary rows and a deep link opens its definition; live dataset status panel | Several definitions are project-authored and need human review |
-| AI readiness | `src/domain/ai` holds a provider-agnostic contract: deterministic grounding with citation ids, prompt contract, and answer validation with no scores or winners; ADR 0011 (local) keeps the provider open | No UI, no proxy, no network by design |
+| AI | `src/domain/ai` holds the contract: deterministic grounding with citation ids, prompt contract, and answer validation with no scores or winners. A local trial (`US-024`) answers questions at `/ask` on the dev server only, through OpenAI `gpt-6-luna` with the key in `.env.local` | Not online: hosting, a spend cap, and a request limit are `S3-AI-003`, deferred |
 | Finder | `/finder?product=&platform=&usage=&priorities=&constraints=` with four steps and live results: three full directions, then rows, selected-surface directions, low fit, not recommended, and missing data; every direction has reasons, trade-offs, risks, and an alternative, and the first two or three open in Compare | None (the owner approved the added rules on 2026-12-01) |
-| Report | Not started | Blocked on the source report named in SPEC3 section 50 |
+| Report | Closed 2026-12-04 (`S3-RPT-001`): the source report named in SPEC3 section 50 is lost, and the research it was meant to feed is already in the 13 approved records | None |
 | Analytics | `ANALYTICS_EVENTS.md` defines events and privacy constraints | No tracking by design |
 
 ## Foundation Completion
@@ -174,7 +175,7 @@ The active Foundation story is `US-003`.
    the records. The dossier word budget needs an owner decision (see `US-021`).
 3. Done 2026-12-01: `S3-FND-002`, Finder (`US-023`). The owner approved the
    three rules added during implementation.
-4. `S3-RPT-001`: needs the source report.
+4. Closed 2026-12-04: `S3-RPT-001`, because the source report is lost.
 5. Closed 2026-11-28: the owner accepts the Font Awesome Pro kit under
    `vendor/`, the 51 Pro Light SVGs, and the editorial photos with an
    "Unknown" licence in the public repository; no action is planned.

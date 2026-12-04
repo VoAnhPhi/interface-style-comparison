@@ -14,7 +14,7 @@
 | S3.6 | Evolution system | Explain movements, causes, reactions, influences, and taxonomy over time | P2 | completed | S3.2, S3.3 |
 | S3.7 | Methodology | Public research workflow, source standards, limitations, and interpretation rules | P2 | completed | S3.1, S3.3 |
 | S3.8 | Finder | Explainable product-context recommendations | P3 | completed 2026-12-01 (`US-023`) | S3.4, S3.5, evaluation validation |
-| S3.9 | Full report | Deep research publication | P3 | blocked (source report missing) | normalized research pipeline |
+| S3.9 | Full report | Deep research publication | P3 | closed 2026-12-04 (source report lost) | normalized research pipeline |
 
 ## Epic F0: Foundation Closure
 
@@ -95,7 +95,7 @@
 /methodology
 ```
 
-`/report` remains registered as future scope until its phase is approved.
+`/report` will not be built: the Report was closed on 2026-12-04.
 
 ### Exit criteria
 
@@ -195,5 +195,7 @@ recommendation explains fit, trade-offs, risks, and alternatives
 
 ### Full report
 
-The report is a deep publication and research input. It is not required for the
-core Explore, Dossier, Compare, or Evolution flows.
+Closed on 2026-12-04: the owner reported the source report is lost. It was a
+deep publication and research input, not required for the core Explore,
+Dossier, Compare, or Evolution flows, and the research it was meant to feed is
+already in the 13 approved records.
