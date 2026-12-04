@@ -326,7 +326,7 @@
 	gap: 8px;
 	padding-bottom: 4px;
 	color: var(--cmp-ink-2);
-	font-size: 0.86rem;
+	font-size: 1rem;
 	line-height: 1.55;
 }
 
@@ -528,7 +528,7 @@
 	max-width: 70ch;
 	margin-top: 6px;
 	color: var(--cmp-ink-2);
-	font-size: 0.94rem;
+	font-size: 1rem;
 	line-height: 1.6;
 }
 
@@ -649,7 +649,7 @@
 .cmp-section-heading > p {
 	max-width: 54ch;
 	color: var(--cmp-ink-2);
-	font-size: 0.9rem;
+	font-size: 1rem;
 	line-height: 1.55;
 }
 
@@ -750,7 +750,7 @@
 
 .cmp-glance-summary {
 	color: var(--cmp-ink-2);
-	font-size: 0.92rem;
+	font-size: 1rem;
 	line-height: 1.6;
 }
 
@@ -1098,7 +1098,7 @@ a.cmp-pill:hover {
 	margin: 0;
 	padding-left: 18px;
 	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
+	font-size: 1rem;
 	line-height: 1.5;
 }
 
@@ -1308,7 +1308,7 @@ a.cmp-pill:hover {
 .cmp-reason-list dd {
 	margin: 2px 0 0;
 	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
+	font-size: 1rem;
 	line-height: 1.55;
 }
 
@@ -1428,7 +1428,7 @@ a.cmp-pill:hover {
 
 .cmp-statement p {
 	color: var(--text);
-	font-size: 0.92rem;
+	font-size: 1rem;
 	font-weight: 600;
 	line-height: 1.5;
 }
@@ -1518,7 +1518,7 @@ a.cmp-pill:hover {
 
 .cmp-tradeoffs p {
 	color: var(--text);
-	font-size: 0.9rem;
+	font-size: 1rem;
 	line-height: 1.55;
 }
 
