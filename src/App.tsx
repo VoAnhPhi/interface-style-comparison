@@ -14,6 +14,9 @@ const FinderPage = lazy(() => import("./components/finder/FinderPage"));
 const ComparePage = lazy(() => import("./components/compare/ComparePage"));
 const EvolutionPage = lazy(() => import("./components/evolution/EvolutionPage"));
 const MethodologyPage = lazy(() => import("./components/methodology/MethodologyPage"));
+// The local AI trial exists only on the dev server; the build folds this to null and drops the chunk.
+const AskPage = import.meta.env.DEV ? lazy(() => import("./components/ask/AskPage")) : null;
+const ASK_ROUTE = "/ask";
 
 function LazyRoute({ children, quiet = false }: { children: ReactNode; quiet?: boolean }) {
   const fallback = quiet
@@ -38,6 +41,7 @@ function App() {
         <Route path={APP_ROUTES.compare} element={<LazyRoute><ComparePage /></LazyRoute>} />
         <Route path={APP_ROUTES.evolution} element={<LazyRoute><EvolutionPage /></LazyRoute>} />
         <Route path={APP_ROUTES.methodology} element={<LazyRoute><MethodologyPage /></LazyRoute>} />
+        {AskPage ? <Route path={ASK_ROUTE} element={<LazyRoute><AskPage /></LazyRoute>} /> : null}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </RouteErrorBoundary>

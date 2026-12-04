@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { researchAiDevServer } from "./server/ai/devServer";
 import { configDefaults, defineConfig } from "vitest/config";
 
 function chunkFor(id: string): string | undefined {
@@ -19,7 +20,7 @@ function chunkFor(id: string): string | undefined {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), researchAiDevServer()],
   server: {
     watch: {
       // vendor/ holds the extracted Font Awesome kit (about 62,000 files); watching it

@@ -1,0 +1,223 @@
+/*
+ * /ask: the local AI trial (S3-AI-002, dev server only). Tokens, hero, cards,
+ * and buttons come from compare.css.
+ */
+
+.ask-page :is(p, h2, ul, dl, dd) {
+	margin: 0;
+}
+
+.ask-page ul {
+	padding: 0;
+	list-style: none;
+}
+
+.ask-form {
+	display: grid;
+	gap: 12px;
+}
+
+.ask-label {
+	color: var(--text);
+	font-size: 1rem;
+	font-weight: 760;
+}
+
+.ask-form textarea {
+	width: 100%;
+	min-height: 96px;
+	padding: 12px 14px;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	font-size: 1rem;
+	line-height: 1.5;
+	resize: vertical;
+}
+
+.ask-form textarea:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.ask-form-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.ask-counter,
+.ask-status,
+.ask-total {
+	color: var(--cmp-ink-2);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.ask-status:empty {
+	display: none;
+}
+
+.ask-actions {
+	display: flex;
+	gap: 8px;
+}
+
+.ask-form .cmp-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.55;
+}
+
+.ask-examples {
+	display: grid;
+	gap: 8px;
+	color: var(--cmp-ink-2);
+	font-size: 0.875rem;
+}
+
+.ask-examples ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.ask-example {
+	max-width: 100%;
+	min-height: 36px;
+	padding: 6px 12px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--text);
+	font: inherit;
+	font-size: 0.875rem;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.ask-example:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+	color: var(--accent);
+}
+
+.ask-example:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.ask-list {
+	display: grid;
+	gap: 16px;
+}
+
+.ask-entry {
+	display: grid;
+	gap: 14px;
+}
+
+.ask-question {
+	color: var(--text);
+	font-size: 1.05rem;
+	font-weight: 760;
+	line-height: 1.4;
+}
+
+.ask-answer {
+	display: grid;
+	gap: 14px;
+}
+
+.ask-part {
+	display: grid;
+	gap: 8px;
+}
+
+.ask-part > p,
+.ask-note {
+	color: var(--text);
+	font-size: 0.98rem;
+	line-height: 1.65;
+}
+
+.ask-citations {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.ask-citations li {
+	max-width: 100%;
+	padding: 3px 9px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: var(--surface-soft);
+	color: var(--cmp-ink-2);
+	font-size: 0.75rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.ask-citations a {
+	color: var(--accent);
+}
+
+.ask-styles {
+	color: var(--cmp-ink-2);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.ask-error {
+	display: grid;
+	gap: 6px;
+	color: var(--text);
+	font-size: 0.95rem;
+	line-height: 1.55;
+}
+
+.ask-error > p {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.ask-error > p .fa-icon {
+	flex: none;
+	margin-top: 4px;
+	color: var(--red);
+}
+
+.ask-error ul {
+	padding-left: 23px;
+	color: var(--cmp-ink-2);
+	font-size: 0.875rem;
+	list-style: disc;
+}
+
+.ask-usage {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line);
+	color: var(--cmp-ink-2);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+.ask-usage div {
+	display: flex;
+	gap: 6px;
+}
+
+.ask-usage dt {
+	font-weight: 700;
+}
+
+.ask-usage dt::after {
+	content: ":";
+}
