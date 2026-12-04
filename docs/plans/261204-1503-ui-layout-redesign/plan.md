@@ -67,7 +67,7 @@ Owner decisions (2026-12-04):
 |-------|------|--------|
 | 0 | [Quick wins and measurement baseline](./phase-00-quick-wins.md) | Completed 2026-12-04 (`91f3e142`..`aa5b1758`) |
 | 1 | [Content architecture and budgets](./phase-01-content-architecture.md) | Completed 2026-12-04 ([decisions](./content-architecture.md)) |
-| 2 | [Hallmark redesign set-up and direction](./phase-02-visual-direction.md) | Pending |
+| 2 | [Hallmark redesign set-up and direction](./phase-02-visual-direction.md) | Completed 2026-12-04 ([Hum, approved](./visual-direction.md)) |
 | 3 | [Tokens, chrome, specimen freeze, detail mechanism](./phase-03-design-system.md) | Pending |
 | 4 | [Dossier](./phase-04-dossier.md) | Pending |
 | 5 | [Evolution and Methodology](./phase-05-evolution-methodology.md) | Pending |
