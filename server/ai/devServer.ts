@@ -34,11 +34,62 @@ function readBody(req: IncomingMessage): Promise<string | null> {
   });
 }
 
+/** Every request is billed to the owner's key, so a stuck loop or a hostile page cannot run up a bill. */
+const MAX_REQUESTS_PER_MINUTE = 20;
+const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const recentRequests: number[] = [];
+
+/**
+ * This middleware runs before Vite's own host check and CORS handling, so it
+ * does its own. Any page the owner opens could otherwise POST here: a
+ * `text/plain` body needs no preflight, and DNS rebinding can point a foreign
+ * host name at 127.0.0.1.
+ */
+function rejectForeign(req: IncomingMessage): string | null {
+  const host = req.headers.host ?? "";
+  const hostname = host.replace(/:\d+$/, "");
+
+  if (!LOCAL_HOSTS.has(hostname)) return "This endpoint only answers on localhost.";
+
+  const origin = req.headers.origin;
+  if (origin !== undefined && origin !== `http://${host}`) return "Requests must come from the /ask page.";
+
+  // A JSON content type makes a cross-site browser request send a preflight,
+  // which this endpoint never approves.
+  if (!(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
+    return "Send the question as application/json.";
+  }
+
+  return null;
+}
+
+function overLimit(now: number): boolean {
+  while (recentRequests.length > 0 && now - recentRequests[0] > 60_000) recentRequests.shift();
+  if (recentRequests.length >= MAX_REQUESTS_PER_MINUTE) return true;
+  recentRequests.push(now);
+  return false;
+}
+
 async function handle(server: ViteDevServer, req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "POST") {
     res.statusCode = 405;
     res.setHeader("Allow", "POST");
     res.end();
+    return;
+  }
+
+  const foreign = rejectForeign(req);
+  if (foreign) {
+    send(res, 403, { ok: false, code: "invalid-request", message: foreign });
+    return;
+  }
+
+  if (overLimit(Date.now())) {
+    send(res, 429, {
+      ok: false,
+      code: "rate-limited",
+      message: `More than ${MAX_REQUESTS_PER_MINUTE} questions in a minute. Wait a moment.`,
+    });
     return;
   }
 
