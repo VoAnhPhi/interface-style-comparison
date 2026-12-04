@@ -43,6 +43,8 @@ docs/*
 !docs/design/**
 !docs/stories/
 !docs/stories/**
+!docs/plans/
+!docs/plans/**
 !docs/AGENT_SKILLS.md
 !docs/QUALITY_GATES.md
 scripts/

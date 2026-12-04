@@ -1,0 +1,52 @@
+# Phase 4: Dossier
+
+## Context links
+- Audit: 11.4 screens at 1440, 21.6 at 375, 27.1 at 320; 53 headings, 64
+  disclosures, 28 badge + chevron rows; text column 750px of 1430px.
+- Files: `src/components/workspace/ResearchWorkspace.tsx`, `useDossierFragment.ts`,
+  `src/components/dossiers/ResearchDossier.tsx`, `dossierSections.ts`,
+  `DossierSectionNav.tsx`, `sections/*`, `src/styles/dossier.css`,
+  `src/styles/workspace.css`, workspace rules in `src/App.css`,
+  `scripts/capture-style-thumbnails.mjs` (queries `.dossier-reference-intro`
+  and `.dossier-content`). <!-- Red Team: finding 4 -->
+- Unit suites: `ResearchWorkspace.test.tsx`, the dossier section tests.
+  E2E: `dossier-navigation`, `renderers`, `contrast`, `layout`.
+
+## Overview
+- Priority: P1. Effort: 26h. The heaviest page; the reading components are
+  built here, inside the page that needs them, and extracted to
+  `src/components/research/` only when phase 5 or 6 reuses them.
+  <!-- Red Team: finding 11 -->
+
+## Target structure (final order from phase 1)
+1. First screen: name, the glance sentences phase 1 approved, status, and the
+   live demo (moved in phase 0).
+2. Visual DNA: one level strip of 8 rows with word labels linking to their
+   definitions; reasons in the detail layer.
+3. Evaluation, risk first: flagged criteria show their approved sentence and
+   risk text on the page; the rest show their approved sentence; full text in
+   the detail layer and in the "read all" view.
+4. Product fit as a strip over the 10 types; `not-recommended` and `low` show
+   their risk text on the page. <!-- Red Team: finding 8 -->
+5. Related directions, specimens, patterns as one compact band.
+6. Sources in the detail layer (all, and per item), not a 2.5-screen list.
+7. Rails per phase 1; reading column 65-75 characters, figures wider.
+
+## Requirements
+- Renderer container width stays fixed when the panel opens (the panel overlays,
+  it does not narrow the column); renderer geometry in
+  `e2e/renderers.spec.ts` (318/522/616/682/1162) re-checked. <!-- Red Team: finding 4 -->
+- Deep links: `/styles/:slug`, existing `#section` anchors, and the detail key.
+- 0 rows of badge + chevron; frame depth 1 outside renderers and specimens.
+
+## Steps
+1. Build the level strip, detail content, and read-all view in the dossier.
+2. Restructure sections; keep anchors; keep the capture script working.
+3. Hallmark sweep with `--kept`; the sentence check (phase 9 script) on all 13.
+4. Measure all 13 dossiers at 1440 and 375 with `e2e/metrics/page-metrics.mjs`
+   against the baseline; owner review; commit.
+
+## Success criteria
+- Within the per-style budgets; clicks to read all reasons is 1.
+- Every research sentence present (sentence check); find-in-page finds panel text.
+- Named E2E and unit suites green.
