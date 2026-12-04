@@ -19,6 +19,12 @@
   <!-- Red Team: finding 11 -->
 
 ## Target structure (final order from phase 1)
+
+Owner decisions (phase 1): glance rule A; the decision-guide rail folds into
+the product-fit strip; the style list rail becomes a header switcher;
+drag-to-scroll is removed (`useTouchPointer` and `.is-drag-scrolling`).
+<!-- Updated: phase 1 gate -->
+
 1. First screen: name, the glance sentences phase 1 approved, status, and the
    live demo (moved in phase 0).
 2. Visual DNA: one level strip of 8 rows with word labels linking to their

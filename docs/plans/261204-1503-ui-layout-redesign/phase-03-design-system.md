@@ -43,10 +43,14 @@
      <!-- Red Team: findings 3, 15 -->
    - Back that closes the panel keeps the current scroll (a state flag the
      restorer honours), so reading on while it was open is not undone.
-   - Each host page's canonicaliser keeps and validates the key:
+   - The dossier's canonicaliser keeps and validates the key:
      `serializeExplorerFilters` in `src/domain/research/explorer.ts` (and the
-     hash, which today's rewrite drops), `parseCompareQuery`, and
-     `parseFinderQuery`. Their unit tests change on purpose.
+     hash, which today's rewrite drops). Its unit tests change on purpose.
+     Compare and Finder expand reasons inline (owner, 2026-12-04), so
+     `parseCompareQuery` and `parseFinderQuery` stay as they are.
+     Evolution and Methodology host the panel too: check whether they
+     rewrite the search before adding the key there.
+     <!-- Updated: phase 1 gate - only the dossier canonicaliser changes -->
      <!-- Red Team: finding 1 -->
    - `parseDetailParam` in `src/domain/research`: `kind` matched against a
      fixed tuple, `id` checked with `Object.hasOwn` or a `Set`, a length cap,
