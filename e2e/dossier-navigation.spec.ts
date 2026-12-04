@@ -116,24 +116,27 @@ test.describe("dossier navigation (J2)", () => {
           await expectMarkedSectionToMatchScroll(page);
         }
 
+        // The visual reference leads the page and Sources ends it (layout redesign phase 0).
         await page.keyboard.press("End");
         await expectMarkedSectionToMatchScroll(page);
-        await expect(sectionLink(page, "Examples")).toHaveAttribute("aria-current", "true");
+        await expect(sectionLink(page, "Sources")).toHaveAttribute("aria-current", "true");
 
         await page.keyboard.press("Home");
         await expectMarkedSectionToMatchScroll(page);
-        await expect(sectionLink(page, "Overview")).toHaveAttribute("aria-current", "true");
+        await expect(sectionLink(page, "Visual reference")).toHaveAttribute("aria-current", "true");
       });
     });
   }
 
   test.describe("where the page ends before the last section reaches the top", () => {
-    test.use({ viewport: { width: 1920, height: 1080 } });
+    // Sources has been the last section since the visual reference moved to the top
+    // (layout redesign phase 0). It is long, so only a tall viewport ends the page first.
+    test.use({ viewport: { width: 1920, height: 2400 } });
 
     // The nav keeps a clicked section until its scroll settles, however late the first scroll event arrives.
     test("the clicked last section stays marked", { tag: "@smoke" }, async ({ page }) => {
       await openRoute(page, "/styles/editorial-portfolio");
-      const last = sectionLink(page, "Examples");
+      const last = sectionLink(page, "Sources");
       await last.click();
       await waitForScrollToSettle(page);
 
@@ -144,8 +147,8 @@ test.describe("dossier navigation (J2)", () => {
       expect(position.scrollY, "the page scrolled to its end").toBeGreaterThanOrEqual(position.maxScroll - 1);
       const chromeBottom = await pinnedChromeBottom(page, PINNED_CHROME);
       expect(
-        await viewportTop(page, "#dossier-editorial-portfolio-examples"),
-        "precondition: the page ends before Examples can reach the reading line",
+        await viewportTop(page, "#normalized-editorial-portfolio-sources"),
+        "precondition: the page ends before Sources can reach the reading line",
       ).toBeGreaterThan(chromeBottom + 30);
 
       await expect(last, `marked after the jump: ${await markedSection(page)}`).toHaveAttribute("aria-current", "true");

@@ -160,14 +160,15 @@ export function ResearchDossier({ style }: { style: DesignStyle }) {
 
       <DossierSectionNav links={sectionLinks} />
 
-      {researchStyle ? <ResearchRecord researchStyle={researchStyle} style={style} /> : null}
-
+      {/* The live scene leads: readers who come to learn a style see it before the record about it. */}
       <div className="dossier-reference-intro" id={getReferenceSectionId(style.id, "reference")}>
         <h2>Visual reference</h2>
         <p>A local scene that demonstrates {style.name}; not a definition.</p>
       </div>
 
       <Renderer renderTab={renderTab} style={style} />
+
+      {researchStyle ? <ResearchRecord researchStyle={researchStyle} style={style} /> : null}
     </section>
   );
 }

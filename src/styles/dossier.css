@@ -19,6 +19,17 @@
 	--dossier-level-surface: #17332b;
 }
 
+/* The panel's gradient is lightest at its end, where the research record now sits
+   (the visual reference leads since the layout redesign's phase 0): stronger
+   secondary and link text keep that part at 4.5:1. */
+.dossier-style-glassmorphism .normalized-dossier {
+	--dossier-muted: rgba(242, 246, 243, 0.8);
+	--dossier-accent-text: #f0d4a8;
+	/* Resolved on the panel and inherited as values, so they are set here too. */
+	--dossier-level-muted: rgba(242, 246, 243, 0.8);
+	--dossier-level-accent: #f0d4a8;
+}
+
 /* The shared badges, meters, and Expand all read the page tokens; here they follow the dossier's. */
 .dossier-panel :is(.cmp-level, .cmp-dna-value, .disclosure-expand-all, .dossier-pill, .dossier-chip) {
 	--text: var(--dossier-level-text);

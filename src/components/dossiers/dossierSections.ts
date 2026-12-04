@@ -105,14 +105,15 @@ export function getReferenceSectionId(styleId: string, id: DossierTab | "referen
 
 export type SectionLink = { id: string; label: string };
 
+/** In page order: the visual reference leads, the research record follows. */
 export function getSectionLinks(styleId: string, hasResearch: boolean): SectionLink[] {
   return [
-    ...(hasResearch
-      ? RESEARCH_SECTIONS.map(({ key, label }) => ({ id: getResearchSectionId(styleId, key), label }))
-      : []),
     { id: getReferenceSectionId(styleId, "reference"), label: "Visual reference" },
     ...REFERENCE_SECTIONS.flatMap(({ id, navLabel }) =>
       navLabel ? [{ id: getReferenceSectionId(styleId, id), label: navLabel }] : [],
     ),
+    ...(hasResearch
+      ? RESEARCH_SECTIONS.map(({ key, label }) => ({ id: getResearchSectionId(styleId, key), label }))
+      : []),
   ];
 }
