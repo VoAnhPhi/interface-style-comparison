@@ -56,8 +56,10 @@ typed by the owner on 2026-12-04.
 | Grain and torn edges on every sheet | Grain on the product chrome only; torn edges on at most the page bands; never on renderers or specimens | Principle 7: the 13 styles are the subject and keep their own look |
 | Hallmark's landing rules on every page | Landing and Styles are pages; dossier, Evolution, Methodology are long reading pages under `copy: verbatim`; Finder and Compare are app screens (theme lends palette, faces, radius only) | Hallmark `flow.md` App screens; owner decision to keep every sentence |
 
-Body text: Chillax 500 at 18px, line height 1.6, as the theme intends; if long
-passages read as tiring at the phase 3 check, propose a second body face.
+Body text: decided at the phase 3 check (owner, 2026-12-04): Chillax stays for
+heads, labels, and the chrome; long reading text is DM Sans (already bundled),
+`--font-body`, because Chillax at 18px set about 20% fewer words a line and read
+as tiring over several paragraphs.
 
 Risk the owner accepted: Hum's cut-paper softness sits near Claymorphism, one of
 the 13 styles. Mitigation: no inflated or clay shadows, no pastel 3D forms, flat
@@ -92,8 +94,9 @@ different from the chrome.
 ## Files row (approved 2026-12-04)
 
 Create:
-- `src/styles/tokens.css`: Hum tokens with the owner's radii, scoped to migrated
-  pages (`[data-shell="v2"]`) until phase 9
+- `src/styles/tokens.css`: Hum tokens with the owner's radii. Planned under
+  `[data-shell="v2"]`; placed on `:root` in phase 3 because the shared header
+  reads them on every page and no name collides with an old token
 - `src/assets/fonts/chillax/` (woff2) and its `@font-face` in `src/styles/fonts.css`
 - `src/components/research/LevelStrip.tsx`, `DetailPanel.tsx`, and
   `src/domain/research/detailParam.ts` (built inside the dossier first, phase 4)

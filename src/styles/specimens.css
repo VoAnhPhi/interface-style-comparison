@@ -18,20 +18,21 @@
  */
 
 /* ------------------------------------------------------------------ */
-/* Baseline tokens: the app's own neutral tokens (App.css :root), used  */
-/* as-is by any style id without a dedicated treatment.                */
+/* Baseline tokens: literal values, frozen on 2026-12-04 from the app's */
+/* :root tokens of the time, so a redesign of the product's look never  */
+/* repaints a specimen. Used by any style id without its own treatment.  */
 /* ------------------------------------------------------------------ */
 
 .dash-specimen {
   --ds-font: var(--font-inter);
   --ds-display: var(--font-inter);
   --ds-mono: var(--font-ibm-mono);
-  --ds-ink: var(--text, #101828);
-  --ds-muted: var(--muted, #64748b);
-  --ds-focus: var(--accent, #255fe8);
-  --ds-frame-bg: var(--bg, #f7f9fc);
-  --ds-frame-border: 1px solid var(--line, #dbe2ec);
-  --ds-frame-radius: var(--radius, 8px);
+  --ds-ink: #101828;
+  --ds-muted: #5b6b82;
+  --ds-focus: #255fe8;
+  --ds-frame-bg: #f7f9fc;
+  --ds-frame-border: 1px solid #dbe2ec;
+  --ds-frame-radius: 8px;
   --ds-frame-shadow: none;
   --ds-pad: clamp(14px, 5cqi, 24px);
   --ds-gap: clamp(16px, 4.5cqi, 22px);
@@ -55,9 +56,9 @@
   --ds-section-case: none;
   --ds-section-ink: var(--ds-ink);
   --ds-kpi-gap: 12px;
-  --ds-kpi-bg: var(--surface, #ffffff);
-  --ds-kpi-border: 1px solid var(--line, #dbe2ec);
-  --ds-kpi-radius: var(--radius, 8px);
+  --ds-kpi-bg: #ffffff;
+  --ds-kpi-border: 1px solid #dbe2ec;
+  --ds-kpi-radius: 8px;
   --ds-kpi-shadow: none;
   --ds-kpi-pad: 12px 14px;
   --ds-kpi-ink: var(--ds-ink);
@@ -67,32 +68,32 @@
   --ds-value-weight: 700;
   --ds-value-tracking: -0.02em;
   --ds-control-height: 40px;
-  --ds-control-bg: var(--surface, #ffffff);
+  --ds-control-bg: #ffffff;
   --ds-control-ink: var(--ds-ink);
   --ds-control-border: 1px solid #7c8798;
-  --ds-control-radius: var(--radius, 8px);
+  --ds-control-radius: 8px;
   --ds-control-shadow: none;
   --ds-button-radius: var(--ds-control-radius);
   --ds-button-weight: 650;
   --ds-button-tracking: 0;
   --ds-button-case: none;
-  --ds-primary-bg: var(--accent, #255fe8);
+  --ds-primary-bg: #255fe8;
   --ds-primary-ink: #ffffff;
   --ds-primary-border: 1px solid transparent;
   --ds-primary-shadow: none;
-  --ds-secondary-bg: var(--surface, #ffffff);
+  --ds-secondary-bg: #ffffff;
   --ds-secondary-ink: var(--ds-ink);
   --ds-secondary-border: var(--ds-control-border);
   --ds-secondary-shadow: none;
-  --ds-panel-bg: var(--surface, #ffffff);
-  --ds-panel-border: 1px solid var(--line, #dbe2ec);
-  --ds-panel-radius: var(--radius, 8px);
+  --ds-panel-bg: #ffffff;
+  --ds-panel-border: 1px solid #dbe2ec;
+  --ds-panel-radius: 8px;
   --ds-panel-shadow: none;
   --ds-panel-pad: 0;
   --ds-head-bg: transparent;
   --ds-head-ink: var(--ds-label-ink);
-  --ds-row-line: 1px solid var(--line-soft, #e8edf5);
-  --ds-row-hover: var(--bg, #f7f9fc);
+  --ds-row-line: 1px solid #e8edf5;
+  --ds-row-hover: #f7f9fc;
   --ds-cell-pad-y: 11px;
   --ds-cell-pad-x: 12px;
   --ds-stack-pad: 12px 14px;

@@ -61,6 +61,21 @@
    Escape, focus return), written here because phases 4-7 depend on it.
    <!-- Red Team: finding 14 -->
 
+## Result (2026-12-04, approved by the owner; detail mechanism moved to phase 4 with the owner's agreement)
+
+| Step | Outcome | Evidence |
+| --- | --- | --- |
+| 1 Specimen freeze | 18 product-token reads in `specimens.css` replaced by literals | Computed styles of 3,081 nodes in 26 specimens (Compare and 13 dossiers): 0 differences |
+| 2 Tokens | `src/styles/tokens.css` on `:root`, not under `[data-shell="v2"]`: the shared header reads them on every page, and no name collides with an old token, so unmigrated pages cannot pick them up. Chillax 500/600 self-hosted. Adds `--grain` | Build vs build, HEAD against the working tree: 0 differences in 18 computed properties on every element outside the header, 10 routes at 1440 and 375; header 64px and 99px as before |
+| 3 Chrome | Header, nav, skip link, search box, filter count, route error panel on Hum tokens. Chosen tab is ink with paper type; at 440px and below an ink underline (4-5px either side of a Chillax label left no room for a filled tab). Hallmark stamp at the top of `site.css` | Header sweep, 8 routes x 21 widths 320-1920: one nav row, no label wrap, no overflow, no overlap. `e2e/layout.spec.ts` and `e2e/contrast.spec.ts`: 68 passed in Chromium, Firefox, WebKit |
+| 4 Reduced motion | Already one global rule (`base.css`); panel motion moves with step 5 | - |
+| 5 Detail mechanism | Moved to phase 4 step 0 | Its first trigger (the Visual DNA rows) is built in phase 4; building it here would need a sample trigger (finding 11) or change the dossier before its gate |
+| 6 Detail-panel E2E | Moved with step 5 | Same reason |
+
+Hallmark sweep (`sloplint src --genre playful --render --kept`, 9 recorded routes): links 324/324, handlers 92/92, headings 198/198, figures 54/54; fields 49/51, the two are `#_r_2_-date-range`, a `useId` id still present on the page. Gate 26a (skip-link ring) 3 FAIL before, 0 now. Left on the record: header `padding-block: 10px` and nav link padding at 721-860px stay off the 4px scale because they fix the 64px and 99px header heights that the sticky offsets read; `fonts.css` carries 11 families because the renderers use them; the shared `kbd` and overlay literals in `App.css` move with the search overlay (phase 7).
+
+Body face: Chillax 500 at 18px reads clean in a short passage but wide (about 20% fewer words per line than DM Sans at the same size). Owner decision 2026-12-04: Chillax for heads, labels and chrome, DM Sans (already bundled) for long reading text (`--font-body`). Captures: `~/Pictures/Claude/interface-style-comparison/phase3-chrome/10-*`, `11-*`.
+
 ## Success criteria
 - Specimen computed styles unchanged for all 13 styles.
 - Unmigrated pages render as before (screenshot diff at 1440 and 375).

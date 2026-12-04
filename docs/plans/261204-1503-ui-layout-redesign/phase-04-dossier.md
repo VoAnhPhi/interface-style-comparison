@@ -46,6 +46,13 @@ drag-to-scroll is removed (`useTouchPointer` and `.is-drag-scrolling`).
 - 0 rows of badge + chevron; frame depth 1 outside renderers and specimens.
 
 ## Steps
+0. The detail mechanism from phase 3 step 5, with its first consumer (Visual DNA):
+   `parseDetailParam`, the one `<dialog>` panel, the Explorer canonicaliser
+   keeping the key, the hash and the history state, the scroll restorer keeping
+   the position when Back only removes the key, and the approved
+   `e2e/detail-panel.spec.ts` (open, switch, Back, Close on a direct visit,
+   Escape, focus return; Chromium, Firefox, WebKit, 812x375). Moved from phase 3
+   on 2026-12-04. <!-- Red Team: findings 1, 3, 11, 14, 15 -->
 1. Build the level strip, detail content, and read-all view in the dossier.
 2. Restructure sections; keep anchors; keep the capture script working.
 3. Hallmark sweep with `--kept`; the sentence check (phase 9 script) on all 13.
