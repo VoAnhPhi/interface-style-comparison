@@ -46,6 +46,11 @@
 4. Measure all 13 dossiers at 1440 and 375 with `e2e/metrics/page-metrics.mjs`
    against the baseline; owner review; commit.
 
+## Test to revisit
+- `e2e/dossier-navigation.spec.ts` "the clicked last section stays marked" uses
+  Sources at 1920x2400 since phase 0. When Sources moves into the detail layer,
+  re-pick the last section and a viewport where the page ends first.
+
 ## Success criteria
 - Within the per-style budgets; clicks to read all reasons is 1.
 - Every research sentence present (sentence check); find-in-page finds panel text.

@@ -64,7 +64,9 @@
 8. Owner decisions to record: dot plot for Compare and the dossier summary
    (yes or no, so phase 6 builds one visual); reading mode (what it changes
    once rails are gone, or drop it); drag-to-scroll on the style list (keep or
-   drop). <!-- Red Team: finding 13 -->
+   drop). Measured in phase 0: a 300px mouse drag on the dossier style
+   list scrolls it 15px, before and after the halo removal (likely a
+   pre-existing defect; fix it if kept). <!-- Red Team: finding 13 -->
 9. Write `content-architecture.md`; owner review; commit.
 
 ## Success criteria
