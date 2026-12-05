@@ -27,23 +27,6 @@
 	font-family: var(--font-body);
 }
 
-/* Everything that is product surface reads the Hum tokens through the page tokens the shared parts use. */
-.style-switcher,
-.dossier-header,
-.dossier-glance,
-.dossier-tabs,
-.normalized-dossier,
-.detail-panel {
-	--text: var(--color-ink);
-	--muted: var(--color-muted);
-	--soft: var(--color-muted);
-	--surface: var(--color-card);
-	--surface-soft: var(--color-paper-2);
-	--line: var(--color-rule);
-	--line-soft: var(--color-rule);
-	--accent: var(--color-accent-2);
-}
-
 /* Links in the product surface: blue, underlined, the focus ring two pixels out. */
 .normalized-method-link,
 .normalized-related-cta,
@@ -473,6 +456,20 @@
 /* Stage: the style's own ground around its scene. Its content box is the `dossier` container. */
 
 .dossier-stage {
+	/* The page tokens as they were before the redesign: the scene and its reference sections read them. */
+	--bg: #f7f9fc;
+	--surface: #ffffff;
+	--surface-soft: #f3f6fb;
+	--surface-tint: #eef4ff;
+	--line: #dbe2ec;
+	--line-soft: #e8edf5;
+	--text: #101828;
+	--muted: #5b6b82;
+	--soft: #94a3b8;
+	--accent: #255fe8;
+	--accent-soft: #e8f0ff;
+	--radius: 8px;
+	--shadow: 0 16px 50px rgba(15, 23, 42, 0.07);
 	container: dossier / inline-size;
 	max-width: calc(var(--stage-max) + 2 * var(--stage-pad));
 	margin-top: var(--space-xl);

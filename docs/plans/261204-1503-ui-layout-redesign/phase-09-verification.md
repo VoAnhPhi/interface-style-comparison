@@ -49,6 +49,28 @@
   1 run in about 420 test runs; not reproduced in 6 later runs including `--repeat-each=3`.
   Watch for it in the full suite with the failing test's name kept.
 
+## Result (2026-12-05)
+
+- Old tokens: `:root` now maps the page token names (`--bg`, `--text`, `--line`, ...)
+  onto Hum; the per-page copies in Compare, Evolution, Methodology, the dossier, the
+  gallery, and the search palette are gone, except the two `--accent-soft` overrides kept
+  for contrast. `.dossier-stage` keeps the pre-redesign values, so the renderers and
+  their reference sections never change. The status hues (`--green`, `--yellow`,
+  `--orange`, `--red`) stay. Proof: HEAD and the refactor compared element by element on
+  22 routes at 1440 and 375; the only differences are inherited ink on wrapper elements
+  and the Hum gallery; specimens 0 differences.
+- Sentence check: `e2e/metrics/sentence-check.mjs` (new): 3,141 strings, 0 missing on
+  the build and on `446d2270` (`reports/sentence-check.json`).
+- Full matrix: `reports/phase-09.json` at 1440, 1024, 768, 375, 320.
+- Gates: typecheck, lint clean; npm test 362; `npx playwright test` 248 passed, 10 skipped
+  (existing skips); the earlier unidentified failure did not recur.
+- Build output: no dev-only names; largest chunk 231 kB.
+- Documentation: `docs/stories/US-025-layout-redesign.md`; CURRENT_STATE, TASKS, ROADMAP,
+  PROPOSED_TESTS (16-19), the story index; US-019 and US-021 open items closed by the
+  phase 1 decisions; Harness story US-025 (verify `npm test`: pass) and trace.
+- Not done: the 812x375 viewport in the metrics matrix (the script takes widths only);
+  long-text and empty states were covered in earlier phases' scripts, not re-measured.
+
 ## Success criteria
 - Every page within its budgets at 1440 and 375, or the gap named and accepted.
 - All gates green; owner approves merging `feat/layout-redesign` into

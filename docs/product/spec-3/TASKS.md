@@ -37,6 +37,7 @@ US-021 extended criteria research (S3-RES-003): completed 2026-11-28, approved 2
 US-022 research approval (S3-RES-002): completed 2026-12-01
 US-023 Finder (S3-FND-002): completed 2026-12-01
 US-024 local AI trial (S3-AI-002): completed 2026-12-04, OpenAI gpt-6-luna
+US-025 layout redesign: implemented 2026-12-05 on feat/layout-redesign; merge into developer waits for the owner
 Next task: none; S3-AI-003 (AI online) waits for an owner decision
 ```
 

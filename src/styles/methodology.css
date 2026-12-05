@@ -9,19 +9,6 @@
 	--methodology-measure: 40rem;
 	--methodology-muted: var(--color-muted);
 	--methodology-card-radius: var(--radius-card);
-	/* The page tokens the shared parts and this stylesheet read, set to Hum. */
-	--bg: var(--color-paper);
-	--surface: var(--color-card);
-	--surface-soft: var(--color-paper-2);
-	--text: var(--color-ink);
-	--muted: var(--color-muted);
-	--soft: var(--color-muted);
-	--line: var(--color-rule);
-	--line-soft: var(--color-rule);
-	--accent: var(--color-accent-2);
-	--accent-soft: var(--color-sugar);
-	--radius: var(--radius-input);
-	--shadow: var(--shadow-card);
 	background: var(--grain), var(--color-paper);
 	font-family: var(--font-body);
 }

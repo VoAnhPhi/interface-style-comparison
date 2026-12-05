@@ -3,7 +3,8 @@
 Stories are work packets. They turn product intent into bounded implementation
 and validation work.
 
-No story packets are active yet.
+Story packets live in this folder (`US-001` to `US-025`); the latest is
+`US-025-layout-redesign.md`.
 
 ## Normal Story
 

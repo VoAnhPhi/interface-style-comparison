@@ -240,3 +240,11 @@ skeuomorphism for "skeuomorph".
     answer, a refusal, an incomplete answer, a 429 quota error, and an answer
     citing an unknown id.
 15. Browser (US-024): the build has no `/ask` route (it renders Not Found).
+16. Browser (US-025): each page's screens at 1440 and 375 stay within its
+    budget in `content-architecture.md` (from `e2e/metrics/page-metrics.mjs`).
+17. Browser (US-025): frame depth 1 and reading text of 16px or more outside
+    renderers and specimens, on every route.
+18. CI (US-025): `e2e/metrics/sentence-check.mjs` against the build, failing
+    when a research string leaves its page.
+19. Browser (US-025): with reduced motion, the detail panel and the reference
+    tabs open without transitions.

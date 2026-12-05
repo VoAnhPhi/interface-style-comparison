@@ -1,0 +1,66 @@
+{
+  "base": "http://127.0.0.1:4202",
+  "measuredAt": "2026-12-05T15:24:44.877Z",
+  "pages": {
+    "/styles/modern-saas": {
+      "strings": 214,
+      "missing": []
+    },
+    "/styles/minimal-clean": {
+      "strings": 181,
+      "missing": []
+    },
+    "/styles/enterprise-admin": {
+      "strings": 208,
+      "missing": []
+    },
+    "/styles/editorial-portfolio": {
+      "strings": 205,
+      "missing": []
+    },
+    "/styles/glassmorphism": {
+      "strings": 194,
+      "missing": []
+    },
+    "/styles/neo-brutalism": {
+      "strings": 200,
+      "missing": []
+    },
+    "/styles/material-fluent": {
+      "strings": 230,
+      "missing": []
+    },
+    "/styles/neumorphism": {
+      "strings": 175,
+      "missing": []
+    },
+    "/styles/flat-design": {
+      "strings": 180,
+      "missing": []
+    },
+    "/styles/skeuomorphism": {
+      "strings": 187,
+      "missing": []
+    },
+    "/styles/claymorphism": {
+      "strings": 207,
+      "missing": []
+    },
+    "/styles/dark-futuristic": {
+      "strings": 225,
+      "missing": []
+    },
+    "/styles/web20-gloss": {
+      "strings": 204,
+      "missing": []
+    },
+    "/evolution": {
+      "strings": 288,
+      "missing": []
+    },
+    "/methodology": {
+      "strings": 243,
+      "missing": []
+    }
+  }
+}

@@ -1,23 +1,29 @@
 /* Global tokens, resets, and focus styles shared by every route. */
 :root {
 	--font-sans: var(--font-inter);
-	--bg: #f7f9fc;
-	--surface: #ffffff;
-	--surface-soft: #f3f6fb;
-	--surface-tint: #eef4ff;
-	--line: #dbe2ec;
-	--line-soft: #e8edf5;
-	--text: #101828;
-	--muted: #5b6b82;
-	--soft: #94a3b8;
-	--accent: #255fe8;
-	--accent-soft: #e8f0ff;
+	/*
+	 * The names every page stylesheet reads, set to the Hum tokens (tokens.css).
+	 * The style stage (.dossier-stage, dossier.css) keeps their pre-redesign
+	 * values, so the renderers and their reference sections never change.
+	 */
+	--bg: var(--color-paper);
+	--surface: var(--color-card);
+	--surface-soft: var(--color-paper-2);
+	--surface-tint: var(--color-paper-2);
+	--line: var(--color-rule);
+	--line-soft: var(--color-rule);
+	--text: var(--color-ink);
+	--muted: var(--color-muted);
+	--soft: var(--color-muted);
+	--accent: var(--color-accent-2);
+	--accent-soft: var(--color-sugar);
+	--radius: var(--radius-input);
+	--shadow: var(--shadow-card);
+	/* Status hues (positive, warning, caution, danger), not theme colours. */
 	--green: #15935b;
 	--yellow: #e4ad00;
 	--orange: #f97316;
 	--red: #dc2626;
-	--radius: 8px;
-	--shadow: 0 16px 50px rgba(15, 23, 42, 0.07);
 	/* One content frame for every route: the header, page content, and footer start at the same edge. */
 	--site-gutter: clamp(16px, 4vw, 40px);
 	--site-content-max: 1360px;

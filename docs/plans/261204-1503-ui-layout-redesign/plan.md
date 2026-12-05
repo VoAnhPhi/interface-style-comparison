@@ -74,7 +74,7 @@ Owner decisions (2026-12-04):
 | 6 | [Compare and Finder](./phase-06-compare-finder.md) | Completed 2026-12-05 (owner approved; budgets raised to Compare 5/15, Finder 3.5/9) |
 | 7 | [Landing, Styles, Not Found, Ask](./phase-07-entry-pages.md) | Completed 2026-12-05 (owner approved) |
 | 8 | [Stretch](./phase-08-stretch.md) | Closed 2026-12-05 (owner: no item built) |
-| 9 | [Verification, tests, and documentation](./phase-09-verification.md) | Pending |
+| 9 | [Verification, tests, and documentation](./phase-09-verification.md) | Completed 2026-12-05 (merge into `developer` waits for the owner) |
 
 Order: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Effort: 6 + 12 + 8 + 16 + 26 +
 18 + 18 + 10 + 12 + 14 = 140h.

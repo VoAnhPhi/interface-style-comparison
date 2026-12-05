@@ -5,19 +5,6 @@
 /* Hallmark · dismissed 48 · the relationship families keep their validated categorical colours (3:1 as thin lines), a data palette, not theme colours */
 
 .evo-page {
-	/* The page tokens this stylesheet and the shared parts read, set to Hum. */
-	--bg: var(--color-paper);
-	--surface: var(--color-card);
-	--surface-soft: var(--color-paper-2);
-	--surface-tint: var(--color-paper-2);
-	--text: var(--color-ink);
-	--muted: var(--color-muted);
-	--soft: var(--color-muted);
-	--line: var(--color-rule);
-	--line-soft: var(--color-rule);
-	--accent: var(--color-accent-2);
-	--accent-soft: var(--color-sugar);
-	--shadow: var(--shadow-card);
 	/* The detail panel opens below the header and the section bar. */
 	--detail-panel-top: calc(var(--evo-header-height) + var(--evo-section-nav-height) + var(--space-sm));
 	background: var(--grain), var(--color-paper);

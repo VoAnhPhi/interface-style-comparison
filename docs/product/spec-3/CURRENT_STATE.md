@@ -1,7 +1,7 @@
 # Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-12-04 (US-024 local AI trial)
+Implementation update: 2026-12-05 (US-025 layout redesign, on `feat/layout-redesign`)
 
 ## Executive Status
 
@@ -14,6 +14,15 @@ with external sources, and the project owner approved them on 2026-12-01
 sources and claims keep the research pass that checked them. The owner also
 approved the Compare reasoning (`CONTEXT_FOCUS`). Analytics is defined without
 tracking.
+
+US-025 (2026-12-05, on `feat/layout-redesign`, not yet merged) redesigned the
+layout of every route so pages carry the same research with less text on
+screen: the Hum look (Chillax heads, DM Sans reading text, grained paper), a
+URL-driven detail panel (`?detail=<kind>:<id>`) for every reason, condition,
+evidence, and source on the dossier and Evolution, level strips with flagged
+risks on the page, Methodology terms in columns, and one matrix for Compare's
+criteria and Visual DNA. Every research sentence stays in the page; budgets
+and evidence are in `docs/stories/US-025-layout-redesign.md`.
 
 US-023 (2026-12-01) built Finder (`S3-FND-002`): four steps about the product
 beside explained directions, with no scores and a Compare handoff. It also
@@ -43,13 +52,13 @@ chrome on Compare. Everything through `29bf9ba5` is on `origin/developer`.
 
 | Area | Current state | Remaining gap |
 | --- | --- | --- |
-| Landing | `/` is a style gallery: a full-bleed Claymorphism hero with one CTA, a scroll-snap strip of all 13 styles linking to `/styles/:slug` (Previous and Next, no native scrollbar), and a facts row linking to Compare, Evolution, and Methodology; no GSAP | None (the owner accepted the image licences as they stand on 2026-11-28) |
+| Landing | `/` (Hum since US-025) is a style gallery: a full-bleed Claymorphism hero with one CTA, a scroll-snap strip of all 13 styles linking to `/styles/:slug` (Previous and Next, no native scrollbar), and a facts row linking to Compare, Evolution, and Methodology; no GSAP | None (the owner accepted the image licences as they stand on 2026-11-28) |
 | Explorer | `/styles` is a filterable gallery of style cards (no dossier until a style is chosen); each card image is a capture of the style's own renderer from `scripts/capture-style-thumbnails.mjs`; URL-backed search and facet filters in a command palette; catalog and gallery links keep the Explorer query string | Sorting stays future scope (SPEC3 section 22) |
-| Dossier | `/styles/:slug` shows nine normalized sections summary-first (Evaluation holds ten criteria: six core, four extended): level rows and short summaries stay visible, reasons and evidence open in disclosures; a sticky section navigation (12 links; with a mouse, Previous and Next show while links remain past an edge), cross-links to Compare, Evolution, and Methodology, and a live dashboard specimen | The visible word budget needs an owner decision (`US-021`) |
-| Decision guide | Reads normalized product fit and relationships; links to context-specific comparisons | None |
-| Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, a criteria matrix whose reasons open per row (Why) or all at once, Visual DNA, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered; the word budget (420) needs an owner decision on counting specimen text |
-| Evolution | `/evolution` with 14 movements, 13 transitions, a relationship map, a taxonomy guide, and 19 sources; detail sits in disclosures that open on a deep link; the section bar shows at every width | Dark Futuristic has no dated movement yet |
-| Methodology | `/methodology` publishes the research contract with stable anchors; definitions open from summary rows and a deep link opens its definition; live dataset status panel | Several definitions are project-authored and need human review |
+| Dossier | `/styles/:slug` (US-025): a header style switcher, the live scene on a stage that keeps the style's tokens, its reference sections as tabs, then nine normalized sections in two reading columns: Visual DNA, Evaluation (ten criteria), and Product fit as level strips with flagged risks on the page; every reason, condition, evidence, relationship, and source opens in the detail panel (`?detail=`) or a read-all view that find-in-page and print reach; a sticky section navigation and a live dashboard specimen | 7 of 13 dossiers are 6.1-7.2 screens at 1440 against a budget of 6 (accepted by the owner) |
+| Decision guide | Folded into the dossier's Product fit strip (US-025); its Compare links live in each fit's detail and in Related directions | None |
+| Comparison | `/compare?styles=...&context=...` with canonical URL normalization, 2-3 selection, context focus, a criteria matrix and a Visual DNA matrix whose reasons open per row (Why) or all at once, same-context dashboard specimens, and conditional guidance with no winner | Additional canonical scenarios (landing, navigation, pricing, content card) are reserved but not rendered |
+| Evolution | `/evolution` with 14 movements (the period chart is the timeline), 13 transitions, a relationship map, a taxonomy table, and 19 sources; movement and transition stories and source notes open in the detail panel; every anchor still lands | Dark Futuristic has no dated movement yet |
+| Methodology | `/methodology` publishes the research contract with stable anchors; terms in columns beside their section, each definition one disclosure that a deep link opens; the dataset status is one sentence with the full breakdown one press away | Several definitions are project-authored and need human review |
 | AI | `src/domain/ai` holds the contract: deterministic grounding with citation ids, prompt contract, and answer validation with no scores or winners. A local trial (`US-024`) answers questions at `/ask` on the dev server only, through OpenAI `gpt-6-luna` with the key in `.env.local` | Not online: hosting, a spend cap, and a request limit are `S3-AI-003`, deferred |
 | Finder | `/finder?product=&platform=&usage=&priorities=&constraints=` with four steps and live results: three full directions, then rows, selected-surface directions, low fit, not recommended, and missing data; every direction has reasons, trade-offs, risks, and an alternative, and the first two or three open in Compare | None (the owner approved the added rules on 2026-12-01) |
 | Report | Closed 2026-12-04 (`S3-RPT-001`): the source report named in SPEC3 section 50 is lost, and the research it was meant to feed is already in the 13 approved records | None |
@@ -172,15 +181,16 @@ The active Foundation story is `US-003`.
    review.
 2. Done 2026-11-28: `S3-RES-003` researched the four extended criteria for
    all 13 styles (`US-021`); approved with
-   the records. The dossier word budget needs an owner decision (see `US-021`).
+   the records. The dossier word budget was settled by glance rule A in
+   US-025 (owner, 2026-12-04).
 3. Done 2026-12-01: `S3-FND-002`, Finder (`US-023`). The owner approved the
    three rules added during implementation.
 4. Closed 2026-12-04: `S3-RPT-001`, because the source report is lost.
 5. Closed 2026-11-28: the owner accepts the Font Awesome Pro kit under
    `vendor/`, the 51 Pro Light SVGs, and the editorial photos with an
    "Unknown" licence in the public repository; no action is planned.
-6. US-019: the owner approved the twelve agent defaults on 2026-11-28. Still
-   open: the Compare word budget (exclude about 185 words of specimen text,
-   or raise the target to about 560).
+6. US-019: the owner approved the twelve agent defaults on 2026-11-28. The
+   Compare word budget was settled in US-025: specimen text is excluded
+   (owner, 2026-12-04).
 7. Proposed tests in `PROPOSED_TESTS.md`: the owner deferred 1-8 on
    2026-11-28; the Finder tests 9-13 are new.

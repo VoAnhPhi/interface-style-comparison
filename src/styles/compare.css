@@ -10,21 +10,8 @@
 /* Hallmark · dismissed 40 on .cmp-toggle-box · the hidden check mark of an unchosen toggle, painted in the box colour on purpose */
 
 .cmp-page {
-	/* The page tokens this stylesheet and the shared parts read, set to Hum. */
-	--bg: var(--color-paper);
-	--surface: var(--color-card);
-	--surface-soft: var(--color-paper-2);
-	--surface-tint: var(--color-paper-2);
-	--text: var(--color-ink);
-	--muted: var(--color-muted);
-	--soft: var(--color-muted);
-	--line: var(--color-rule);
-	--line-soft: var(--color-rule);
-	--accent: var(--color-accent-2);
 	/* Blue text sits on this tint (Focus tags, an open Why): the sugar paper gave 4.25:1, this gives 4.5 or more. */
 	--accent-soft: var(--color-paper-2);
-	--radius: var(--radius-input);
-	--shadow: var(--shadow-card);
 	background: var(--grain), var(--color-paper);
 	font-family: var(--font-body);
 	--cmp-gutter: var(--site-gutter);

@@ -102,20 +102,10 @@
 	font-weight: 600;
 }
 
-/* The search palette and the gallery read the Hum tokens through the page tokens their rules use. */
+/* The search palette and the gallery: blue text on their tints needs the paper, not the sugar paper. */
 .search-overlay,
 .style-gallery-page {
-	--bg: var(--color-paper);
-	--surface: var(--color-card);
-	--surface-soft: var(--color-paper-2);
-	--text: var(--color-ink);
-	--muted: var(--color-muted);
-	--soft: var(--color-muted);
-	--line: var(--color-rule);
-	--line-soft: var(--color-rule);
-	--accent: var(--color-accent-2);
 	--accent-soft: var(--color-paper-2);
-	--radius: var(--radius-input);
 	font-family: var(--font-body);
 }
 
