@@ -28,9 +28,11 @@ export function countLabel(count: number, singular: string, plural = `${singular
 }
 
 /**
- * The nine normalized research sections, in page order. Their keys are the
- * stable section ids (`normalized-<style>-<key>`) that links, the section
- * nav, and a future grounding export can cite.
+ * The nine normalized research sections, in page order: what the style is and
+ * its levels, how it rates and where it fits, then the specimen, patterns, and
+ * implementation, related directions, and sources (layout redesign, phase 1).
+ * Their keys are the stable section ids (`normalized-<style>-<key>`) that
+ * links, the section nav, and a future grounding export can cite.
  */
 export const RESEARCH_SECTIONS: readonly ResearchSectionConfig[] = [
   { key: "overview", label: "Overview", title: "Overview" },
@@ -39,19 +41,6 @@ export const RESEARCH_SECTIONS: readonly ResearchSectionConfig[] = [
     label: "Visual DNA",
     title: "Visual DNA",
     count: () => countLabel(VISUAL_DNA_DIMENSIONS.length, "dimension"),
-  },
-  { key: "implementation", label: "Implementation", title: "Reference implementation" },
-  {
-    key: "patterns",
-    label: "Patterns",
-    title: "Patterns",
-    count: (_researchStyle, style) => countLabel(style.commonPatterns.length, "pattern"),
-  },
-  {
-    key: "same-context",
-    label: "Specimens",
-    title: "Same-context specimens",
-    count: (researchStyle) => countLabel(researchStyle.scenarioIds.length, "scenario"),
   },
   {
     key: "evaluation",
@@ -65,6 +54,19 @@ export const RESEARCH_SECTIONS: readonly ResearchSectionConfig[] = [
     title: "Product fit",
     count: (researchStyle) => countLabel(researchStyle.productFit.length, "context"),
   },
+  {
+    key: "same-context",
+    label: "Specimens",
+    title: "Same-context specimens",
+    count: (researchStyle) => countLabel(researchStyle.scenarioIds.length, "scenario"),
+  },
+  {
+    key: "patterns",
+    label: "Patterns",
+    title: "Patterns",
+    count: (_researchStyle, style) => countLabel(style.commonPatterns.length, "pattern"),
+  },
+  { key: "implementation", label: "Implementation", title: "Reference implementation" },
   {
     key: "related",
     label: "Related",

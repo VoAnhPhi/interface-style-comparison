@@ -59,6 +59,64 @@ drag-to-scroll is removed (`useTouchPointer` and `.is-drag-scrolling`).
 4. Measure all 13 dossiers at 1440 and 375 with `e2e/metrics/page-metrics.mjs`
    against the baseline; owner review; commit.
 
+## Result (2026-12-04; owner approved 2026-12-05)
+
+Built:
+- Detail mechanism (step 0): `src/domain/research/detailParam.ts` (`?detail=<kind>:<id>`,
+  kinds as planned, `:all`, 64-character cap, one `:`, ids from a `Set`); one `<dialog>`
+  (`DetailPanel.tsx`: side panel from 1100x500, modal sheet below, title focused on open,
+  trigger focused on close); `useDetailParam` (push to open, replace to switch, Back over
+  this document's own push, replace on a direct visit); the Explorer canonicaliser keeps
+  the key, the fragment, and the history state, and removes an invalid value with a fixed
+  notice; the scroll restorer keeps the position when Back or Forward only changes the key.
+- Dossier: the style-list rail became the header switcher, the decision-guide rail folded
+  into the Product fit strip, drag-to-scroll removed; Visual DNA, Evaluation, and Product fit
+  as level strips with flagged risks on the page (rule A); every reason, condition, evidence,
+  relation, and source in the panel and in folded read-all blocks (`hidden="until-found"`);
+  evidence links open their source; sections in the phase 1 order; two reading columns of
+  40rem from 1100px, the specimen beside its scenarios; the reference sections under each
+  scene became tabs (inactive panels folded, reachable by find, links, and fragments).
+- The record and chrome are Hum; the stage around each scene keeps the style's tokens and is
+  the `dossier` container (max 1162px).
+
+Measured (build, `e2e/metrics/page-metrics.mjs`):
+
+| Style | Screens 1440 (budget 6) | Screens 375 (budget 19 since 2026-12-05, was 12) |
+| --- | --- | --- |
+| Modern SaaS | 5.6 | 13.9 |
+| Minimal / Clean | 6.2 | 14.8 |
+| Enterprise / Admin | 6.1 | 17.2 |
+| Editorial / Portfolio | 6.9 | 18.8 |
+| Glassmorphism | 6.3 | 15.6 |
+| Neo-brutalism | 5.6 | 13.7 |
+| Material / Fluent-like | 5.4 | 14.8 |
+| Neumorphism | 6.4 | 15.7 |
+| Flat Design | 6.2 | 15.1 |
+| Skeuomorphism | 6.7 | 17.4 |
+| Claymorphism | 7.2 | 16.4 |
+| Dark Futuristic | 5.8 | 15.0 |
+| Web 2.0 Gloss | 5.6 | 14.4 |
+
+Before (phase 0 build): 10.5-12.8 at 1440, 20-26 at 375. Badge rows 0, frame depth 1,
+clicks to read all reasons 0 (one link opens them all), lines over 80 characters 0 except a
+frozen specimen note. At 375 the scene alone is 2,400-5,000px and the specimen about 1,600px;
+both keep their own layout (principle 7), so the 375 budget is not met without touching them.
+
+Sentence check: 2,610 research strings across 13 dossiers, all in the DOM.
+
+Tests changed on purpose: `renderers.spec.ts` (the stage is the measured container; widths
+kept, viewports remapped), `dossier-navigation.spec.ts` (folded reference tabs are skipped
+like the nav skips them), `layout.spec.ts` J6 (level and related rows replace disclosure rows;
+28 rows minimum), `contrast.spec.ts` (read-all blocks are unfolded and audited too). New:
+`detail-panel.spec.ts` (owner exception), shown to fail when opening replaced instead of pushed.
+
+Owner decisions at the gate (2026-12-05): commit; the 375 budget becomes 19 or fewer
+(`content-architecture.md`); thumbnails are regenerated in phase 7; unit tests added for
+`parseDetailParam` / `withDetailParam` (`detailParam.test.ts`) and for the canonicaliser
+(`explorer.test.ts`: the detail stays last; `ResearchWorkspace.test.tsx`: detail, fragment, and
+history state survive, an invalid value goes with a notice that does not repeat it). Each new
+suite was shown to fail once with its guarded logic broken (the length cap; the kept fragment).
+
 ## Test to revisit
 - `e2e/dossier-navigation.spec.ts` "the clicked last section stays marked" uses
   Sources at 1920x2400 since phase 0. When Sources moves into the detail layer,

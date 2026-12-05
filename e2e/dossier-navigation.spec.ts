@@ -17,6 +17,7 @@ async function markedSection(page: Page): Promise<string | null> {
  * The section a reader is in: the last one, in page order, whose top has
  * passed the reading line just below the pinned chrome. The line is checked
  * at two depths so a section edge that sits exactly on it accepts either answer.
+ * Folded reference tabs are skipped, as the nav skips them.
  * At the end of the page the last section is accepted too: the nav marks it
  * there even when it is too short to reach the reading line.
  */
@@ -28,7 +29,8 @@ async function sectionsInView(page: Page): Promise<string[]> {
       let current = links[0];
       for (const link of links) {
         const section = document.getElementById(link.hash.slice(1));
-        if (section && section.getBoundingClientRect().top <= line) current = link;
+        // A folded reference tab (layout redesign, phase 4) is not where anyone reads.
+        if (section && !section.hasAttribute("hidden") && section.getBoundingClientRect().top <= line) current = link;
       }
       return current.textContent ?? "";
     });

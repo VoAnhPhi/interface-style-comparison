@@ -1,20 +1,19 @@
 import {
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { designStyles, type DesignStyle } from "../../data/designStyles";
 import { ResearchDossier } from "../dossiers/ResearchDossier";
-import { getResearchSectionId } from "../dossiers/dossierSections";
-import { scrollToDossierSection } from "../dossiers/dossierSectionScroll";
+import { getDossierDetailIds } from "../dossiers/detail/dossierDetail";
+import { markDetailRemoved } from "../dossiers/detail/useDetailParam";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
 import { NotFoundPage } from "../NotFoundPage";
-import { ProductFitBadge } from "../research/LevelBadges";
 import { SiteHeader } from "../SiteHeader";
 import { StylePreview } from "../StylePreview";
 import { useDossierFragment } from "./useDossierFragment";
@@ -25,22 +24,22 @@ import {
   DIMENSION_LEVEL_LABELS,
   ERA_LABELS,
   MATURITY_LABELS,
-  PRODUCT_TYPE_LABELS,
   filterResearchStyles,
   getAvailableClassifications,
   getAvailableExplorerFilters,
   normalizedResearchStyles,
   parseExplorerFilters,
-  serializeCompareQuery,
+  formatDetailParam,
+  parseDetailParam,
   serializeExplorerFilters,
+  withoutDetailParam,
+  DETAIL_PARAM,
   type ExplorerFilterOptions,
   type ExplorerFilterState,
   type ExplorerClassification,
-  type ProductFitLevel,
 } from "../../domain/research";
 import {
   APP_ROUTES,
-  getCompareRoute,
   getStyleRoute,
 } from "../../routing/routes";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
@@ -407,7 +406,12 @@ function isPlainLeftClick(event: ReactMouseEvent) {
   return event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
 }
 
-function StyleCatalog({
+/**
+ * The dossier's way to the other styles, in its header: the way back to the
+ * gallery, and every style the Explorer filters keep, one press away. It
+ * replaces the old style-list rail, so the dossier gets the full width.
+ */
+function StyleSwitcher({
   activeFilterCount,
   filteredStyles,
   onClearFilters,
@@ -422,319 +426,75 @@ function StyleCatalog({
   search: string;
   selectedId: string;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const listId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
   return (
-    <aside className="catalog-panel" aria-label="Style catalog">
-      <div className="panel-title-row">
-        <div>
-          <h2>Styles</h2>
-          <CatalogCount shown={filteredStyles.length} total={designStyles.length} />
-        </div>
-        <Link className="catalog-view-all" to={{ pathname: APP_ROUTES.explorer, search }}>
+    <nav
+      aria-label="Style catalog"
+      className="style-switcher"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !isOpen) return;
+        event.stopPropagation();
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }}
+    >
+      <div className="style-switcher-bar">
+        <Link className="style-switcher-back" to={{ pathname: APP_ROUTES.explorer, search }}>
+          <FontAwesomeIcon name="arrow-left" size={13} />
           View all
         </Link>
+        <button
+          aria-controls={listId}
+          aria-expanded={isOpen}
+          className="style-switcher-toggle"
+          onClick={() => setIsOpen((open) => !open)}
+          ref={buttonRef}
+          type="button"
+        >
+          Switch style
+          <FontAwesomeIcon className="style-switcher-chevron" name="chevron-down" size={12} />
+        </button>
       </div>
+      <div
+        className="style-switcher-panel"
+        hidden={!isOpen}
+        id={listId}
+      >
+        <CatalogCount shown={filteredStyles.length} total={designStyles.length} />
+        {filteredStyles.length > 0 ? (
+          <ul className="style-list" role="list">
+            {filteredStyles.map((style) => {
+              const isCurrent = selectedId === style.id;
 
-      {filteredStyles.length > 0 ? (
-        <ul className="style-list" role="list">
-          {filteredStyles.map((style) => {
-            const isCurrent = selectedId === style.id;
-
-            return (
-              <li key={style.id}>
-                <Link
-                  aria-current={isCurrent ? "page" : undefined}
-                  className={`style-row ${isCurrent ? "is-active" : ""}`}
-                  onClick={(event) => {
-                    if (isPlainLeftClick(event)) onSelect(style.id);
-                  }}
-                  to={{ pathname: getStyleRoute(style.id), search }}
-                >
-                  <StylePreview style={style} />
-                  <span className="style-row-copy">
-                    <strong>{style.name}</strong>
-                    <small>{style.feeling.slice(0, 2).join(" / ")}</small>
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <CatalogEmpty activeFilterCount={activeFilterCount} onClearFilters={onClearFilters} />
-      )}
-    </aside>
-  );
-}
-
-const researchStylesById = new Map(normalizedResearchStyles.map((style) => [style.id, style]));
-
-const strongFitLevels = new Set<ProductFitLevel>(["excellent", "high"]);
-// Caution levels in order of severity, strongest warning first.
-const cautionFitOrder: readonly ProductFitLevel[] = ["not-recommended", "low", "use-selectively"];
-const RAIL_CAUTION_LIMIT = 3;
-
-/**
- * Levels only: every reason, condition, and the research status live in the
- * dossier's Product fit rows and At a glance, one scroll away.
- */
-function DecisionRail({ style }: { style: DesignStyle }) {
-  const research = researchStylesById.get(style.id);
-
-  if (!research) {
-    return null;
-  }
-
-  const strongFits = research.productFit.filter(({ level }) => strongFitLevels.has(level)).slice(0, 4);
-  const allCautionFits = research.productFit
-    .filter(({ level }) => cautionFitOrder.includes(level))
-    .sort((a, b) => cautionFitOrder.indexOf(a.level) - cautionFitOrder.indexOf(b.level));
-  const cautionFits = allCautionFits.slice(0, RAIL_CAUTION_LIMIT);
-  const hiddenCautionCount = allCautionFits.length - cautionFits.length;
-  const isEvaluated = research.productFit.some(({ level }) => level !== "not-evaluated");
-  const compareTargets = research.relationships
-    .map(({ targetStyleId }) => researchStylesById.get(targetStyleId))
-    .filter((target): target is NonNullable<typeof target> => Boolean(target))
-    .slice(0, 3);
-  const productFitId = getResearchSectionId(research.id, "product-fit");
-
-  return (
-    <aside className="decision-panel" aria-label="Decision guide">
-      <div className="panel-title-row">
-        <div>
-          <h2>Decision guide</h2>
-          <p>Product fit from the research record</p>
-        </div>
-      </div>
-
-      {isEvaluated ? (
-        <>
-          <section className="rail-section">
-            <h3>Strongest contexts</h3>
-            {strongFits.length > 0 ? (
-              <ul className="rail-fit-list">
-                {strongFits.map((fit) => {
-                  const context = PRODUCT_TYPE_LABELS[fit.productType];
-
-                  return (
-                    <li key={fit.productType}>
-                      <strong>{context}</strong>
-                      <ProductFitBadge level={fit.level} />
-                      <Link
-                        aria-label={`Compare in ${context}`}
-                        className="rail-link"
-                        to={getCompareRoute(serializeCompareQuery({ styles: [research.id], context: fit.productType }))}
-                      >
-                        Compare
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="rail-note">No context reaches a high fit; this direction works as an accent rather than a full system.</p>
-            )}
-          </section>
-
-          {cautionFits.length > 0 && (
-            <section className="rail-section">
-              <h3>Use with care</h3>
-              <ul className="rail-fit-list">
-                {cautionFits.map((fit) => (
-                  <li key={fit.productType}>
-                    <strong>{PRODUCT_TYPE_LABELS[fit.productType]}</strong>
-                    <ProductFitBadge level={fit.level} />
-                  </li>
-                ))}
-              </ul>
-              {hiddenCautionCount > 0 && (
-                <a
-                  className="rail-link"
-                  href={`#${productFitId}`}
-                  onClick={(event) => {
-                    if (scrollToDossierSection(productFitId)) event.preventDefault();
-                  }}
-                >
-                  {hiddenCautionCount} more {hiddenCautionCount === 1 ? "context" : "contexts"} in Product fit
-                </a>
-              )}
-            </section>
-          )}
-        </>
-      ) : (
-        <section className="rail-section">
-          <h3>Product fit</h3>
-          <p className="rail-note">
-            Product fit has not been evaluated for this record yet, so no context recommendation is shown.
-          </p>
-        </section>
-      )}
-
-      {compareTargets.length > 0 && (
-        <section className="rail-section">
-          <h3>Compare next</h3>
-          <ul className="rail-compare-list">
-            {compareTargets.map((target) => (
-              <li key={target.id}>
-                <Link to={getCompareRoute(serializeCompareQuery({ styles: [research.id, target.id], context: "general" }))}>
-                  {research.name} vs {target.name}
-                  <FontAwesomeIcon name="arrow-right" size={13} />
-                </Link>
-              </li>
-            ))}
+              return (
+                <li key={style.id}>
+                  <Link
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`style-row ${isCurrent ? "is-active" : ""}`}
+                    onClick={(event) => {
+                      if (isPlainLeftClick(event)) onSelect(style.id);
+                    }}
+                    to={{ pathname: getStyleRoute(style.id), search }}
+                  >
+                    <StylePreview style={style} />
+                    <span className="style-row-copy">
+                      <strong>{style.name}</strong>
+                      <small>{style.feeling.slice(0, 2).join(" / ")}</small>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      )}
-    </aside>
+        ) : (
+          <CatalogEmpty activeFilterCount={activeFilterCount} onClearFilters={onClearFilters} />
+        )}
+      </div>
+    </nav>
   );
-}
-
-function isTextInputTarget(target: EventTarget | null) {
-  return target instanceof Element && !!target.closest("input, textarea, select, [contenteditable='true']");
-}
-
-function getScrollableTarget(target: EventTarget | null) {
-  if (!(target instanceof Element)) return document.scrollingElement;
-
-  let current: Element | null = target;
-
-  while (current && current !== document.body) {
-    const style = window.getComputedStyle(current);
-    const canScrollY = /(auto|scroll)/.test(style.overflowY) && current.scrollHeight > current.clientHeight;
-    const canScrollX = /(auto|scroll)/.test(style.overflowX) && current.scrollWidth > current.clientWidth;
-
-    if (canScrollY || canScrollX) {
-      return current;
-    }
-
-    current = current.parentElement;
-  }
-
-  return document.scrollingElement;
-}
-
-/**
- * Desktop drag-to-scroll with the mouse. The native cursor stays visible, and
- * text selection is only paused during a real drag. (A halo that followed the
- * pointer was removed on 2026-12-04: it drew over the content and specimens.)
- */
-function useTouchPointer(active: boolean) {
-  const dragRef = useRef({
-    active: false,
-    moved: false,
-    pointerId: -1,
-    startX: 0,
-    startY: 0,
-    lastX: 0,
-    lastY: 0,
-    locked: false,
-    scroller: null as Element | null,
-  });
-  const suppressClickRef = useRef(false);
-  const finePointerRef = useRef(false);
-
-  useEffect(() => {
-    const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-    const syncPointerMode = () => {
-      finePointerRef.current = active && finePointerQuery.matches;
-    };
-
-    syncPointerMode();
-    finePointerQuery.addEventListener("change", syncPointerMode);
-
-    return () => {
-      finePointerQuery.removeEventListener("change", syncPointerMode);
-      document.documentElement.classList.remove("is-drag-scrolling");
-    };
-  }, [active]);
-
-  const endDrag = () => {
-    dragRef.current = { ...dragRef.current, active: false, moved: false, pointerId: -1 };
-    document.documentElement.classList.remove("is-drag-scrolling");
-  };
-
-  const handlers = {
-    onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
-      const isDesktopPointer = finePointerRef.current && event.pointerType === "mouse";
-      const drag = dragRef.current;
-      if (!isDesktopPointer || !drag.active || drag.locked || drag.pointerId !== event.pointerId) return;
-
-      const deltaX = event.clientX - drag.lastX;
-      const deltaY = event.clientY - drag.lastY;
-      const totalMove = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
-
-      if (totalMove > 5) {
-        if (!drag.moved) {
-          // A real drag scrolls instead of selecting: drop any selection it started.
-          document.documentElement.classList.add("is-drag-scrolling");
-          window.getSelection()?.removeAllRanges();
-        }
-
-        drag.moved = true;
-        if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
-          event.currentTarget.setPointerCapture(event.pointerId);
-        }
-        event.preventDefault();
-        const scroller = drag.scroller;
-        if (scroller) {
-          scroller.scrollLeft -= deltaX;
-          scroller.scrollTop -= deltaY;
-        }
-      }
-
-      drag.lastX = event.clientX;
-      drag.lastY = event.clientY;
-    },
-    onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
-      const isDesktopPointer = finePointerRef.current && event.pointerType === "mouse" && event.button === 0;
-      const isTouchPointer = event.pointerType === "touch";
-
-      if (!isDesktopPointer && !isTouchPointer) return;
-
-      dragRef.current = {
-        active: isDesktopPointer,
-        moved: false,
-        pointerId: event.pointerId,
-        startX: event.clientX,
-        startY: event.clientY,
-        lastX: event.clientX,
-        lastY: event.clientY,
-        locked: isTextInputTarget(event.target),
-        scroller: getScrollableTarget(event.target),
-      };
-    },
-    onPointerUp: (event: ReactPointerEvent<HTMLElement>) => {
-      const isDesktopPointer = finePointerRef.current && event.pointerType === "mouse";
-
-      if (dragRef.current.moved) {
-        suppressClickRef.current = true;
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 0);
-      }
-
-      if (isDesktopPointer && event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      }
-
-      endDrag();
-    },
-    onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => {
-      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-        event.currentTarget.releasePointerCapture(event.pointerId);
-      }
-
-      endDrag();
-    },
-    onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
-      if (!suppressClickRef.current) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-    },
-  };
-
-  return { handlers };
 }
 
 export default function ResearchWorkspace() {
@@ -748,19 +508,34 @@ export default function ResearchWorkspace() {
   );
 
   const isUnknownSlug = Boolean(slug) && !designStyles.some((style) => style.id === slug);
+  const researchStyle = useMemo(() => normalizedResearchStyles.find(({ id }) => id === slug), [slug]);
+  const detailIds = useMemo(() => getDossierDetailIds(researchStyle), [researchStyle]);
+  const detailValue = new URLSearchParams(location.search).get(DETAIL_PARAM);
+
+  /** The open detail as the canonical search keeps it: only a value this dossier really has. */
+  const getKeptDetail = () => {
+    const detail = parseDetailParam(detailValue, detailIds);
+    return detail && detail !== "invalid" ? formatDetailParam(detail) : undefined;
+  };
 
   useEffect(() => {
     if (isUnknownSlug) return;
 
-    const canonicalSearch = serializeExplorerFilters(filters);
+    const detail = parseDetailParam(detailValue, detailIds);
+    const canonicalSearch = serializeExplorerFilters(
+      filters,
+      detail && detail !== "invalid" ? formatDetailParam(detail) : undefined,
+    );
 
     if (location.search !== canonicalSearch) {
+      // The fragment and the history state (the panel's own marker) survive the rewrite;
+      // a removed detail leaves a marker the dossier reads to say so.
       routerNavigate(
-        { pathname: location.pathname, search: canonicalSearch },
-        { replace: true },
+        { pathname: location.pathname, search: canonicalSearch, hash: location.hash },
+        { replace: true, state: detail === "invalid" ? markDetailRemoved(location.state) : location.state },
       );
     }
-  }, [filters, isUnknownSlug, location.pathname, location.search, routerNavigate]);
+  }, [detailIds, detailValue, filters, isUnknownSlug, location.hash, location.pathname, location.search, location.state, routerNavigate]);
 
   useEffect(() => {
     const handleSearchShortcut = (event: KeyboardEvent) => {
@@ -806,12 +581,12 @@ export default function ResearchWorkspace() {
 
   const updateExplorerFilters = (updates: Partial<ExplorerFilterState>) => {
     const nextFilters = { ...filters, ...updates };
-    const nextSearch = serializeExplorerFilters(nextFilters);
+    const nextSearch = serializeExplorerFilters(nextFilters, getKeptDetail());
 
     if (location.search !== nextSearch) {
       routerNavigate(
-        { pathname: location.pathname, search: nextSearch },
-        { replace: true },
+        { pathname: location.pathname, search: nextSearch, hash: location.hash },
+        { replace: true, state: location.state },
       );
     }
   };
@@ -860,14 +635,12 @@ export default function ResearchWorkspace() {
     selectedFromCatalogRef.current = true;
   };
 
-  const touchPointer = useTouchPointer(location.pathname === APP_ROUTES.explorer || Boolean(selectedStyle));
-
   if (slug && !selectedStyle) {
     return <NotFoundPage />;
   }
 
   return (
-    <div className="research-shell" {...touchPointer.handlers}>
+    <div className="research-shell">
       <SiteHeader
         actions={(
           <SearchTrigger
@@ -878,7 +651,6 @@ export default function ResearchWorkspace() {
           />
         )}
         className="app-header"
-        frame={selectedStyle ? "full" : "content"}
         navClassName="app-header-nav"
         skipLinks={selectedStyle ? DOSSIER_SKIP_LINKS : GALLERY_SKIP_LINKS}
       />
@@ -894,16 +666,21 @@ export default function ResearchWorkspace() {
 
       {selectedStyle ? (
         <main className="workspace-grid" id="main">
-          <StyleCatalog
-            activeFilterCount={activeFilterCount}
-            filteredStyles={filteredStyles}
-            onClearFilters={clearExplorerFilters}
-            onSelect={handleSelectStyle}
-            search={location.search}
-            selectedId={selectedStyle.id}
+          <ResearchDossier
+            detailIds={detailIds}
+            key={selectedStyle.id}
+            style={selectedStyle}
+            switcher={(
+              <StyleSwitcher
+                activeFilterCount={activeFilterCount}
+                filteredStyles={filteredStyles}
+                onClearFilters={clearExplorerFilters}
+                onSelect={handleSelectStyle}
+                search={withoutDetailParam(location.search)}
+                selectedId={selectedStyle.id}
+              />
+            )}
           />
-          <ResearchDossier key={selectedStyle.id} style={selectedStyle} />
-          <DecisionRail style={selectedStyle} />
         </main>
       ) : (
         <main className="style-gallery-page" id="main">
@@ -913,7 +690,7 @@ export default function ResearchWorkspace() {
             classifications={classificationFilters}
             onClassificationChange={(classification) => updateExplorerFilters({ classification })}
             onClearFilters={clearExplorerFilters}
-            search={location.search}
+            search={withoutDetailParam(location.search)}
             styleIds={filteredStyles.map(({ id }) => id)}
             totalCount={designStyles.length}
           />

@@ -117,7 +117,7 @@ export function DossierSpecimens({ researchStyle }: { researchStyle: ResearchSty
         className="normalized-related-cta normalized-section-cta"
         to={getCompareRoute(serializeCompareQuery({ styles: [researchStyle.id], context: "general" }))}
       >
-        Compare this dashboard across styles <span aria-hidden="true">→</span>
+        Compare this dashboard across styles
       </Link>
     </>
   );

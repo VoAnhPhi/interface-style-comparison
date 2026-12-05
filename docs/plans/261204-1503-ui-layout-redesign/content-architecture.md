@@ -169,7 +169,7 @@ Measured with `e2e/metrics/page-metrics.mjs` on the build; today's value from
 
 | Page | Screens 1440 | Screens 375 | Research words on page | Clicks to read all reasons |
 | --- | --- | --- | --- | --- |
-| Dossier, rule A | 6 or fewer, renderer included [10.5-12.8] | 12 or fewer [20-26] | the rule A column above, plus labels | 1 [10] |
+| Dossier, rule A | 6 or fewer, renderer included [10.5-12.8] | 19 or fewer [20-26] (owner, 2026-12-05: was 12; the scene and the specimen alone pass 12 at 375 and keep their own layout) | the rule A column above, plus labels | 1 [10] |
 | Dossier, rule B | 7 or fewer for the heaviest styles | 14 or fewer | the rule B column above | 1 [10] |
 | Evolution | 6 or fewer [15] | 14 or fewer [35.3] | 700 or fewer [1,613] | 1 per group |
 | Methodology | 6 or fewer [12.4] | 12 or fewer [19.8] | 700 or fewer [998] | |

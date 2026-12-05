@@ -1,31 +1,43 @@
 import type { ClaimType, ResearchSource } from "../../../domain/research";
+import { DetailLink } from "../detail/DetailPanel";
+import type { DetailControls } from "../detail/useDetailParam";
 import { ClaimTypeLink } from "./dossierParts";
 
-/** Where a judgement comes from: its claim type and the sources it rests on, one per line. */
+/**
+ * Where a judgement comes from: its claim type and the sources it rests on,
+ * one per line. Each recorded source opens its own notes in the detail panel.
+ */
 export function EvidenceTrail({
   claimType,
+  controls,
   evidence,
   sources,
 }: {
   claimType: ClaimType;
+  controls: DetailControls;
   evidence: readonly string[];
   sources: readonly ResearchSource[];
 }) {
-  const evidenceTitles = evidence.map((sourceId) => {
-    const source = sources.find(({ id }) => id === sourceId);
-
-    if (!source) return sourceId;
-    return source.publisher ? `${source.publisher}: ${source.title}` : source.title;
-  });
-
   return (
     <div className="dossier-evidence">
       <p>Claim type: <ClaimTypeLink claimType={claimType} /></p>
-      {evidenceTitles.length > 0 ? (
+      {evidence.length > 0 ? (
         <>
           <p>Evidence</p>
           <ul>
-            {evidenceTitles.map((title, index) => <li key={`${index}-${title}`}>{title}</li>)}
+            {evidence.map((sourceId, index) => {
+              const source = sources.find(({ id }) => id === sourceId);
+              if (!source) return <li key={`${index}-${sourceId}`}>{sourceId}</li>;
+
+              const title = source.publisher ? `${source.publisher}: ${source.title}` : source.title;
+              return (
+                <li key={`${index}-${sourceId}`}>
+                  <DetailLink className="normalized-method-link" controls={controls} detail={{ kind: "source", id: source.id }}>
+                    {title}
+                  </DetailLink>
+                </li>
+              );
+            })}
           </ul>
         </>
       ) : (

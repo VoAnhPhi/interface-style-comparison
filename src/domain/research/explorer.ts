@@ -1,3 +1,4 @@
+import { DETAIL_PARAM, toSearch } from "./detailParam";
 import type { ResearchStyle } from "./style";
 import {
   DIMENSION_LEVELS,
@@ -206,7 +207,12 @@ export function parseExplorerFilters(
   };
 }
 
-export function serializeExplorerFilters(filters: ExplorerFilterState): string {
+/**
+ * The canonical Explorer search. `detail` is the dossier's open detail
+ * (`?detail=`), already validated by the caller; it stays last so the filters
+ * read first.
+ */
+export function serializeExplorerFilters(filters: ExplorerFilterState, detail?: string): string {
   const params = new URLSearchParams();
   const query = filters.query.trim();
 
@@ -217,7 +223,7 @@ export function serializeExplorerFilters(filters: ExplorerFilterState): string {
   if (filters.density !== "all") params.set("density", filters.density);
   if (filters.visualWeight !== "all") params.set("weight", filters.visualWeight);
   if (filters.maturity !== "all") params.set("maturity", filters.maturity);
+  if (detail) params.set(DETAIL_PARAM, detail);
 
-  const serialized = params.toString();
-  return serialized ? `?${serialized}` : "";
+  return toSearch(params);
 }

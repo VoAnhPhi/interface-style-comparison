@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import type { DesignStyle } from "../../../data/designStyles";
 import { Disclosure } from "../../research/Disclosure";
 import { countLabel, getReferenceSectionId, REFERENCE_SECTIONS } from "../dossierSections";
@@ -258,8 +259,72 @@ function ExamplesTab({ style }: { style: DesignStyle }) {
   );
 }
 
-/** The four reference sections a renderer places through renderTab, with their ids and classes. */
+/**
+ * One reference panel. An inactive panel is folded with `hidden="until-found"`,
+ * so find-in-page, a deep link, or a section link still reaches it and makes
+ * it the active tab.
+ */
+function ReferencePanel({
+  children,
+  id,
+  isActive,
+  label,
+  onActivate,
+  sectionId,
+}: {
+  children: ReactNode;
+  id: DossierTab;
+  isActive: boolean;
+  label: string;
+  onActivate: () => void;
+  sectionId: string;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const onActivateRef = useRef(onActivate);
+
+  useEffect(() => {
+    onActivateRef.current = onActivate;
+  }, [onActivate]);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (isActive) element.removeAttribute("hidden");
+    else element.setAttribute("hidden", "until-found");
+  }, [isActive]);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    // Synchronous, so a link that reveals this panel measures the layout with the other tabs already folded.
+    const handleBeforeMatch = () => flushSync(() => onActivateRef.current());
+    element.addEventListener("beforematch", handleBeforeMatch);
+    return () => element.removeEventListener("beforematch", handleBeforeMatch);
+  }, []);
+
+  return (
+    <section
+      aria-labelledby={`${sectionId}-tab`}
+      className={`dossier-section dossier-section-${id}`}
+      id={sectionId}
+      ref={ref}
+      role="tabpanel"
+      tabIndex={0}
+    >
+      <h3 className="dossier-section-title">{label}</h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The four reference sections a renderer places through renderTab, as tabs:
+ * one shows at a time, the others stay in the page for find-in-page and links.
+ * They keep their ids and classes, which the renderer stylesheets theme.
+ */
 export function DossierReference({ className = "", style }: { className?: string; style: DesignStyle }) {
+  const [activeId, setActiveId] = useState<DossierTab>(REFERENCE_SECTIONS[0].id);
+  const tabRefs = useRef(new Map<DossierTab, HTMLButtonElement>());
   const sectionContent: Record<DossierTab, ReactNode> = {
     overview: <OverviewTab style={style} />,
     tokens: <TokensTab style={style} />,
@@ -267,17 +332,64 @@ export function DossierReference({ className = "", style }: { className?: string
     examples: <ExamplesTab style={style} />,
   };
 
+  const moveTo = (index: number) => {
+    const next = REFERENCE_SECTIONS[(index + REFERENCE_SECTIONS.length) % REFERENCE_SECTIONS.length];
+    setActiveId(next.id);
+    tabRefs.current.get(next.id)?.focus();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const keys: Record<string, number> = {
+      ArrowRight: index + 1,
+      ArrowLeft: index - 1,
+      Home: 0,
+      End: REFERENCE_SECTIONS.length - 1,
+    };
+    if (!(event.key in keys)) return;
+    event.preventDefault();
+    moveTo(keys[event.key]);
+  };
+
   return (
     <div className={`dossier-content dossier-content-stacked ${className}`}>
+      <div aria-label={`${style.name} reference`} className="dossier-reference-tabs" role="tablist">
+        {REFERENCE_SECTIONS.map((section, index) => {
+          const sectionId = getReferenceSectionId(style.id, section.id);
+          const isActive = section.id === activeId;
+
+          return (
+            <button
+              aria-controls={sectionId}
+              aria-selected={isActive}
+              className="dossier-reference-tab"
+              id={`${sectionId}-tab`}
+              key={section.id}
+              onClick={() => setActiveId(section.id)}
+              onKeyDown={(event) => handleKeyDown(event, index)}
+              ref={(element) => {
+                if (element) tabRefs.current.set(section.id, element);
+                else tabRefs.current.delete(section.id);
+              }}
+              role="tab"
+              tabIndex={isActive ? 0 : -1}
+              type="button"
+            >
+              {section.label}
+            </button>
+          );
+        })}
+      </div>
       {REFERENCE_SECTIONS.map((section) => (
-        <section
-          className={`dossier-section dossier-section-${section.id}`}
-          id={getReferenceSectionId(style.id, section.id)}
+        <ReferencePanel
+          id={section.id}
+          isActive={section.id === activeId}
           key={section.id}
+          label={section.label}
+          onActivate={() => setActiveId(section.id)}
+          sectionId={getReferenceSectionId(style.id, section.id)}
         >
-          <h3 className="dossier-section-title">{section.label}</h3>
           {sectionContent[section.id]}
-        </section>
+        </ReferencePanel>
       ))}
     </div>
   );

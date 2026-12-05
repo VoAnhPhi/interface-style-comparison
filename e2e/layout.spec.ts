@@ -92,15 +92,16 @@ test.describe("dossier cards (J6)", () => {
           await openRoute(page, `/styles/${slug}`);
 
           const report = await page.evaluate(() => {
-            const cardSelector = ".dossier-row, .dossier-source, .dossier-related, .normalized-card";
+            // Since the layout redesign (phase 4) the research rows are level-strip rows and related rows.
+            const cardSelector = ".level-row, .related-row, .dossier-row, .normalized-card";
             const partSelector = [
+              ".level-row-label",
+              ".level-row-risks",
               ".dossier-row-label",
               ".dossier-row-note",
               ".cmp-level",
               ".cmp-dna-value",
               ".normalized-card-kicker",
-              ".dossier-source h4",
-              ".dossier-source-review",
               ".dossier-related-title",
             ].join(", ");
             const crossings: string[] = [];
@@ -134,7 +135,8 @@ test.describe("dossier cards (J6)", () => {
             return { cards: cards.length, crossings };
           });
 
-          expect(report.cards, "the dossier renders its research rows").toBeGreaterThanOrEqual(40);
+          // 8 Visual DNA, 10 evaluation, and 10 product fit rows at least.
+          expect(report.cards, "the dossier renders its research rows").toBeGreaterThanOrEqual(28);
           expect(report.crossings).toEqual([]);
         });
       }

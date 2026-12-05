@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router";
+import { withoutDetailParam } from "../domain/research/detailParam";
 
 const STORAGE_KEY = "isr:scroll-positions";
 /** Entries kept in session storage; older ones are dropped first. */
@@ -129,6 +130,7 @@ export function useScrollRestoration() {
   const navigationType = useNavigationType();
   const currentKeyRef = useRef(location.key);
   const previousPathnameRef = useRef(location.pathname);
+  const previousSearchRef = useRef(location.search);
   const handledKeyRef = useRef<string | null>(null);
   const cancelRestoreRef = useRef<(() => void) | null>(null);
 
@@ -157,14 +159,21 @@ export function useScrollRestoration() {
 
     const isFirst = handledKeyRef.current === null;
     const pathChanged = previousPathnameRef.current !== location.pathname;
+    // Back or forward that only opens or closes the detail panel: the reader
+    // may have read on while the panel was open, so the page stays where it is.
+    const onlyDetailChanged = !isFirst
+      && !pathChanged
+      && previousSearchRef.current !== location.search
+      && withoutDetailParam(previousSearchRef.current) === withoutDetailParam(location.search);
 
     handledKeyRef.current = location.key;
     previousPathnameRef.current = location.pathname;
+    previousSearchRef.current = location.search;
     currentKeyRef.current = location.key;
     cancelRestoreRef.current?.();
 
     const saved = positions.get(location.key);
-    const restores = isFirst ? isRestoringDocumentLoad() : navigationType === "POP";
+    const restores = isFirst ? isRestoringDocumentLoad() : navigationType === "POP" && !onlyDetailChanged;
 
     if (restores && saved !== undefined) {
       const key = location.key;
@@ -180,5 +189,5 @@ export function useScrollRestoration() {
     }
 
     remember(location.key, window.scrollY);
-  }, [location.hash, location.key, location.pathname, navigationType]);
+  }, [location.hash, location.key, location.pathname, location.search, navigationType]);
 }

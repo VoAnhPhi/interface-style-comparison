@@ -6,25 +6,34 @@ const REFERENCE_SECTIONS = [".dossier-content-stacked"];
 const SCENE_WIDTHS = [1280, 1024, 390] as const;
 
 /**
- * Viewports whose dossier column measures the widths the renderer stylesheets
- * are written against (enterprise-admin.css and material-fluent.css).
+ * Viewports whose dossier stage measures the widths the renderer stylesheets
+ * are written against (enterprise-admin.css and material-fluent.css). Since
+ * the layout redesign (phase 4) the rails are gone and the stage holds the
+ * scene, so other viewports produce the same widths; the widths are the contract.
  */
 const DOSSIER_WIDTHS = [
   { dossier: 318, viewport: 360 },
-  { dossier: 522, viewport: 1280 },
-  { dossier: 616, viewport: 1024 },
-  { dossier: 682, viewport: 1440 },
-  { dossier: 1162, viewport: 1920 },
+  { dossier: 522, viewport: 578 },
+  { dossier: 616, viewport: 680 },
+  { dossier: 682, viewport: 804 },
+  { dossier: 1162, viewport: 1300 },
 ] as const;
 
-/** Content width of the dossier panel, the `dossier` container the scenes query. */
+/** Content width of the dossier stage, the `dossier` container the scenes query. */
 async function dossierWidth(page: Page): Promise<number> {
   return page.evaluate(() => {
-    const panel = document.querySelector(".dossier-panel");
-    if (!panel) throw new Error("The dossier panel is missing");
-    const style = getComputedStyle(panel);
-    return Math.round(panel.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    const stage = document.querySelector(".dossier-stage");
+    if (!stage) throw new Error("The dossier stage is missing");
+    const style = getComputedStyle(stage);
+    return Math.round(stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
   });
+}
+
+/** The viewport whose stage measures `dossier` pixels. */
+function viewportFor(dossier: (typeof DOSSIER_WIDTHS)[number]["dossier"]): number {
+  const entry = DOSSIER_WIDTHS.find((candidate) => candidate.dossier === dossier);
+  if (!entry) throw new Error(`No viewport measures a ${dossier}px dossier`);
+  return entry.viewport;
 }
 
 async function openDossier(page: Page, slug: string, width: number) {
@@ -183,13 +192,13 @@ test.describe("editorial at 1920px (K2)", () => {
 });
 
 test.describe("enterprise table columns (K3)", () => {
-  for (const { lines, width } of [
-    { lines: 2, width: 1280 },
-    { lines: 1, width: 1024 },
-    { lines: 1, width: 1440 },
-  ]) {
-    test(`header and row cells line up in the ${lines === 1 ? "one-line" : "two-line"} layout at ${width}px`, async ({ page }) => {
-      await openDossier(page, "enterprise-admin", width);
+  for (const { dossier, lines } of [
+    { dossier: 522, lines: 2 },
+    { dossier: 616, lines: 1 },
+    { dossier: 682, lines: 1 },
+  ] as const) {
+    test(`header and row cells line up in the ${lines === 1 ? "one-line" : "two-line"} layout at a ${dossier}px dossier`, async ({ page }) => {
+      await openDossier(page, "enterprise-admin", viewportFor(dossier));
 
       const report = await page.evaluate(() => {
         const table = document.querySelector(".enterprise-admin-table");
@@ -237,7 +246,7 @@ test.describe("Modern SaaS navigation (K5)", () => {
   const LABELS = ["Overview", "Analytics", "Projects", "Users", "Billing", "Integrations", "Settings"];
 
   for (const { layout, width } of [
-    { layout: "icon rail", width: 1280 },
+    { layout: "icon rail", width: viewportFor(522) },
     { layout: "phone top bar", width: 390 },
   ]) {
     test(`the navigation buttons keep their accessible names in the ${layout} at ${width}px`, { tag: "@smoke" }, async ({ page }) => {

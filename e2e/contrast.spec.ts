@@ -9,11 +9,13 @@ test.describe("normalized section contrast (J7)", () => {
       test.slow();
       await openRoute(page, `/styles/${slug}`);
       await expect(page.locator(".normalized-dossier .dash-specimen[data-style]")).toBeVisible();
-      // Collapsed rows hide their text from the audit; open them so every research line is checked.
+      // Collapsed rows and the folded read-all records hide their text from the audit;
+      // open them so every research line is checked on the page ground.
       await page.evaluate(() => {
         document.querySelectorAll<HTMLDetailsElement>(".normalized-dossier details").forEach((details) => {
           details.open = true;
         });
+        document.querySelectorAll(".normalized-dossier .findable").forEach((block) => block.removeAttribute("hidden"));
       });
 
       expect(await findLowContrastText(page, ".normalized-dossier", 4.5)).toEqual([]);

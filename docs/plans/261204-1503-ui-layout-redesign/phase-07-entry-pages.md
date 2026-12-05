@@ -21,6 +21,11 @@
 - Ask: the new tokens; answer parts and citations use `DetailPanel` for a
   cited record if phase 1 wants it.
 
+## Carried from phase 4
+- Regenerate the style thumbnails (`scripts/capture-style-thumbnails.mjs`): the dossier scenes
+  are 1162px wide since phase 4, the committed cards are the old 682px captures (owner,
+  2026-12-05).
+
 ## Success criteria
 - `e2e/landing.spec.ts` green; Styles grid from 320 to 1440 with no sideways
   scroll; owner review.

@@ -6,10 +6,10 @@ import {
   getMovementsForStyle,
   normalizedResearchStyles,
   serializeCompareQuery,
+  type DetailIds,
   type ResearchStyle,
 } from "../../domain/research";
 import { getCompareRoute, getEvolutionRoute } from "../../routing/routes";
-import { ExpandAllButton } from "../research/Disclosure";
 import { ClaymorphismDossier } from "./styles/ClaymorphismDossier";
 import { DefaultDossier } from "./styles/DefaultDossier";
 import { DarkFuturisticDossier } from "./styles/DarkFuturisticDossier";
@@ -43,6 +43,9 @@ import { DossierSources } from "./sections/DossierSources";
 import { DossierSpecimens } from "./sections/DossierSpecimens";
 import { DossierVisualDNA } from "./sections/DossierVisualDNA";
 import type { DossierRenderer } from "./types";
+import { DetailPanel } from "./detail/DetailPanel";
+import { getDossierDetailView } from "./detail/dossierDetail";
+import { useDetailParam, type DetailControls } from "./detail/useDetailParam";
 import "../../styles/dossier.css";
 
 const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
@@ -61,21 +64,17 @@ const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
   "web20-gloss": Web20GlossDossier,
 };
 
-/** Sections whose rows one button opens and closes together. */
-const EXPANDABLE_SECTIONS: ReadonlySet<ResearchSectionKey> = new Set(["evaluation", "product-fit", "sources"]);
-
-function getRowGroupId(styleId: string, key: ResearchSectionKey) {
-  return `${getResearchSectionId(styleId, key)}-rows`;
-}
-
-function renderSectionContent(key: ResearchSectionKey, researchStyle: ResearchStyle, style: DesignStyle): ReactNode {
-  const groupId = getRowGroupId(style.id, key);
-
+function renderSectionContent(
+  key: ResearchSectionKey,
+  researchStyle: ResearchStyle,
+  style: DesignStyle,
+  controls: DetailControls,
+): ReactNode {
   switch (key) {
     case "overview":
       return <DossierOverview researchStyle={researchStyle} />;
     case "visual-dna":
-      return <DossierVisualDNA researchStyle={researchStyle} />;
+      return <DossierVisualDNA controls={controls} researchStyle={researchStyle} />;
     case "implementation":
       return <DossierImplementation researchStyle={researchStyle} style={style} />;
     case "patterns":
@@ -83,18 +82,22 @@ function renderSectionContent(key: ResearchSectionKey, researchStyle: ResearchSt
     case "same-context":
       return <DossierSpecimens researchStyle={researchStyle} />;
     case "evaluation":
-      return <DossierEvaluation groupId={groupId} researchStyle={researchStyle} />;
+      return <DossierEvaluation controls={controls} researchStyle={researchStyle} />;
     case "product-fit":
-      return <DossierProductFit groupId={groupId} researchStyle={researchStyle} />;
+      return <DossierProductFit controls={controls} researchStyle={researchStyle} />;
     case "related":
-      return <DossierRelated researchStyle={researchStyle} />;
+      return <DossierRelated controls={controls} researchStyle={researchStyle} />;
     case "sources":
-      return <DossierSources groupId={groupId} researchStyle={researchStyle} />;
+      return <DossierSources controls={controls} researchStyle={researchStyle} />;
   }
 }
 
-/** The nine research sections, each summary first: badges, meters, and chips, with the full record one press away. */
-function ResearchRecord({ researchStyle, style }: { researchStyle: ResearchStyle; style: DesignStyle }) {
+/**
+ * The nine research sections in one reading column: levels on strips, flagged
+ * risks on the page, and every reason, condition, and source one press away in
+ * the detail panel. Specimens are a figure and take the figure width.
+ */
+function ResearchRecord({ controls, researchStyle, style }: { controls: DetailControls; researchStyle: ResearchStyle; style: DesignStyle }) {
   return (
     <div className="normalized-dossier" aria-label="Normalized research dossier">
       <h2 className="dossier-record-title">Research record</h2>
@@ -103,18 +106,18 @@ function ResearchRecord({ researchStyle, style }: { researchStyle: ResearchStyle
         const id = getResearchSectionId(style.id, key);
 
         return (
-          <section className="normalized-section" id={id} aria-labelledby={`${id}-title`} key={key}>
+          <section
+            aria-labelledby={`${id}-title`}
+            className={`normalized-section normalized-section-${key}`}
+            id={id}
+            key={key}
+          >
             <div className="normalized-section-heading">
-              <div>
-                <span className="normalized-section-index">{String(index + 1).padStart(2, "0")}</span>
-                <h3 id={`${id}-title`}>{title}</h3>
-              </div>
-              <div className="dossier-section-tools">
-                {count ? <span className="dossier-count">{count(researchStyle, style)}</span> : null}
-                {EXPANDABLE_SECTIONS.has(key) ? <ExpandAllButton groupId={getRowGroupId(style.id, key)} /> : null}
-              </div>
+              <span className="normalized-section-index">{String(index + 1).padStart(2, "0")}</span>
+              <h3 id={`${id}-title`}>{title}</h3>
+              {count ? <span className="dossier-count">{count(researchStyle, style)}</span> : null}
             </div>
-            {renderSectionContent(key, researchStyle, style)}
+            {renderSectionContent(key, researchStyle, style, controls)}
           </section>
         );
       })}
@@ -122,20 +125,41 @@ function ResearchRecord({ researchStyle, style }: { researchStyle: ResearchStyle
   );
 }
 
-export function ResearchDossier({ style }: { style: DesignStyle }) {
+/** Says a link's detail was removed, without repeating what the link said. */
+function DetailNotice({ onDismiss }: { onDismiss: () => void }) {
+  return (
+    <div className="dossier-notice" role="status">
+      <p>This link pointed to a detail this dossier does not have, so it opened the dossier instead.</p>
+      <button className="dossier-notice-dismiss" onClick={onDismiss} type="button">Dismiss</button>
+    </div>
+  );
+}
+
+export function ResearchDossier({
+  detailIds,
+  style,
+  switcher,
+}: {
+  detailIds: DetailIds;
+  style: DesignStyle;
+  /** The way to the other styles, shown above the title. */
+  switcher: ReactNode;
+}) {
   const researchStyle = normalizedResearchStyles.find(({ id }) => id === style.id);
   const [historicalMovement] = getMovementsForStyle(evolutionDataset, style.id);
   const [sectionLinks] = useState(() => getSectionLinks(style.id, Boolean(researchStyle)));
   const renderTab = (className?: string) => <DossierReference className={className} style={style} />;
   const Renderer = styleRendererMap[style.id] ?? DefaultDossier;
+  const controls = useDetailParam(detailIds);
+  const view = getDossierDetailView(researchStyle, controls.current, controls);
 
   return (
-    <section className={`dossier-panel dossier-style-${style.id}`} aria-labelledby="dossier-title">
+    <section className="dossier-panel" aria-labelledby="dossier-title">
+      {switcher}
+      {controls.wasRemoved ? <DetailNotice onDismiss={controls.dismissRemoved} /> : null}
+
       <div className="dossier-header">
-        <div>
-          <p>Research dossier</p>
-          <h1 id="dossier-title" tabIndex={-1}>{style.name}</h1>
-        </div>
+        <h1 id="dossier-title" tabIndex={-1}>{style.name}</h1>
         <div className="dossier-header-side">
           <div className="style-tags">
             {style.tags.slice(0, 3).map((tag) => (
@@ -160,15 +184,20 @@ export function ResearchDossier({ style }: { style: DesignStyle }) {
 
       <DossierSectionNav links={sectionLinks} />
 
-      {/* The live scene leads: readers who come to learn a style see it before the record about it. */}
-      <div className="dossier-reference-intro" id={getReferenceSectionId(style.id, "reference")}>
-        <h2>Visual reference</h2>
-        <p>A local scene that demonstrates {style.name}; not a definition.</p>
+      {/* The live scene leads: readers who come to learn a style see it before the record about it.
+          The stage carries the style's own tokens and is the container the renderers measure. */}
+      <div className={`dossier-stage dossier-style-${style.id}`}>
+        <div className="dossier-reference-intro" id={getReferenceSectionId(style.id, "reference")}>
+          <h2>Visual reference</h2>
+          <p>A local scene that demonstrates {style.name}; not a definition.</p>
+        </div>
+
+        <Renderer renderTab={renderTab} style={style} />
       </div>
 
-      <Renderer renderTab={renderTab} style={style} />
+      {researchStyle ? <ResearchRecord controls={controls} researchStyle={researchStyle} style={style} /> : null}
 
-      {researchStyle ? <ResearchRecord researchStyle={researchStyle} style={style} /> : null}
+      <DetailPanel controls={controls} view={view} />
     </section>
   );
 }

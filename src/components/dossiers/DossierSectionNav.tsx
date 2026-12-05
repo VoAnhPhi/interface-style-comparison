@@ -46,6 +46,8 @@ export function DossierSectionNav({ links }: { links: SectionLink[] }) {
       let current = sections[0];
 
       for (const section of sections) {
+        // A folded reference tab has no height of its own; the visible tab stands for the scene.
+        if (section.hasAttribute("hidden")) continue;
         if (section.getBoundingClientRect().top - band <= 0) current = section;
       }
 

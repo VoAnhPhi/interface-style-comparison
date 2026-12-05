@@ -9,13 +9,19 @@ import ResearchWorkspace from "./ResearchWorkspace";
 const NON_CANONICAL_SEARCH = "?classification=visual-aesthetic&ref=newsletter";
 
 function CurrentLocation() {
-  const { pathname, search } = useLocation();
-  return <output aria-label="Current location">{`${pathname}${search}`}</output>;
+  const { hash, pathname, search, state } = useLocation();
+  return (
+    <>
+      <output aria-label="Current location">{`${pathname}${search}`}</output>
+      <output aria-label="Current fragment">{hash}</output>
+      <output aria-label="Current history state">{JSON.stringify(state)}</output>
+    </>
+  );
 }
 
-function renderWorkspaceAt(path: string) {
+function renderWorkspaceAt(path: string, state?: unknown) {
   return render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={[{ pathname: new URL(path, "http://test").pathname, search: new URL(path, "http://test").search, hash: new URL(path, "http://test").hash, state }]}>
       <Routes>
         <Route element={<ResearchWorkspace />} path={APP_ROUTES.explorer} />
         <Route element={<ResearchWorkspace />} path={APP_ROUTES.styleDetail} />
@@ -69,6 +75,24 @@ describe("ResearchWorkspace routes", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Glassmorphism" })).toBeTruthy();
     expect(currentLocation()).toBe("/styles/glassmorphism?classification=visual-aesthetic");
+  });
+
+  it("keeps a valid detail, the fragment, and the history state when it canonicalizes a dossier search", () => {
+    // A fragment with no target on the page: only its survival is under test, not the landing.
+    renderWorkspaceAt("/styles/glassmorphism?ref=newsletter&detail=dna:density#shared-note", { detailPushed: true });
+
+    expect(currentLocation()).toBe("/styles/glassmorphism?detail=dna:density");
+    expect(screen.getByLabelText("Current fragment").textContent).toBe("#shared-note");
+    expect(JSON.parse(screen.getByLabelText("Current history state").textContent ?? "null")).toEqual({ detailPushed: true });
+  });
+
+  it("removes a detail the dossier does not have and says so without repeating it", () => {
+    renderWorkspaceAt("/styles/glassmorphism?detail=fit:<script>");
+
+    expect(currentLocation()).toBe("/styles/glassmorphism");
+    const notice = screen.getByText(/does not have/).closest("[role='status']");
+    expect(notice).toBeTruthy();
+    expect(notice?.textContent).not.toContain("script");
   });
 
   it("reads All 13 styles in the gallery and links every style when no filter is applied", () => {

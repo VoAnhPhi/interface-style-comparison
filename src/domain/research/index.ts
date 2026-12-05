@@ -4,6 +4,7 @@ export * from "./comparison";
 export * from "./compareInterpretation";
 export * from "./catalog";
 export * from "./dataset";
+export * from "./detailParam";
 export * from "./data/evolution";
 export * from "./data/modernSaas";
 export * from "./evidence";

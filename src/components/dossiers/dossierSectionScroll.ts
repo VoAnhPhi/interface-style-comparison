@@ -1,6 +1,35 @@
 import { focusInPageTarget } from "../../routing/focusInPageTarget";
 import { revealInPageTarget } from "../../routing/revealInPageTarget";
 
+/** Frames to wait at most for an unfolded block to count as rendered. */
+const UNFOLD_FRAMES = 10;
+
+/**
+ * Runs `step` once a block the jump just unfolded counts as rendered. Firefox
+ * keeps an until-found block's old style for a while after the attribute goes,
+ * so a focus or a measurement made at once would still see it folded. The
+ * wait ends as soon as the browser reports the target's heading visible, or after a few frames.
+ */
+function afterUnfold(unfolded: boolean, target: HTMLElement, step: () => void) {
+  // content-visibility hides a block's contents, not its own box: check what is inside it.
+  const probe = target.querySelector<HTMLElement>("h1, h2, h3, h4, h5, h6") ?? target.firstElementChild ?? target;
+  if (!unfolded || !probe.checkVisibility) {
+    step();
+    return;
+  }
+
+  let frames = 0;
+  const check = () => {
+    if (probe.checkVisibility() || frames >= UNFOLD_FRAMES) {
+      step();
+      return;
+    }
+    frames += 1;
+    window.requestAnimationFrame(check);
+  };
+  check();
+}
+
 /** Space left between the pinned chrome and a section after an in-page jump. */
 const LANDING_GAP = 12;
 
@@ -21,12 +50,14 @@ export function scrollToDossierSection(id: string): boolean {
   const target = document.getElementById(id);
   if (!target) return false;
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({
-    behavior: reduceMotion ? "auto" : "smooth",
-    top: target.getBoundingClientRect().top + window.scrollY - getPinnedOffset() - LANDING_GAP,
+  afterUnfold(revealInPageTarget(target), target, () => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      behavior: reduceMotion ? "auto" : "smooth",
+      top: target.getBoundingClientRect().top + window.scrollY - getPinnedOffset() - LANDING_GAP,
+    });
+    focusInPageTarget(target);
   });
-  focusInPageTarget(target);
   return true;
 }
 
@@ -48,7 +79,7 @@ export function landOnDossierFragment(id: string): () => void {
   const panel = target?.closest<HTMLElement>(".dossier-panel");
   if (!target || !panel) return () => undefined;
 
-  revealInPageTarget(target);
+  const unfolded = revealInPageTarget(target);
   const align = () => {
     window.scrollTo({
       behavior: "instant",
@@ -56,7 +87,10 @@ export function landOnDossierFragment(id: string): () => void {
     });
   };
   align();
-  focusInPageTarget(target);
+  afterUnfold(unfolded, target, () => {
+    align();
+    focusInPageTarget(target);
+  });
 
   let stopped = false;
   const observer = new ResizeObserver(align);

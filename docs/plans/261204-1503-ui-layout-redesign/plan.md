@@ -69,7 +69,7 @@ Owner decisions (2026-12-04):
 | 1 | [Content architecture and budgets](./phase-01-content-architecture.md) | Completed 2026-12-04 ([decisions](./content-architecture.md)) |
 | 2 | [Hallmark redesign set-up and direction](./phase-02-visual-direction.md) | Completed 2026-12-04 ([Hum, approved](./visual-direction.md)) |
 | 3 | [Tokens, chrome, specimen freeze, detail mechanism](./phase-03-design-system.md) | Completed 2026-12-04 (chrome; detail mechanism moved to phase 4 step 0) |
-| 4 | [Dossier](./phase-04-dossier.md) | Pending |
+| 4 | [Dossier](./phase-04-dossier.md) | Completed 2026-12-05 (owner approved; 375 budget raised to 19) |
 | 5 | [Evolution and Methodology](./phase-05-evolution-methodology.md) | Pending |
 | 6 | [Compare and Finder](./phase-06-compare-finder.md) | Pending |
 | 7 | [Landing, Styles, Not Found, Ask](./phase-07-entry-pages.md) | Pending |

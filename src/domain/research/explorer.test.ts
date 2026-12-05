@@ -74,6 +74,14 @@ describe("Spec 3 Explorer normalized search", () => {
     );
   });
 
+  it("keeps the dossier's open detail last in the canonical search, with a readable colon", () => {
+    const filters = parseExplorerFilters("?classification=visual-aesthetic");
+
+    expect(serializeExplorerFilters(filters, "dna:density")).toBe("?classification=visual-aesthetic&detail=dna:density");
+    expect(serializeExplorerFilters(DEFAULT_EXPLORER_FILTERS, "evaluation:all")).toBe("?detail=evaluation:all");
+    expect(serializeExplorerFilters(filters)).toBe("?classification=visual-aesthetic");
+  });
+
   it("normalizes unsupported URL filter values to safe defaults", () => {
     expect(parseExplorerFilters(
       "?classification=unknown&era=1990s&density=unknown&weight=unknown&maturity=unknown&tag=Unknown",
