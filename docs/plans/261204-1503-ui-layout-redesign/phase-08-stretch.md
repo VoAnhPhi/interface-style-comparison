@@ -20,6 +20,21 @@
 | Scroll-driven content animation | Not planned | `animation-timeline` Baseline only since October 2026 |
 | Radar charts | Not planned | Area reads as a score; axis order distorts ordinal levels |
 
+## Owner decision (2026-12-05)
+
+No item is built; the phase closes without code.
+
+- Reading mode: dropped. The default reading already meets the WCAG SC 1.4.8 values the toggle
+  would apply: 0% of reading words in lines over 80 characters on every measured page (dossier,
+  Evolution, Methodology, Compare, Finder), reading text 16-18px at 1.5-1.6 line height, no
+  justified text. A toggle would change almost nothing and add a state to test.
+- Definition previews: dropped. The detail panel already opens every reason in one press; a
+  hover layer meeting WCAG 1.4.13 on every strip row would add noise for little gain.
+- One shared table-of-contents component: not built. Four section navigations remain (dossier,
+  Evolution, Methodology, Compare) with different behaviour; merging them is an engineering
+  refactor with no reader-visible change.
+- Route View Transitions, scroll-driven animation, radar charts: unchanged (deferred / not planned).
+
 ## Success criteria
 - Each shipped item passes reduced motion, keyboard, the page metrics, and the
   Hallmark sweep; owner approves; commit.

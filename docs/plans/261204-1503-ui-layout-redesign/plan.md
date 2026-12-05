@@ -73,7 +73,7 @@ Owner decisions (2026-12-04):
 | 5 | [Evolution and Methodology](./phase-05-evolution-methodology.md) | Completed 2026-12-05 (owner approved; budgets raised to 7.5/20 and 7/18) |
 | 6 | [Compare and Finder](./phase-06-compare-finder.md) | Completed 2026-12-05 (owner approved; budgets raised to Compare 5/15, Finder 3.5/9) |
 | 7 | [Landing, Styles, Not Found, Ask](./phase-07-entry-pages.md) | Completed 2026-12-05 (owner approved) |
-| 8 | [Stretch](./phase-08-stretch.md) | Pending |
+| 8 | [Stretch](./phase-08-stretch.md) | Closed 2026-12-05 (owner: no item built) |
 | 9 | [Verification, tests, and documentation](./phase-09-verification.md) | Pending |
 
 Order: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9. Effort: 6 + 12 + 8 + 16 + 26 +
