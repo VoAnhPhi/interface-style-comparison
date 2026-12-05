@@ -1,7 +1,7 @@
 # Spec 3 Current State
 
 Audit date: 2026-07-23
-Implementation update: 2026-12-05 (US-025 layout redesign, on `feat/layout-redesign`)
+Implementation update: 2026-12-05 (US-025 layout redesign)
 
 ## Executive Status
 
@@ -15,7 +15,7 @@ sources and claims keep the research pass that checked them. The owner also
 approved the Compare reasoning (`CONTEXT_FOCUS`). Analytics is defined without
 tracking.
 
-US-025 (2026-12-05, on `feat/layout-redesign`, not yet merged) redesigned the
+US-025 (2026-12-05, on `origin/developer`) redesigned the
 layout of every route so pages carry the same research with less text on
 screen: the Hum look (Chillax heads, DM Sans reading text, grained paper), a
 URL-driven detail panel (`?detail=<kind>:<id>`) for every reason, condition,

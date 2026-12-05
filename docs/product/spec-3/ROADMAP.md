@@ -15,7 +15,7 @@
 | S3.7 | Methodology | Public research workflow, source standards, limitations, and interpretation rules | P2 | completed | S3.1, S3.3 |
 | S3.8 | Finder | Explainable product-context recommendations | P3 | completed 2026-12-01 (`US-023`) | S3.4, S3.5, evaluation validation |
 | S3.9 | Full report | Deep research publication | P3 | closed 2026-12-04 (source report lost) | normalized research pipeline |
-| S3.10 | Layout redesign | Every route carries the same research with less text on screen | P1 | implemented 2026-12-05 (`US-025`, on `feat/layout-redesign`) | S3.4-S3.8 |
+| S3.10 | Layout redesign | Every route carries the same research with less text on screen | P1 | completed 2026-12-05 (`US-025`) | S3.4-S3.8 |
 
 ## Epic F0: Foundation Closure
 

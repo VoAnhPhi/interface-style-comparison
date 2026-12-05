@@ -2,7 +2,7 @@
 
 ## Status
 
-implemented (2026-12-05), on `feat/layout-redesign`, not merged
+implemented (2026-12-05); merged into `developer` and pushed (`446d2270..933120ac`)
 
 ## Lane
 
@@ -82,7 +82,7 @@ Plan, decisions, and per-phase evidence:
 | Integration | `npm run typecheck`, `npm run lint` clean |
 | E2E | `npx playwright test`: 248 passed, 10 skipped (existing WebKit tab-order and Chromium-only skips); new: `e2e/detail-panel.spec.ts` (owner exception) |
 | Platform | `e2e/metrics/page-metrics.mjs` and `e2e/metrics/sentence-check.mjs` on `vite preview`; anchor, specimen, and token-refactor diffs below |
-| Release | Commits per approved phase on `feat/layout-redesign`; merge into `developer` waits for the owner |
+| Release | Commits per approved phase on `feat/layout-redesign`; fast-forwarded into `developer` and pushed on 2026-12-05 at the owner's request |
 
 ## Evidence
 
