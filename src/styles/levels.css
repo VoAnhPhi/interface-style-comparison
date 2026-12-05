@@ -1,7 +1,7 @@
 /*
- * Qualitative level badges, complexity pips, Visual DNA meters, and diff
- * markers (src/components/research/LevelBadges.tsx). Every level is text plus
- * a distinct glyph; color only reinforces. The tones are computed on each
+ * Qualitative levels, complexity pips, Visual DNA meters, and diff markers
+ * (src/components/research/LevelBadges.tsx). Every level is text plus a
+ * distinct glyph; colour only marks the flagged ones. The tones are computed on each
  * badge, so they follow the --text and --surface of whatever page hosts it.
  * Each ink keeps enough of --text to reach 4.5:1 on its own tint over both a
  * light surface and the dark glass and futuristic dossier surfaces.
@@ -11,12 +11,7 @@
 .cmp-dna-value,
 .cmp-diff {
 	--level-ink-2: color-mix(in srgb, var(--text) 58%, var(--muted));
-	--level-green-ink: color-mix(in srgb, var(--green) 70%, var(--text));
-	--level-green-soft: color-mix(in srgb, var(--green) 9%, var(--surface));
 	--level-orange-ink: color-mix(in srgb, var(--orange) 50%, var(--text));
-	--level-orange-soft: color-mix(in srgb, var(--orange) 9%, var(--surface));
-	--level-red-ink: color-mix(in srgb, var(--red) 55%, var(--text));
-	--level-red-soft: color-mix(in srgb, var(--red) 7%, var(--surface));
 }
 
 .cmp-level {
@@ -24,48 +19,29 @@
 	align-items: center;
 	gap: 6px;
 	width: fit-content;
-	min-height: 26px;
-	padding: 3px 10px 3px 8px;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--surface);
+	min-height: 24px;
 	color: var(--level-ink-2);
-	font-size: 0.78rem;
-	font-weight: 750;
+	font-family: var(--font-display, inherit);
+	font-size: 0.875rem;
+	font-weight: 500;
 	line-height: 1.2;
 	white-space: nowrap;
 }
 
-.cmp-level--strong {
-	border-color: color-mix(in srgb, var(--green) 40%, transparent);
-	background: var(--level-green-soft);
-	color: var(--level-green-ink);
-}
-
-.cmp-level--positive {
-	border-color: color-mix(in srgb, var(--green) 40%, transparent);
-	color: var(--level-green-ink);
-}
-
-.cmp-level--neutral {
-	background: var(--surface-soft);
-}
-
-.cmp-level--caution {
-	border-color: color-mix(in srgb, var(--orange) 45%, transparent);
-	background: var(--level-orange-soft);
-	color: var(--level-orange-ink);
-}
-
+/*
+ * A level is a word with its glyph, in ink, without a frame: the level is a
+ * fact, not a button. Only a level that flags a risk (requires care, weak,
+ * low fit, not recommended) takes the one loud colour, coral.
+ */
+.cmp-level--caution,
 .cmp-level--negative {
-	border-color: color-mix(in srgb, var(--red) 40%, transparent);
-	background: var(--level-red-soft);
-	color: var(--level-red-ink);
+	color: var(--color-accent-3-ink, var(--level-orange-ink));
+	font-weight: 600;
 }
 
+.cmp-level--muted,
 .cmp-level--missing {
-	border-style: dashed;
-	border-color: var(--soft);
+	color: var(--muted);
 }
 
 .cmp-pips {

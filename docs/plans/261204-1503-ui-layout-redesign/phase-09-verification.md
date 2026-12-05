@@ -44,6 +44,11 @@
 - Remove the old tokens and per-page token sets once no page uses them.
 - Harness story and trace; project memory.
 
+## Open from earlier phases
+- One unidentified failure in `layout.spec.ts` / `contrast.spec.ts` (chromium) on 2026-12-05,
+  1 run in about 420 test runs; not reproduced in 6 later runs including `--repeat-each=3`.
+  Watch for it in the full suite with the failing test's name kept.
+
 ## Success criteria
 - Every page within its budgets at 1440 and 375, or the gap named and accepted.
 - All gates green; owner approves merging `feat/layout-redesign` into

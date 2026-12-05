@@ -54,6 +54,7 @@ typed by the owner on 2026-12-04.
 | "Never a square corner" | Kept: every corner is rounded, only smaller | The theme's do-not still holds |
 | Chillax from the Fontshare CDN | Chillax woff2 files self-hosted under `src/assets/fonts/chillax/` | No runtime request to a third party (red team); Chillax is not on Fontsource |
 | Grain and torn edges on every sheet | Grain on the product chrome only; torn edges on at most the page bands; never on renderers or specimens | Principle 7: the 13 styles are the subject and keep their own look |
+| Level badges as tinted pills (green, orange, red), from before Hum | Owner, 2026-12-05: a level is a word with its glyph in ink, no frame; only flagged levels (requires care, weak, low fit, not recommended, low fit recommendation) in coral ink (`--color-accent-3-ink`); `use-selectively` is no longer coloured as a risk. Everywhere: dossier, panel, Compare, Finder | Owner disliked the colours and the button-like states; Hum keeps coral for the one loud moment |
 | Hallmark's landing rules on every page | Landing and Styles are pages; dossier, Evolution, Methodology are long reading pages under `copy: verbatim`; Finder and Compare are app screens (theme lends palette, faces, radius only) | Hallmark `flow.md` App screens; owner decision to keep every sentence |
 
 Body text: decided at the phase 3 check (owner, 2026-12-04): Chillax stays for

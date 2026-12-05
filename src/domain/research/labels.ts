@@ -219,7 +219,8 @@ export const PRODUCT_FIT_TONES: Record<ProductFitLevel, LevelTone> = {
   excellent: "strong",
   high: "positive",
   medium: "neutral",
-  "use-selectively": "caution",
+  // A conditional fit, not a risk: it reads like the other levels; low and not-recommended carry the risk colour.
+  "use-selectively": "neutral",
   low: "caution",
   "not-recommended": "negative",
   "not-evaluated": "missing",
@@ -229,6 +230,6 @@ export const RECOMMENDATION_LEVEL_TONES: Record<RecommendationLevel, LevelTone> 
   "very-strong-fit": "strong",
   "strong-fit": "positive",
   "conditional-fit": "neutral",
-  "use-selectively": "caution",
+  "use-selectively": "neutral",
   "low-fit": "caution",
 };

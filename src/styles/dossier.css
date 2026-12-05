@@ -699,6 +699,9 @@
 }
 
 .level-row-value {
+	/* A flex box, not an inline span: an inline wrapper adds the row's 18px line box around the level and pushes it off centre. */
+	display: flex;
+	align-items: center;
 	justify-self: end;
 }
 
