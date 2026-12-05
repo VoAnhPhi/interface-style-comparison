@@ -1,4 +1,3 @@
-import type { MouseEvent } from "react";
 import {
   CORE_EVALUATION_CRITERIA,
   EXTENDED_EVALUATION_CRITERIA,
@@ -10,11 +9,6 @@ import {
   type ResearchStyle,
   type StyleRelationship,
 } from "../../../domain/research";
-
-/** A plain left click, the only kind a link handles in place; the others open a tab or a window. */
-export function isPlainLeftClick(event: MouseEvent) {
-  return event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
-}
 
 /** The ten criteria in page order: the six core criteria, then the four extended ones. */
 export function getOrderedEvaluations(researchStyle: ResearchStyle): Evaluation[] {

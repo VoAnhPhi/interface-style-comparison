@@ -5,13 +5,13 @@ import {
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
 } from "react";
 import { Link, useLocation, useNavigate, useNavigationType, useParams } from "react-router";
 import { designStyles, type DesignStyle } from "../../data/designStyles";
 import { ResearchDossier } from "../dossiers/ResearchDossier";
 import { getDossierDetailIds } from "../dossiers/detail/dossierDetail";
-import { markDetailRemoved } from "../dossiers/detail/useDetailParam";
+import { isPlainLeftClick } from "../research/detail/clicks";
+import { markDetailRemoved } from "../research/detail/useDetailParam";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
 import { NotFoundPage } from "../NotFoundPage";
 import { SiteHeader } from "../SiteHeader";
@@ -399,11 +399,6 @@ function CommandPalette({
       </div>
     </div>
   );
-}
-
-/** A plain left click, the only kind that keeps the current tab and so the current focus. */
-function isPlainLeftClick(event: ReactMouseEvent) {
-  return event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey;
 }
 
 /**

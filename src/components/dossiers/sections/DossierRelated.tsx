@@ -8,11 +8,11 @@ import {
 } from "../../../domain/research";
 import { getCompareRoute, getStyleRoute } from "../../../routing/routes";
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
-import { DetailLink } from "../detail/DetailPanel";
+import { DetailLink } from "../../research/detail/DetailPanel";
 import { getOutgoingRelationships, getRelationshipTitle } from "../detail/detailRecord";
-import type { DetailControls } from "../detail/useDetailParam";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { EvidenceTrail } from "./EvidenceTrail";
-import { ReadAllRecord } from "./LevelStrip";
+import { ReadAllRecord } from "../../research/detail/ReadAll";
 
 /** Why two directions relate, with the evidence for it. */
 export function RelationDetail({ controls, relationship, researchStyle }: { controls: DetailControls; relationship: StyleRelationship; researchStyle: ResearchStyle }) {

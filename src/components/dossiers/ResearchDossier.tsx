@@ -43,9 +43,10 @@ import { DossierSources } from "./sections/DossierSources";
 import { DossierSpecimens } from "./sections/DossierSpecimens";
 import { DossierVisualDNA } from "./sections/DossierVisualDNA";
 import type { DossierRenderer } from "./types";
-import { DetailPanel } from "./detail/DetailPanel";
+import { DetailNotice } from "../research/detail/DetailNotice";
+import { DetailPanel } from "../research/detail/DetailPanel";
 import { getDossierDetailView } from "./detail/dossierDetail";
-import { useDetailParam, type DetailControls } from "./detail/useDetailParam";
+import { useDetailParam, type DetailControls } from "../research/detail/useDetailParam";
 import "../../styles/dossier.css";
 
 const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
@@ -125,16 +126,6 @@ function ResearchRecord({ controls, researchStyle, style }: { controls: DetailCo
   );
 }
 
-/** Says a link's detail was removed, without repeating what the link said. */
-function DetailNotice({ onDismiss }: { onDismiss: () => void }) {
-  return (
-    <div className="dossier-notice" role="status">
-      <p>This link pointed to a detail this dossier does not have, so it opened the dossier instead.</p>
-      <button className="dossier-notice-dismiss" onClick={onDismiss} type="button">Dismiss</button>
-    </div>
-  );
-}
-
 export function ResearchDossier({
   detailIds,
   style,
@@ -156,7 +147,7 @@ export function ResearchDossier({
   return (
     <section className="dossier-panel" aria-labelledby="dossier-title">
       {switcher}
-      {controls.wasRemoved ? <DetailNotice onDismiss={controls.dismissRemoved} /> : null}
+      {controls.wasRemoved ? <DetailNotice onDismiss={controls.dismissRemoved} place="dossier" /> : null}
 
       <div className="dossier-header">
         <h1 id="dossier-title" tabIndex={-1}>{style.name}</h1>

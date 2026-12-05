@@ -3,57 +3,21 @@ import {
   EVOLUTION_SECTION_IDS,
   getSourceTypeAnchorId,
   SOURCE_TYPE_LABELS,
-  type ResearchSource,
 } from "../../domain/research";
 import { getMethodologyRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
-import { Disclosure } from "../research/Disclosure";
-import { requestScrollTriggerRefresh } from "./motion";
-import { formatIsoDate, getSourceAnchorId } from "./sources";
-import { YearText } from "./YearText";
+import { DetailLink } from "../research/detail/DetailPanel";
+import { ReadAllLink, ReadAllRecord } from "../research/detail/ReadAll";
+import type { DetailControls } from "../research/detail/useDetailParam";
+import { EvolutionReadAll, type EvolutionRecord } from "./EvolutionDetailParts";
+import { getSourceAnchorId } from "./sources";
 
 /** One shared description for every external link, instead of a hidden note per link. */
 const NEW_TAB_NOTE_ID = "evo-sources-new-tab";
 
-/** Authors, full date, notes, limitations, and retrieval date: the part a numbered ref opens. */
-function SourceDetails({ source }: { source: ResearchSource }) {
-  const byline = [
-    source.authors.length > 0 ? source.authors.join(", ") : undefined,
-    source.publishedAt ? formatIsoDate(source.publishedAt) : undefined,
-  ].filter(Boolean).join(" · ");
-
-  if (!byline && !source.notes && source.limitations.length === 0 && !source.retrievedAt) {
-    return null;
-  }
-
-  return (
-    <Disclosure
-      className="evo-disclosure evo-source-more"
-      memoryKey={`evolution:${getSourceAnchorId(source.id)}`}
-      onToggle={requestScrollTriggerRefresh}
-      openOnTarget
-      summary="Notes"
-      summaryLabel={`Notes: ${source.title}`}
-    >
-      {byline ? <p className="evo-source-byline">{byline}</p> : null}
-      {source.notes ? (
-        <p className="evo-source-notes"><YearText text={source.notes} /></p>
-      ) : null}
-      {source.limitations.length > 0 ? (
-        <p className="evo-source-limits">
-          <span className="evo-source-limits-label">Limitations.</span>{" "}
-          <YearText text={source.limitations.join(" ")} />
-        </p>
-      ) : null}
-      {source.retrievedAt ? (
-        <p className="evo-source-retrieved">Retrieved {formatIsoDate(source.retrievedAt)}</p>
-      ) : null}
-    </Disclosure>
-  );
-}
-
 /** The ordered list announces each source's number; the review status sits once, in the page hero. */
-export function EvolutionSources({ sources }: { sources: readonly ResearchSource[] }) {
+export function EvolutionSources({ controls, record }: { controls: DetailControls; record: EvolutionRecord }) {
+  const { sources } = record.dataset;
   return (
     <section
       aria-labelledby="evo-sources-title"
@@ -75,7 +39,6 @@ export function EvolutionSources({ sources }: { sources: readonly ResearchSource
         {sources.map((source, index) => (
           <li
             className="evo-source evo-anchor-target"
-            data-evo-reveal=""
             data-in-page-target=""
             id={getSourceAnchorId(source.id)}
             key={source.id}
@@ -109,11 +72,24 @@ export function EvolutionSources({ sources }: { sources: readonly ResearchSource
                   {SOURCE_TYPE_LABELS[source.type]}
                 </Link>
               </p>
-              <SourceDetails source={source} />
+              <DetailLink
+                aria-label={`Notes: ${source.title}`}
+                className="evo-source-notes-link"
+                controls={controls}
+                detail={{ kind: "source", id: source.id }}
+              >
+                Notes
+              </DetailLink>
             </div>
           </li>
         ))}
       </ol>
+      <p className="read-all-row">
+        <ReadAllLink controls={controls} kind="source">Read all {sources.length} source notes</ReadAllLink>
+      </p>
+      <ReadAllRecord label="Source notes">
+        <EvolutionReadAll controls={controls} kind="source" record={record} />
+      </ReadAllRecord>
     </section>
   );
 }

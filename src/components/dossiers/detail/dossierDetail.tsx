@@ -16,8 +16,8 @@ import { FitDetail, FitReadAll } from "../sections/DossierProductFit";
 import { RelationDetail, RelationReadAll } from "../sections/DossierRelated";
 import { getOrderedEvaluations, getOrderedFits, getOutgoingRelationships, getRelationshipTitle } from "./detailRecord";
 import { SourceDetail, SourcesReadAll } from "../sections/DossierSources";
-import type { DetailStep, DetailView } from "./DetailPanel";
-import type { DetailControls } from "./useDetailParam";
+import type { DetailStep, DetailView } from "../../research/detail/DetailPanel";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 
 type DossierKind = Extract<DetailKind, "dna" | "evaluation" | "fit" | "relation" | "source">;
 

@@ -2,38 +2,16 @@ import type { CSSProperties } from "react";
 import { Link } from "react-router";
 import {
   EVOLUTION_SECTION_IDS,
-  getTransitionsForMovement,
-  type EvolutionDataset,
   type EvolutionMovement,
-  type EvolutionTransition,
   type ResearchStyle,
 } from "../../domain/research";
-import { getEvolutionRoute, getStyleRoute } from "../../routing/routes";
-import { Disclosure } from "../research/Disclosure";
-import { AttributionPills, InterpretationNote } from "./Attribution";
-import { requestScrollTriggerRefresh } from "./motion";
-import type { SourceLookup } from "./sources";
-import { TRANSITION_KIND_DETAILS } from "./labels";
-import { StyleChips } from "./StyleChips";
-import { YearText } from "./YearText";
+import { getStyleRoute } from "../../routing/routes";
+import { DetailLink } from "../research/detail/DetailPanel";
+import { ReadAllLink, ReadAllRecord } from "../research/detail/ReadAll";
+import type { DetailControls } from "../research/detail/useDetailParam";
+import { EvolutionReadAll, type EvolutionRecord } from "./EvolutionDetailParts";
 
 const TICK_STEP_YEARS = 5;
-
-/** Breaks a period label only between words, never inside "2000s-2013". */
-function PeriodLabel({ label }: { label: string }) {
-  const words = label.split(" ");
-
-  return (
-    <>
-      {words.map((word, index) => (
-        <span className="evo-nowrap" key={`${word}-${index}`}>
-          {word}
-          {index < words.length - 1 ? " " : null}
-        </span>
-      ))}
-    </>
-  );
-}
 
 type PeriodDomain = {
   start: number;
@@ -63,7 +41,7 @@ function toPercent(value: number): string {
   return `${Math.round(value * 10000) / 100}%`;
 }
 
-function PeriodChart({ movements }: { movements: readonly EvolutionMovement[] }) {
+function PeriodChart({ controls, movements }: { controls: DetailControls; movements: readonly EvolutionMovement[] }) {
   if (movements.length === 0) {
     return null;
   }
@@ -116,10 +94,18 @@ function PeriodChart({ movements }: { movements: readonly EvolutionMovement[] })
             width: toPercent((endExclusive - period.start) / span),
           };
 
+          // The row is the movement on the page: its id is the anchor `/evolution#<movement>`
+          // lands on, and the row opens the movement's story in the detail panel.
           return (
-            <li key={movement.id}>
-              <Link className="evo-period-row" to={getEvolutionRoute(movement.id)}>
-                <span className="evo-period-name">{movement.name}</span>
+            <li
+              className="evo-period-item evo-anchor-target"
+              data-in-page-target=""
+              id={movement.id}
+              key={movement.id}
+              tabIndex={-1}
+            >
+              <DetailLink className="evo-period-row" controls={controls} detail={{ kind: "movement", id: movement.id }}>
+                <span className="evo-period-name" id={`${movement.id}-title`}>{movement.name}</span>
                 <span className="evo-visually-hidden">, </span>
                 <span className="evo-period-label">
                   {period.label}
@@ -135,7 +121,7 @@ function PeriodChart({ movements }: { movements: readonly EvolutionMovement[] })
                     style={barStyle}
                   />
                 </span>
-              </Link>
+              </DetailLink>
             </li>
           );
         })}
@@ -144,141 +130,16 @@ function PeriodChart({ movements }: { movements: readonly EvolutionMovement[] })
   );
 }
 
-function TransitionLinks({
-  label,
-  transitions,
-}: {
-  label: string;
-  transitions: readonly EvolutionTransition[];
-}) {
-  if (transitions.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="evo-movement-links">
-      <h4>{label}</h4>
-      <ul>
-        {transitions.map((transition) => (
-          <li key={transition.id}>
-            <Link to={getEvolutionRoute(transition.id)}>{transition.name}</Link>
-            <span className="evo-movement-link-kind">
-              {TRANSITION_KIND_DETAILS[transition.kind].label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/**
- * Context, characteristics, limitations, the transitions around the movement,
- * and the interpretation note, one disclosure away. A deep link to the
- * movement opens it (see revealInPageTarget).
- */
-function MovementDetails({
-  dataset,
-  movement,
-}: {
-  dataset: EvolutionDataset;
-  movement: EvolutionMovement;
-}) {
-  const { incoming, outgoing } = getTransitionsForMovement(dataset, movement.id);
-
-  return (
-    <Disclosure
-      className="evo-disclosure"
-      memoryKey={`evolution:${movement.id}`}
-      onToggle={requestScrollTriggerRefresh}
-      openOnTarget
-      summary="Details"
-      summaryLabel={`Details: ${movement.name}`}
-    >
-      <p className="evo-movement-context"><YearText text={movement.context} /></p>
-      <div className="evo-movement-columns">
-        <div className="evo-movement-list is-characteristics">
-          <h4>Characteristics</h4>
-          <ul>
-            {movement.characteristics.map((item) => <li key={item}><YearText text={item} /></li>)}
-          </ul>
-        </div>
-        <div className="evo-movement-list is-limitations">
-          <h4>Limitations</h4>
-          <ul>
-            {movement.limitations.map((item) => <li key={item}><YearText text={item} /></li>)}
-          </ul>
-        </div>
-      </div>
-      {incoming.length > 0 || outgoing.length > 0 ? (
-        <div className="evo-movement-transitions">
-          <TransitionLinks label="Grew out of" transitions={incoming} />
-          <TransitionLinks label="Led to" transitions={outgoing} />
-        </div>
-      ) : null}
-      <InterpretationNote attribution={movement.attribution} />
-    </Disclosure>
-  );
-}
-
-/** The movement in summary form: period, name, catalog styles, impact, and attribution. */
-function MovementCard({
-  dataset,
-  lookup,
-  movement,
-  stylesById,
-}: {
-  dataset: EvolutionDataset;
-  lookup: SourceLookup;
-  movement: EvolutionMovement;
-  stylesById: ReadonlyMap<string, ResearchStyle>;
-}) {
-  const titleId = `${movement.id}-title`;
-
-  return (
-    <article
-      aria-labelledby={titleId}
-      className="evo-movement evo-anchor-target"
-      data-evo-reveal=""
-      data-in-page-target=""
-      id={movement.id}
-      tabIndex={-1}
-    >
-      <header className="evo-movement-header">
-        <p className="evo-movement-period">
-          <span className="evo-mono"><YearText text={movement.period.label} /></span>
-          {movement.period.approximate ? <span className="evo-badge">Approximate period</span> : null}
-        </p>
-        <h3 className="evo-movement-title" id={titleId}>{movement.name}</h3>
-        <div className="evo-movement-styles">
-          <StyleChips
-            emptyText="Not represented by a catalog style yet."
-            label="In the catalog"
-            styleIds={movement.styleIds}
-            stylesById={stylesById}
-          />
-        </div>
-      </header>
-      <p className="evo-movement-impact"><YearText text={movement.impact} /></p>
-      <AttributionPills attribution={movement.attribution} lookup={lookup} />
-      <MovementDetails dataset={dataset} movement={movement} />
-    </article>
-  );
-}
-
 export function EvolutionTimeline({
-  dataset,
-  lookup,
-  movements,
+  controls,
+  record,
   styles,
-  stylesById,
 }: {
-  dataset: EvolutionDataset;
-  lookup: SourceLookup;
-  movements: readonly EvolutionMovement[];
+  controls: DetailControls;
+  record: EvolutionRecord;
   styles: readonly ResearchStyle[];
-  stylesById: ReadonlyMap<string, ResearchStyle>;
 }) {
+  const { movements } = record;
   const placedStyleIds = new Set(movements.flatMap(({ styleIds }) => styleIds));
   const unplacedStyles = styles.filter(({ id }) => !placedStyleIds.has(id));
 
@@ -299,32 +160,14 @@ export function EvolutionTimeline({
         </p>
       </header>
 
-      <PeriodChart movements={movements} />
+      <PeriodChart controls={controls} movements={movements} />
 
-      <div className="evo-timeline-wrap">
-        <span className="evo-rail" aria-hidden="true">
-          <span className="evo-rail-fill" />
-        </span>
-        <ol className="evo-timeline">
-          {movements.map((movement) => (
-            <li className="evo-timeline-item" key={movement.id}>
-              <div className="evo-timeline-marker" aria-hidden="true">
-                <span className="evo-timeline-year">
-                  <PeriodLabel label={movement.period.label} />
-                  {movement.period.approximate ? <small>approx.</small> : null}
-                </span>
-                <span className="evo-timeline-dot" />
-              </div>
-              <MovementCard
-                dataset={dataset}
-                lookup={lookup}
-                movement={movement}
-                stylesById={stylesById}
-              />
-            </li>
-          ))}
-        </ol>
-      </div>
+      <p className="read-all-row">
+        <ReadAllLink controls={controls} kind="movement">Read all {movements.length} movement stories</ReadAllLink>
+      </p>
+      <ReadAllRecord label="Movement stories">
+        <EvolutionReadAll controls={controls} kind="movement" record={record} />
+      </ReadAllRecord>
 
       {unplacedStyles.length > 0 ? (
         <aside className="evo-unplaced" data-evo-reveal="">

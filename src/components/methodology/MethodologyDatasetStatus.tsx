@@ -78,11 +78,39 @@ function getVersionNote(status: MethodologyDatasetStatus) {
     : "Records use more than one version; the number of records per version is in brackets.";
 }
 
+/** The statuses that hold records, as words: "all published" when one status holds every record. */
+function describeCounts<Value extends string>(
+  counts: readonly MethodologyCount<Value>[],
+  terms: readonly MethodologyTerm<Value>[],
+  total: number,
+) {
+  const held = counts.filter(({ count }) => count > 0);
+  const label = (value: Value) => (terms.find((term) => term.value === value)?.label ?? value).toLowerCase();
+
+  if (held.length === 1 && held[0].count === total) return { all: true, text: label(held[0].value) };
+  return { all: false, text: held.map(({ count, value }) => `${count} ${label(value)}`).join(", ") };
+}
+
+/**
+ * The dataset in one sentence, with only the statuses that hold records
+ * ("13 records, all published and approved"); the zero counts are in the breakdown.
+ */
+function describeDataset(status: MethodologyDatasetStatus) {
+  if (status.recordCount === 0) return "No records are loaded.";
+
+  const records = pluralize(status.recordCount, "record");
+  const content = describeCounts(status.contentStatuses, METHODOLOGY_CONTENT_STATUSES, status.recordCount);
+  const review = describeCounts(status.reviewStatuses, METHODOLOGY_REVIEW_STATUSES, status.recordCount);
+
+  if (content.all && review.all) return `${records}, all ${content.text} and ${review.text}.`;
+  return `${records}: ${content.all ? `all ${content.text}` : content.text}; review: ${review.all ? `all ${review.text}` : review.text}.`;
+}
+
 /**
  * Live status of the normalized research records. Every number is a count
  * of records, so the panel stays honest as research content changes and
- * never turns into a score. The content-status counts stay visible; the
- * review, coverage, and version breakdown sits one press away.
+ * never turns into a score. One sentence names the statuses that hold
+ * records; every count, coverage, and version sits one press away.
  */
 export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatus }) {
   const { isTargeted, anchorProps } = useAnchorTarget(METHODOLOGY_DATASET_STATUS_ID);
@@ -112,18 +140,7 @@ export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatu
         </a>
       </div>
 
-      <dl aria-label="Records by content status" className="methodology-stats">
-        <div className="methodology-stat" data-kind="total">
-          <dt>{status.recordCount === 1 ? "Record" : "Records"}</dt>
-          <dd>{status.recordCount}</dd>
-        </div>
-        {status.contentStatuses.map(({ value, count }) => (
-          <div className="methodology-stat" data-zero={count === 0 ? "true" : undefined} key={value}>
-            <dt>{METHODOLOGY_CONTENT_STATUSES.find((term) => term.value === value)?.label ?? value}</dt>
-            <dd>{count}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="methodology-dataset-summary">{describeDataset(status)}</p>
 
       <Disclosure
         className="methodology-dataset-breakdown"
@@ -139,6 +156,11 @@ export function DatasetStatusPanel({ status }: { status: MethodologyDatasetStatu
           </a>
         </p>
         <div className="methodology-dataset-groups">
+          <section aria-labelledby="dataset-content-status-title" className="methodology-dataset-group">
+            <h3 id="dataset-content-status-title">Content status</h3>
+            <StatusCounts counts={status.contentStatuses} terms={METHODOLOGY_CONTENT_STATUSES} />
+          </section>
+
           <section aria-labelledby="dataset-review-status-title" className="methodology-dataset-group">
             <h3 id="dataset-review-status-title">Review status</h3>
             <StatusCounts counts={status.reviewStatuses} terms={METHODOLOGY_REVIEW_STATUSES} />

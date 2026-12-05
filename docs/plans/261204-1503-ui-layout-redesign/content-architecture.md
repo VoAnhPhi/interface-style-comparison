@@ -171,8 +171,8 @@ Measured with `e2e/metrics/page-metrics.mjs` on the build; today's value from
 | --- | --- | --- | --- | --- |
 | Dossier, rule A | 6 or fewer, renderer included [10.5-12.8] | 19 or fewer [20-26] (owner, 2026-12-05: was 12; the scene and the specimen alone pass 12 at 375 and keep their own layout) | the rule A column above, plus labels | 1 [10] |
 | Dossier, rule B | 7 or fewer for the heaviest styles | 14 or fewer | the rule B column above | 1 [10] |
-| Evolution | 6 or fewer [15] | 14 or fewer [35.3] | 700 or fewer [1,613] | 1 per group |
-| Methodology | 6 or fewer [12.4] | 12 or fewer [19.8] | 700 or fewer [998] | |
+| Evolution | 7.5 or fewer [15] (owner, 2026-12-05: was 6) | 20 or fewer [35.3] (owner, 2026-12-05: was 14) | 700 or fewer [1,613] | 1 per group |
+| Methodology | 7 or fewer [12.4] (owner, 2026-12-05: was 6) | 18 or fewer [19.8] (owner, 2026-12-05: was 12) | 700 or fewer [998] | |
 | Compare, 3 styles | 4 or fewer [5.6] | 9 or fewer [13.7] | US-019's 450, specimen text excluded [589] | 1 |
 | Finder, example | 3 or fewer [3.5] | 7 or fewer [9] | 450 or fewer [562] | |
 

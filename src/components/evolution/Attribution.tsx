@@ -7,13 +7,22 @@ import {
   type ResearchAttribution,
 } from "../../domain/research";
 import { getEvolutionRoute, getMethodologyRoute } from "../../routing/routes";
+import { DetailLink } from "../research/detail/DetailPanel";
+import type { DetailControls } from "../research/detail/useDetailParam";
 import { type SourceLookup, getSourceAnchorId, describeSource } from "./sources";
 import { YearText } from "./YearText";
 
+/**
+ * Numbered refs to the page's sources. Inside the detail panel (`controls`
+ * given) a ref switches the panel to that source; on the page it jumps to
+ * the source's entry.
+ */
 export function SourceRefs({
+  controls,
   lookup,
   sourceIds,
 }: {
+  controls?: DetailControls;
   lookup: SourceLookup;
   sourceIds: readonly string[];
 }) {
@@ -29,6 +38,21 @@ export function SourceRefs({
         const source = lookup.byId.get(id)!;
         const number = lookup.numberById.get(id)!;
         const description = describeSource(source);
+
+        if (controls) {
+          return (
+            <DetailLink
+              aria-label={`Source ${number}: ${description}`}
+              className="evo-ref"
+              controls={controls}
+              detail={{ kind: "source", id }}
+              key={id}
+              title={description}
+            >
+              {number}
+            </DetailLink>
+          );
+        }
 
         return (
           <Link
@@ -66,9 +90,11 @@ export function InterpretationNote({ attribution }: { attribution: ResearchAttri
  */
 export function AttributionPills({
   attribution,
+  controls,
   lookup,
 }: {
   attribution: ResearchAttribution;
+  controls?: DetailControls;
   lookup: SourceLookup;
 }) {
   const claimType = CLAIM_TYPE_LABELS[attribution.claimType];
@@ -90,7 +116,7 @@ export function AttributionPills({
       >
         {evidence}
       </Link>
-      <SourceRefs lookup={lookup} sourceIds={attribution.sourceIds} />
+      <SourceRefs controls={controls} lookup={lookup} sourceIds={attribution.sourceIds} />
     </div>
   );
 }

@@ -8,10 +8,12 @@ import {
 } from "../../domain/research";
 import { getEvolutionRoute } from "../../routing/routes";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
+import { DetailLink } from "../research/detail/DetailPanel";
 import { Disclosure } from "../research/Disclosure";
-import { AttributionPills, InterpretationNote } from "./Attribution";
+import { ReadAllLink, ReadAllRecord } from "../research/detail/ReadAll";
+import type { DetailControls } from "../research/detail/useDetailParam";
+import { EvolutionReadAll, type EvolutionRecord } from "./EvolutionDetailParts";
 import { requestScrollTriggerRefresh } from "./motion";
-import type { SourceLookup } from "./sources";
 import { TRANSITION_KIND_DETAILS } from "./labels";
 import { YearText } from "./YearText";
 
@@ -40,12 +42,17 @@ function MovementLinks({
   );
 }
 
-function TransitionCard({
-  lookup,
+/**
+ * One transition in a line: its kind, its name (which opens the story in the
+ * detail panel), the movements it runs between, and when. The id stays on the
+ * row, so `/evolution#<transition>` lands here.
+ */
+function TransitionRow({
+  controls,
   movementsById,
   transition,
 }: {
-  lookup: SourceLookup;
+  controls: DetailControls;
   movementsById: ReadonlyMap<string, EvolutionMovement>;
   transition: EvolutionTransition;
 }) {
@@ -53,74 +60,51 @@ function TransitionCard({
   const titleId = `${transition.id}-title`;
 
   return (
-    <article
+    <li
       aria-labelledby={titleId}
       className="evo-transition evo-anchor-target"
-      data-evo-reveal=""
       data-in-page-target=""
       data-kind={transition.kind}
       id={transition.id}
       tabIndex={-1}
     >
-      <header className="evo-transition-header">
-        <p className="evo-kind-badge" data-kind={transition.kind}>
+      <p className="evo-transition-meta">
+        <span className="evo-kind-badge" data-kind={transition.kind}>
           <FontAwesomeIcon name={kind.icon} size={13} />
           {kind.label}
-        </p>
-        <p className="evo-mono evo-transition-period">
+        </span>
+        <span className="evo-mono evo-transition-period">
           <YearText text={transition.period.label} />
           {transition.period.approximate ? " (approx.)" : ""}
-        </p>
-      </header>
-      <h3 className="evo-transition-title" id={titleId}>{transition.name}</h3>
-      <p className="evo-transition-route">
-        <span className="evo-route-step">
-          <span className="evo-route-label">From</span>{" "}
-          <span className="evo-route-names">
-            <MovementLinks movementIds={transition.fromMovementIds} movementsById={movementsById} />
-          </span>
-        </span>
-        <span className="evo-route-arrow" aria-hidden="true">
-          <FontAwesomeIcon name="arrow-right" size={14} />
-        </span>
-        <span className="evo-route-step">
-          <span className="evo-route-label">to</span>{" "}
-          <span className="evo-route-names">
-            <MovementLinks movementIds={transition.toMovementIds} movementsById={movementsById} />
-          </span>
         </span>
       </p>
-      <Disclosure
-        className="evo-disclosure"
-        memoryKey={`evolution:${transition.id}`}
-        onToggle={requestScrollTriggerRefresh}
-        openOnTarget
-        summary="Why"
-        summaryLabel={`Why: ${transition.name}`}
-      >
-        <div className="evo-transition-drivers">
-          <h4>Drivers</h4>
-          <ul>
-            {transition.drivers.map((driver) => <li key={driver}><YearText text={driver} /></li>)}
-          </ul>
-        </div>
-        <p className="evo-transition-explanation"><YearText text={transition.explanation} /></p>
-        <AttributionPills attribution={transition.attribution} lookup={lookup} />
-        <InterpretationNote attribution={transition.attribution} />
-      </Disclosure>
-    </article>
+      <h3 className="evo-transition-title" id={titleId}>
+        <DetailLink controls={controls} detail={{ kind: "transition", id: transition.id }}>{transition.name}</DetailLink>
+      </h3>
+      <p className="evo-transition-route">
+        <span className="evo-route-names">
+          <MovementLinks movementIds={transition.fromMovementIds} movementsById={movementsById} />
+        </span>
+        <span className="evo-route-arrow" aria-hidden="true">
+          <FontAwesomeIcon name="arrow-right" size={13} />
+        </span>
+        <span className="evo-visually-hidden"> to </span>
+        <span className="evo-route-names">
+          <MovementLinks movementIds={transition.toMovementIds} movementsById={movementsById} />
+        </span>
+      </p>
+    </li>
   );
 }
 
 export function TransitionStories({
-  lookup,
-  movementsById,
-  transitions,
+  controls,
+  record,
 }: {
-  lookup: SourceLookup;
-  movementsById: ReadonlyMap<string, EvolutionMovement>;
-  transitions: readonly EvolutionTransition[];
+  controls: DetailControls;
+  record: EvolutionRecord;
 }) {
+  const { movementsById, transitions } = record;
   const kindsInUse = EVOLUTION_TRANSITION_KINDS.filter((kind) => (
     transitions.some((transition) => transition.kind === kind)
   ));
@@ -168,16 +152,17 @@ export function TransitionStories({
           </dl>
         </Disclosure>
       </div>
-      <div className="evo-transition-grid">
+      <ol className="evo-transition-list" aria-label="Transitions in order">
         {transitions.map((transition) => (
-          <TransitionCard
-            key={transition.id}
-            lookup={lookup}
-            movementsById={movementsById}
-            transition={transition}
-          />
+          <TransitionRow controls={controls} key={transition.id} movementsById={movementsById} transition={transition} />
         ))}
-      </div>
+      </ol>
+      <p className="read-all-row">
+        <ReadAllLink controls={controls} kind="transition">Read all {transitions.length} transition stories</ReadAllLink>
+      </p>
+      <ReadAllRecord label="Transition stories">
+        <EvolutionReadAll controls={controls} kind="transition" record={record} />
+      </ReadAllRecord>
     </section>
   );
 }

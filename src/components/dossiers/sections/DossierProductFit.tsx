@@ -12,10 +12,11 @@ import {
 import { getCompareRoute } from "../../../routing/routes";
 import { ProductFitBadge } from "../../research/LevelBadges";
 import { getOrderedFits } from "../detail/detailRecord";
-import type { DetailControls } from "../detail/useDetailParam";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { DetailList, MethodologyLink } from "./dossierParts";
 import { EvidenceTrail } from "./EvidenceTrail";
-import { LevelStrip, ReadAllLink, ReadAllRecord, RiskNote } from "./LevelStrip";
+import { ReadAllLink, ReadAllRecord } from "../../research/detail/ReadAll";
+import { LevelStrip, RiskNote } from "./LevelStrip";
 
 /** Contexts where the record advises against the style as a full system: their risks stay on the page. */
 const FLAGGED_FITS: ReadonlySet<ProductFitLevel> = new Set(["not-recommended", "low"]);

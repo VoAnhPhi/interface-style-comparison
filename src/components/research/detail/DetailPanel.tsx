@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { formatDetailParam, type DetailRef } from "../../../domain/research";
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
-import { isPlainLeftClick } from "./detailRecord";
+import { isPlainLeftClick } from "./clicks";
 import type { DetailControls } from "./useDetailParam";
 import "../../../styles/detail-panel.css";
 
@@ -46,6 +46,7 @@ export function DetailLink({
   controls: DetailControls;
   detail: DetailRef;
   "aria-label"?: string;
+  title?: string;
 }) {
   return (
     <a
@@ -108,6 +109,9 @@ export function DetailPanel({ controls, view }: { controls: DetailControls; view
     const wantsModal = !isSidePanel;
     if (dialog.open && dialog.matches(":modal") !== wantsModal) shut();
     if (!dialog.open) {
+      // Where the reader was before the panel takes focus: focus goes back there on close.
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && !dialog.contains(active) && !openerRef.current) openerRef.current = active;
       // The dialog's own focusing steps run on show() and showModal(), late in Firefox;
       // marking the title lets them land where the panel's own focus goes.
       titleRef.current?.setAttribute("autofocus", "");
@@ -124,7 +128,6 @@ export function DetailPanel({ controls, view }: { controls: DetailControls; view
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const fromInside = Boolean(active && dialog?.contains(active));
 
-      if (!lastRef.current) openerRef.current = active;
       if (!fromInside) titleRef.current?.focus({ preventScroll: true });
       lastRef.current = current;
       return;
@@ -134,10 +137,14 @@ export function DetailPanel({ controls, view }: { controls: DetailControls; view
     if (!last) return;
     lastRef.current = null;
 
-    // The first trigger the reader can see: read-all blocks folded into the page hold copies.
-    const trigger = Array.from(document.querySelectorAll<HTMLElement>(`[data-detail-trigger="${formatDetailParam(last)}"]`))
-      .find((element) => (element.checkVisibility ? element.checkVisibility() : element.getClientRects().length > 0));
-    const target = trigger ?? (openerRef.current?.isConnected ? openerRef.current : document.getElementById("dossier-title"));
+    const isVisible = (element: HTMLElement) => (element.checkVisibility ? element.checkVisibility() : element.getClientRects().length > 0);
+    // Back to where the reader opened the panel; on a direct visit, to the last item's own
+    // trigger (the first one visible: folded read-all blocks hold copies); else the page title.
+    const opener = openerRef.current && openerRef.current !== document.body && openerRef.current.isConnected && isVisible(openerRef.current)
+      ? openerRef.current
+      : null;
+    const trigger = Array.from(document.querySelectorAll<HTMLElement>(`[data-detail-trigger="${formatDetailParam(last)}"]`)).find(isVisible);
+    const target = opener ?? trigger ?? document.querySelector<HTMLElement>("h1");
     // The reader may have read on while the panel was open: focus without moving the page.
     target?.focus({ preventScroll: true });
     openerRef.current = null;

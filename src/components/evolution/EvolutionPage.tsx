@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   EVOLUTION_SECTION_IDS,
   METHODOLOGY_SECTION_IDS,
@@ -8,16 +8,24 @@ import {
   evolutionDataset,
   getMovementsInTimelineOrder,
   normalizedResearchStyles,
+  DETAIL_PARAM,
+  parseDetailParam,
+  withDetailParam,
   type EvolutionMovement,
   type EvolutionTransition,
 } from "../../domain/research";
 import { getEvolutionRoute, getMethodologyRoute } from "../../routing/routes";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { FontAwesomeIcon, type FontAwesomeIconName } from "../icons/FontAwesomeIcon";
+import { DetailNotice } from "../research/detail/DetailNotice";
+import { DetailPanel } from "../research/detail/DetailPanel";
+import { markDetailRemoved, useDetailParam } from "../research/detail/useDetailParam";
 import { DisclosureGroup } from "../research/Disclosure";
 import { SiteHeader } from "../SiteHeader";
 import { usePublishedHeight } from "../usePublishedHeight";
 import { EvolutionSectionNav } from "./EvolutionSectionNav";
+import { getEvolutionDetailIds, getEvolutionDetailView } from "./evolutionDetail";
+import type { EvolutionRecord } from "./EvolutionDetailParts";
 import { EvolutionSources } from "./EvolutionSources";
 import { createSourceLookup, describeReview } from "./sources";
 import { EvolutionTimeline } from "./EvolutionTimeline";
@@ -36,6 +44,15 @@ const movementsById: ReadonlyMap<string, EvolutionMovement> = new Map(
 const stylesById = new Map(normalizedResearchStyles.map((style) => [style.id, style]));
 const relationshipEdges = collectStyleRelationships(normalizedResearchStyles);
 const sourceLookup = createSourceLookup(evolutionDataset.sources);
+const record: EvolutionRecord = {
+  dataset: evolutionDataset,
+  movements,
+  transitions,
+  movementsById,
+  stylesById,
+  lookup: sourceLookup,
+};
+const detailIds = getEvolutionDetailIds(record);
 
 const spanStart = movements.length > 0 ? movements[0].period.start : 2000;
 const spanEnd = movements.reduce(
@@ -105,9 +122,27 @@ function HashTargetSync() {
   return null;
 }
 
+/**
+ * Removes a `?detail=` value the page does not have, keeping the fragment and
+ * the history state, and leaves the marker the notice reads.
+ */
+function useCanonicalDetail() {
+  const { hash, pathname, search, state } = useLocation();
+  const navigate = useNavigate();
+  const value = new URLSearchParams(search).get(DETAIL_PARAM);
+
+  useEffect(() => {
+    if (parseDetailParam(value, detailIds) !== "invalid") return;
+    navigate({ pathname, search: withDetailParam(search, null), hash }, { replace: true, state: markDetailRemoved(state) });
+  }, [hash, navigate, pathname, search, state, value]);
+}
+
 export default function EvolutionPage() {
   const pageRef = useRef<HTMLDivElement>(null);
+  const controls = useDetailParam(detailIds);
+  const view = getEvolutionDetailView(record, controls.current, controls);
 
+  useCanonicalDetail();
   useDocumentTitle("Evolution");
 
   // Anchors land below the real sticky chrome: the header wraps onto two rows on
@@ -202,19 +237,10 @@ export default function EvolutionPage() {
         </header>
 
         <EvolutionSectionNav groupId={DISCLOSURE_GROUP_ID} />
+        {controls.wasRemoved ? <DetailNotice onDismiss={controls.dismissRemoved} place="page" /> : null}
         <DisclosureGroup id={DISCLOSURE_GROUP_ID}>
-          <EvolutionTimeline
-            dataset={evolutionDataset}
-            lookup={sourceLookup}
-            movements={movements}
-            styles={normalizedResearchStyles}
-            stylesById={stylesById}
-          />
-          <TransitionStories
-            lookup={sourceLookup}
-            movementsById={movementsById}
-            transitions={transitions}
-          />
+          <EvolutionTimeline controls={controls} record={record} styles={normalizedResearchStyles} />
+          <TransitionStories controls={controls} record={record} />
           <RelationshipMap
             dataset={evolutionDataset}
             edges={relationshipEdges}
@@ -222,8 +248,9 @@ export default function EvolutionPage() {
             stylesById={stylesById}
           />
           <TaxonomyGuide styles={normalizedResearchStyles} stylesById={stylesById} />
-          <EvolutionSources sources={evolutionDataset.sources} />
+          <EvolutionSources controls={controls} record={record} />
         </DisclosureGroup>
+        <DetailPanel controls={controls} view={view} />
         <HashTargetSync />
       </main>
     </div>

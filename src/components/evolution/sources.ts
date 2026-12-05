@@ -55,3 +55,8 @@ export function describeReview(review: ReviewMetadata): string {
   parts.push(`version ${review.version}`);
   return parts.join(" · ");
 }
+
+/** A source as the page numbers it: "3. Microsoft Unveils Windows Phone 7 Series". */
+export function getSourceTitle(source: ResearchSource, index: number): string {
+  return `${index + 1}. ${source.title}`;
+}

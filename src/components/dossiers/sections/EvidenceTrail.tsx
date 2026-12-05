@@ -1,6 +1,6 @@
 import type { ClaimType, ResearchSource } from "../../../domain/research";
-import { DetailLink } from "../detail/DetailPanel";
-import type { DetailControls } from "../detail/useDetailParam";
+import { DetailLink } from "../../research/detail/DetailPanel";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { ClaimTypeLink } from "./dossierParts";
 
 /**

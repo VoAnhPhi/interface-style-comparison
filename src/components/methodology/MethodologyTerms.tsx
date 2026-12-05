@@ -84,7 +84,7 @@ type TermItemProps = {
 
 /**
  * One definition with its stable anchor; render inside `TermList`. The label
- * stays visible and the meaning sits one press away. The id lives on the
+ * stays visible; the meaning and the stored value sit one press away. The id lives on the
  * always-visible row, so a deep link lands on it and opens it.
  */
 export function TermItem({ term, tags, hint, children }: TermItemProps) {
@@ -99,13 +99,16 @@ export function TermItem({ term, tags, hint, children }: TermItemProps) {
         summary={
           <>
             <span className="methodology-term-label">{term.label}</span>
-            <code className="methodology-code">{term.value}</code>
             {tags}
             {isTargeted ? <LinkedTag /> : null}
             {hint ? <span className="methodology-summary-hint">{hint}</span> : null}
           </>
         }
       >
+        {/* The value the records store, kept with the definition so the row stays one line. */}
+        <p className="methodology-term-value">
+          Recorded as <code className="methodology-code">{term.value}</code>
+        </p>
         <p>
           <InlineText text={term.meaning} />
         </p>

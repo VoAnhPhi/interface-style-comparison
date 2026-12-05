@@ -1,6 +1,26 @@
-/* /evolution: timeline, transition stories, relationship map, taxonomy, sources. */
+/* Hallmark · shape: reading page, one route (phase 5) · genre: playful · theme: Hum · redesign: full · copy: verbatim
+ * movements, transitions, and sources as compact rows; their stories in the detail panel and in folded read-all blocks · v2.0.0 */
+/* Hallmark · reworded the in-page jump links to #<movement>, #<transition>, and #source-<id> as ?detail= links · they open the same record in the detail panel; every anchor stays and lands as before */
+/* Hallmark · dismissed 54 · the section index names the three questions the hero asks (copy verbatim); it is the page's own wayfinding, not a decorative eyebrow */
+/* Hallmark · dismissed 48 · the relationship families keep their validated categorical colours (3:1 as thin lines), a data palette, not theme colours */
 
 .evo-page {
+	/* The page tokens this stylesheet and the shared parts read, set to Hum. */
+	--bg: var(--color-paper);
+	--surface: var(--color-card);
+	--surface-soft: var(--color-paper-2);
+	--surface-tint: var(--color-paper-2);
+	--text: var(--color-ink);
+	--muted: var(--color-muted);
+	--soft: var(--color-muted);
+	--line: var(--color-rule);
+	--line-soft: var(--color-rule);
+	--accent: var(--color-accent-2);
+	--accent-soft: var(--color-sugar);
+	--shadow: var(--shadow-card);
+	/* The detail panel opens below the header and the section bar. */
+	--detail-panel-top: calc(var(--evo-header-height) + var(--evo-section-nav-height) + var(--space-sm));
+	background: var(--grain), var(--color-paper);
 	--evo-gutter: var(--site-gutter);
 	/* Measured by usePublishedHeight; these are the fallbacks. */
 	--evo-header-height: 64px;
@@ -8,9 +28,9 @@
 	--evo-anchor-gap: 24px;
 	/* Anchors land below the sticky header and the section bar. */
 	--evo-scroll-offset: calc(var(--evo-header-height) + var(--evo-section-nav-height) + var(--evo-anchor-gap));
-	--evo-display: var(--font-space-grotesk), var(--font-inter), sans-serif;
+	--evo-display: var(--font-display);
 	--evo-mono: var(--font-ibm-mono);
-	--evo-card-radius: 18px;
+	--evo-card-radius: var(--radius-card);
 	/*
 	 * Relationship families: slots 1-3 of the validated categorical palette,
 	 * at the steps that clear 3:1 as thin lines on the white map panel
@@ -24,7 +44,12 @@
 	--evo-wash: color-mix(in srgb, var(--accent) 26%, var(--surface));
 	/* Muted ink falls just under 4.5:1 on the soft and tinted panels. */
 	--evo-muted-strong: color-mix(in srgb, var(--muted) 78%, var(--text));
-	font-family: var(--font-inter), sans-serif;
+	font-family: var(--font-body);
+}
+
+/* Any id a link names lands below the sticky header and the section bar, not under them. */
+.evo-page [id] {
+	scroll-margin-top: var(--evo-scroll-offset);
 }
 
 /* Page content only: the shared site header keeps the styles of site.css. */
@@ -81,13 +106,11 @@
 .evo-eyebrow {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin-bottom: 18px;
 	color: var(--accent);
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
 }
 
 .evo-hero h1 {
@@ -103,7 +126,7 @@
 
 .evo-lead {
 	max-width: 62ch;
-	margin-bottom: 24px;
+	margin-bottom: var(--space-lg);
 	color: var(--text);
 	font-size: clamp(1.02rem, 1.4vw, 1.15rem);
 	line-height: 1.65;
@@ -132,7 +155,7 @@
 
 .evo-hero-span {
 	margin: 0;
-	padding: 20px 22px 16px;
+	padding: 20px 22px var(--space-md);
 	border: 1px solid var(--line);
 	border-radius: var(--evo-card-radius);
 	background: var(--surface);
@@ -140,7 +163,7 @@
 
 .evo-hero-span figcaption {
 	display: grid;
-	gap: 4px;
+	gap: var(--space-2xs);
 	margin-bottom: 14px;
 }
 
@@ -161,7 +184,7 @@
 .evo-hero-span-track {
 	position: relative;
 	height: 112px;
-	margin: 0 8px;
+	margin: 0 var(--space-xs);
 }
 
 .evo-hero-span-grid {
@@ -195,7 +218,7 @@
 .evo-hero-span-years {
 	position: relative;
 	height: 18px;
-	margin: 8px 8px 0;
+	margin: var(--space-xs) var(--space-xs) 0;
 	color: var(--muted);
 	font-family: var(--evo-mono);
 	font-size: 0.75rem;
@@ -221,7 +244,7 @@
 	align-items: center;
 	gap: 14px;
 	min-height: 76px;
-	padding: 16px 18px;
+	padding: var(--space-md) 18px;
 	border: 1px solid var(--line);
 	border-radius: 16px;
 	background: var(--surface);
@@ -319,7 +342,7 @@
 	z-index: 20;
 	display: flex;
 	align-items: center;
-	gap: 12px;
+	gap: var(--space-sm);
 	border-bottom: 1px solid var(--line);
 	background: color-mix(in srgb, var(--bg) 94%, transparent);
 	backdrop-filter: blur(12px);
@@ -359,25 +382,26 @@
 	padding: 0 6px;
 	border-radius: 8px;
 	color: var(--muted);
-	font-size: 0.8125rem;
-	font-weight: 650;
+	font-family: var(--font-display);
+	font-size: var(--text-sm);
+	font-weight: 500;
 	line-height: 1.3;
 	white-space: nowrap;
 	text-decoration: none;
-	transition: color 160ms ease;
+	transition: color var(--dur-micro) var(--ease-snap);
 }
 
 .evo-section-nav-list a::after {
 	position: absolute;
 	right: 6px;
-	bottom: 0;
+	bottom: var(--space-2xs);
 	left: 6px;
-	height: 2px;
-	border-radius: 2px 2px 0 0;
-	background: var(--accent);
+	height: 3px;
+	border-radius: var(--radius-pill);
+	background: var(--text);
 	content: "";
 	opacity: 0;
-	transition: opacity 160ms ease;
+	transition: opacity var(--dur-micro) var(--ease-snap);
 }
 
 .evo-section-nav-list a:hover {
@@ -385,7 +409,7 @@
 }
 
 .evo-section-nav-list a[aria-current="location"] {
-	color: var(--accent);
+	color: var(--text);
 }
 
 .evo-section-nav-list a[aria-current="location"]::after {
@@ -400,13 +424,16 @@
 /* Sections */
 
 .evo-section {
-	padding-top: clamp(64px, 8vw, 112px);
+	margin-top: var(--space-2xl);
+	padding-top: var(--space-lg);
+	border-top: 2px solid var(--text);
 	scroll-margin-top: var(--evo-scroll-offset);
 }
 
-/* The section bar already separates the hero from the first section, so it needs less room above it. */
+/* The section bar already separates the hero from the first section. */
 .evo-section-nav + .disclosure-group > .evo-section:first-child {
-	padding-top: clamp(32px, 4vw, 48px);
+	margin-top: var(--space-xl);
+	border-top: 0;
 }
 
 .evo-section:focus,
@@ -415,18 +442,16 @@
 }
 
 .evo-section-header {
-	max-width: 780px;
-	margin-bottom: 32px;
+	max-width: 40rem;
+	margin-bottom: var(--space-lg);
 }
 
 .evo-section-header .evo-section-index {
-	margin-bottom: 12px;
+	margin-bottom: var(--space-sm);
 	color: var(--accent);
 	font-family: var(--evo-mono);
 	font-size: 0.75rem;
 	font-weight: 600;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 }
 
 .evo-section-header h2 {
@@ -450,7 +475,7 @@
 .evo-chips {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -459,14 +484,15 @@
 .evo-chip {
 	display: inline-flex;
 	align-items: center;
-	min-height: 34px;
-	padding: 4px 13px;
+	min-height: 28px;
+	padding: var(--space-3xs) var(--space-sm);
 	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--surface-soft);
+	border-radius: var(--radius-pill);
+	background: var(--surface);
 	color: var(--text);
-	font-size: 0.8125rem;
-	font-weight: 600;
+	font-family: var(--font-display);
+	font-size: var(--text-xs);
+	font-weight: 500;
 	line-height: 1.3;
 	text-decoration: none;
 	transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
@@ -488,15 +514,13 @@
 .evo-badge {
 	display: inline-flex;
 	align-items: center;
-	padding: 2px 9px;
+	padding: var(--space-3xs) 9px;
 	border: 1px dashed var(--muted);
 	border-radius: 999px;
 	color: var(--muted);
 	font-family: var(--font-inter), sans-serif;
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
 }
 
 .evo-refs {
@@ -510,7 +534,7 @@
 	min-width: 30px;
 	height: 30px;
 	place-items: center;
-	padding: 0 8px;
+	padding: 0 var(--space-xs);
 	border: 1px solid var(--line);
 	border-radius: 8px;
 	background: var(--surface-soft);
@@ -540,7 +564,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 }
 
 .evo-pill {
@@ -572,7 +596,7 @@
 
 .evo-interpretation {
 	max-width: 82ch;
-	margin-top: 12px;
+	margin-top: var(--space-sm);
 	color: var(--muted);
 	font-size: 0.8125rem;
 	line-height: 1.6;
@@ -586,7 +610,7 @@
 /* Disclosures: the full research text behind each summary. */
 
 .evo-disclosure {
-	margin-top: 16px;
+	margin-top: var(--space-md);
 	border-top: 1px solid var(--line-soft);
 }
 
@@ -614,7 +638,7 @@
 	flex-wrap: wrap;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 8px 24px;
+	gap: var(--space-xs) var(--space-lg);
 	margin-bottom: 14px;
 }
 
@@ -658,8 +682,8 @@
 .evo-periods-axis {
 	display: grid;
 	grid-template-columns: var(--evo-periods-cols);
-	gap: 16px;
-	padding: 0 8px 6px;
+	gap: var(--space-md);
+	padding: 0 var(--space-xs) 6px;
 }
 
 .evo-periods-axis-track {
@@ -680,7 +704,7 @@
 
 .evo-periods-rows {
 	display: grid;
-	gap: 2px;
+	gap: var(--space-3xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -690,9 +714,9 @@
 	display: grid;
 	grid-template-columns: var(--evo-periods-cols);
 	align-items: center;
-	gap: 16px;
+	gap: var(--space-md);
 	min-height: 34px;
-	padding: 4px 8px;
+	padding: var(--space-2xs) var(--space-xs);
 	border-radius: 8px;
 	color: var(--text);
 	text-decoration: none;
@@ -754,147 +778,48 @@
 	background: linear-gradient(90deg, var(--evo-wash) 55%, color-mix(in srgb, var(--accent) 6%, transparent));
 }
 
-/* Timeline with year rail */
+/* Transitions: hairline rows in columns; each story is in the panel. */
 
-.evo-timeline-wrap {
-	--evo-year-col: 128px;
-	--evo-dot-col: 40px;
-	position: relative;
-}
-
-.evo-rail {
-	position: absolute;
-	top: 34px;
-	bottom: 34px;
-	left: calc(var(--evo-year-col) + var(--evo-dot-col) / 2 - 1px);
-	width: 2px;
-	overflow: hidden;
-	border-radius: 2px;
-	background: var(--line);
-}
-
-.evo-rail-fill {
-	position: absolute;
-	inset: 0;
-	background: var(--accent);
-	transform: scaleY(0);
-	transform-origin: top center;
-	will-change: transform;
-}
-
-.evo-timeline {
+.evo-transition-list {
 	display: grid;
-	gap: 28px;
-	margin: 0;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+	align-items: start;
+	column-gap: var(--space-xl);
+	margin: var(--space-lg) 0 0;
 	padding: 0;
 	list-style: none;
-}
-
-.evo-timeline-item {
-	display: grid;
-	grid-template-columns: var(--evo-year-col) var(--evo-dot-col) minmax(0, 1fr);
-}
-
-.evo-timeline-marker {
-	position: sticky;
-	top: calc(var(--evo-scroll-offset) + 12px);
-	z-index: 1;
-	display: grid;
-	grid-template-columns: var(--evo-year-col) var(--evo-dot-col);
-	grid-row: 1;
-	grid-column: 1 / 3;
-	align-items: start;
-	align-self: start;
-	padding-top: 28px;
-}
-
-.evo-timeline-year {
-	padding-right: 4px;
-	color: var(--muted);
-	font-family: var(--evo-mono);
-	font-size: 0.8125rem;
-	font-weight: 600;
-	line-height: 1.35;
-	text-align: right;
-	transition: color 240ms ease;
-}
-
-.evo-timeline-year small {
-	display: block;
-	font-family: var(--font-inter), sans-serif;
-	font-size: 0.75rem;
-	font-weight: 600;
-}
-
-.evo-timeline-dot {
-	justify-self: center;
-	width: 14px;
-	height: 14px;
-	margin-top: 2px;
-	border: 2px solid var(--muted);
-	border-radius: 50%;
-	background: var(--surface);
-	box-shadow: 0 0 0 4px var(--bg);
-	transition: background-color 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
-}
-
-.evo-timeline-item.is-reached .evo-timeline-dot {
-	border-color: var(--accent);
-	background: var(--accent);
-}
-
-.evo-timeline-item.is-current .evo-timeline-dot {
-	box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent-soft);
-	transform: scale(1.2);
-}
-
-.evo-timeline-item.is-current .evo-timeline-year {
-	color: var(--accent);
-}
-
-.evo-movement {
-	position: relative;
-	grid-row: 1;
-	grid-column: 3;
-	min-width: 0;
-	padding: clamp(20px, 3vw, 32px);
-	border: 1px solid var(--line);
-	border-radius: var(--evo-card-radius);
-	background: var(--surface);
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
-	scroll-margin-top: var(--evo-scroll-offset);
-}
-
-.evo-movement-header {
-	margin-bottom: 18px;
 }
 
 .evo-movement-period {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 8px;
-	margin-bottom: 8px;
+	gap: var(--space-xs);
 	color: var(--muted);
-	font-size: 0.8125rem;
-	font-weight: 600;
+	font-size: var(--text-sm);
+	font-weight: 500;
 }
 
-.evo-movement-title {
-	margin-bottom: 14px;
+.evo-transition-title {
 	color: var(--text);
 	font-family: var(--evo-display);
-	font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-	font-weight: 650;
-	letter-spacing: -0.025em;
-	line-height: 1.15;
+	font-size: var(--text-lg);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
 }
 
-.evo-movement-styles {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px 12px;
+.evo-transition-title a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--color-edge);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.evo-transition-title a:hover {
+	color: var(--accent);
+	text-decoration-color: currentColor;
 }
 
 .evo-movement-context {
@@ -905,27 +830,17 @@
 	line-height: 1.7;
 }
 
-.evo-movement-columns {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 24px;
-	margin-bottom: 20px;
-}
-
-.evo-movement h4,
-.evo-transition h4 {
+.evo-detail h4 {
 	margin: 0 0 10px;
 	color: var(--muted);
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
 }
 
 .evo-movement-list ul,
 .evo-transition-drivers ul {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -958,22 +873,10 @@
 }
 
 .evo-movement-impact {
-	max-width: 74ch;
-	margin-bottom: 16px;
-	padding: 14px 18px;
-	border-left: 3px solid var(--accent);
-	border-radius: 0 12px 12px 0;
-	background: var(--surface-tint);
-	color: var(--text);
-	font-size: 1rem;
-	line-height: 1.6;
-}
-
-.evo-movement-transitions {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px 24px;
-	margin-bottom: 18px;
+	max-width: 40rem;
+	color: var(--color-ink-2);
+	font-size: var(--text-md);
+	line-height: 1.55;
 }
 
 .evo-movement-links ul {
@@ -988,7 +891,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 8px;
+	gap: var(--space-2xs) var(--space-xs);
 }
 
 .evo-movement-links a {
@@ -1005,7 +908,7 @@
 }
 
 .evo-movement-link-kind {
-	padding: 1px 8px;
+	padding: 1px var(--space-xs);
 	border: 1px solid var(--line);
 	border-radius: 999px;
 	color: var(--muted);
@@ -1013,16 +916,16 @@
 	font-weight: 600;
 }
 
+/* Flat paper bands, not frames: the chips inside them carry the edges. */
 .evo-unplaced {
-	margin: 36px 0 0 calc(var(--evo-year-col, 128px) + var(--evo-dot-col, 40px));
-	padding: 20px 24px;
-	border: 1px dashed var(--muted);
+	margin: var(--space-xl) 0 0;
+	padding: var(--space-md) var(--space-lg);
 	border-radius: var(--evo-card-radius);
 	background: var(--surface-soft);
 }
 
 .evo-unplaced h3 {
-	margin-bottom: 8px;
+	margin-bottom: var(--space-xs);
 	font-family: var(--evo-display);
 	font-size: 1.08rem;
 	font-weight: 650;
@@ -1045,14 +948,14 @@
 .evo-kind-legend-badges {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
 .evo-kind-legend-more {
-	margin-top: 8px;
+	margin-top: var(--space-xs);
 	border-top: 0;
 }
 
@@ -1065,7 +968,7 @@
 .evo-kind-definitions {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-	gap: 10px 24px;
+	gap: 10px var(--space-lg);
 	margin: 0;
 }
 
@@ -1075,7 +978,7 @@
 }
 
 .evo-kind-definitions dd {
-	margin: 2px 0 0;
+	margin: var(--space-3xs) 0 0;
 	color: var(--muted);
 	font-size: 0.875rem;
 	line-height: 1.5;
@@ -1088,7 +991,7 @@
 	align-items: center;
 	gap: 7px;
 	margin: 0;
-	padding: 4px 11px 4px 9px;
+	padding: var(--space-2xs) 11px var(--space-2xs) 9px;
 	border: 1px solid color-mix(in srgb, var(--evo-kind) 45%, var(--surface));
 	border-radius: 999px;
 	background: color-mix(in srgb, var(--evo-kind) 10%, var(--surface));
@@ -1118,32 +1021,32 @@
 	--evo-kind: var(--yellow);
 }
 
-.evo-transition-grid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 20px;
+/* Heads break evenly instead of leaving one word on the last line. */
+.evo-page :is(h1, h2, h3) {
+	text-wrap: balance;
 }
 
+/* The read-all link under each list of rows. */
+.evo-section .read-all-row {
+	margin-top: var(--space-md);
+}
+
+/* Transitions: one row each, kind and period, name, and the movements it runs between. */
 .evo-transition {
 	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
+	display: grid;
+	gap: var(--space-2xs);
 	min-width: 0;
-	padding: clamp(20px, 2.6vw, 28px);
-	border: 1px solid var(--line);
-	border-radius: var(--evo-card-radius);
-	background: var(--surface);
-	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	padding: var(--space-sm) var(--space-xs);
+	border-bottom: var(--rule-hair) solid var(--line);
 	scroll-margin-top: var(--evo-scroll-offset);
 }
 
-.evo-transition-header {
+.evo-transition-meta {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 8px 12px;
+	gap: var(--space-xs) var(--space-sm);
 }
 
 .evo-transition-period {
@@ -1153,52 +1056,18 @@
 	font-weight: 600;
 }
 
-.evo-transition-title {
-	color: var(--text);
-	font-family: var(--evo-display);
-	font-size: 1.32rem;
-	font-weight: 650;
-	letter-spacing: -0.02em;
-	line-height: 1.2;
-}
-
 .evo-transition-route {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 10px;
+	gap: var(--space-2xs) var(--space-xs);
 	margin: 0;
-	padding: 12px 14px;
-	border-radius: 12px;
-	background: var(--surface-soft);
-	font-size: 0.9375rem;
+	color: var(--color-ink-2);
+	font-size: var(--text-md);
 	line-height: 1.5;
 }
 
-.evo-route-step {
-	min-width: 0;
-}
-
-.evo-route-label {
-	color: var(--evo-muted-strong);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-}
-
 /* Wide screens show the direction with the arrow; "From" and "to" stay for assistive technology. Phones hide the arrow and show the labels. */
-@media (min-width: 721px) {
-	.evo-route-label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-	}
-}
 
 .evo-route-link {
 	color: var(--text);
@@ -1250,10 +1119,9 @@
 
 .evo-map-legend,
 .evo-map-detail {
-	padding: 18px;
-	border: 1px solid var(--line);
+	padding: var(--space-md);
 	border-radius: var(--evo-card-radius);
-	background: var(--surface);
+	background: var(--surface-soft);
 }
 
 .evo-map-legend {
@@ -1275,7 +1143,7 @@
 
 .evo-map-legend ul {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1288,7 +1156,7 @@
 	gap: 10px;
 	width: 100%;
 	min-height: 52px;
-	padding: 8px 10px;
+	padding: var(--space-xs) 10px;
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	background: var(--surface);
@@ -1318,7 +1186,7 @@
 
 .evo-legend-text {
 	display: grid;
-	gap: 2px;
+	gap: var(--space-3xs);
 	min-width: 0;
 }
 
@@ -1341,8 +1209,6 @@
 	color: var(--muted);
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
 }
 
 .evo-legend-count {
@@ -1479,7 +1345,7 @@
 	justify-items: end;
 	gap: 1px;
 	min-width: 0;
-	padding-right: 4px;
+	padding-right: var(--space-2xs);
 	text-align: right;
 }
 
@@ -1559,7 +1425,7 @@
 
 .evo-relation-list {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1587,7 +1453,7 @@
 .evo-text-button {
 	min-height: 40px;
 	margin-top: 14px;
-	padding: 0 16px;
+	padding: 0 var(--space-md);
 	border: 1px solid var(--line);
 	border-radius: 999px;
 	background: var(--surface);
@@ -1642,7 +1508,7 @@
 
 .evo-map-text-summary {
 	margin: 0;
-	padding: 0 20px 16px;
+	padding: 0 20px var(--space-md);
 	color: var(--muted);
 	line-height: 1.55;
 }
@@ -1651,13 +1517,13 @@
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
 	gap: 26px 32px;
-	padding: 4px 20px 22px;
+	padding: var(--space-2xs) 20px 22px;
 }
 
 .evo-map-text-group h3 {
 	display: flex;
 	align-items: center;
-	margin-bottom: 12px;
+	margin-bottom: var(--space-sm);
 	font-family: var(--evo-display);
 	font-size: 1rem;
 	font-weight: 650;
@@ -1682,8 +1548,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 12px;
-	margin-top: 4px;
+	gap: var(--space-2xs) var(--space-sm);
+	margin-top: var(--space-2xs);
 	font-size: 0.75rem;
 }
 
@@ -1695,26 +1561,32 @@
 	color: var(--muted);
 }
 
-/* Taxonomy */
-
+/* A compact table: one row per classification, its meaning and its catalog styles side by side. */
 .evo-taxonomy-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-	gap: 18px;
 	margin: 0;
 	padding: 0;
+	border-top: var(--rule-hair) solid var(--line);
 	list-style: none;
 }
 
 .evo-taxonomy-card {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+	display: grid;
+	gap: var(--space-xs) var(--space-lg);
+	align-items: start;
 	min-width: 0;
-	padding: 22px;
-	border: 1px solid var(--line);
-	border-radius: var(--evo-card-radius);
-	background: var(--surface);
+	padding: var(--space-md) var(--space-xs);
+	border-bottom: var(--rule-hair) solid var(--line);
+}
+
+@media (min-width: 900px) {
+	.evo-taxonomy-card {
+		grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1.2fr);
+	}
+
+	.evo-taxonomy-card > .evo-taxonomy-examples {
+		grid-column: 2 / -1;
+	}
 }
 
 .evo-taxonomy-card h3 {
@@ -1739,13 +1611,13 @@
 }
 
 .evo-taxonomy-meaning {
-	font-size: 0.9375rem;
+	font-size: var(--text-md);
 	line-height: 1.6;
 }
 
 /* The examples row sits at the card's foot, so the rows line up across a grid row. */
 .evo-taxonomy-card .evo-taxonomy-examples {
-	margin-top: auto;
+	margin-top: 0;
 }
 
 .evo-taxonomy-examples > .disclosure-body {
@@ -1756,9 +1628,7 @@
 
 .evo-taxonomy-members {
 	display: grid;
-	gap: 8px;
-	padding-top: 12px;
-	border-top: 1px solid var(--line-soft);
+	gap: var(--space-xs);
 }
 
 .evo-composition {
@@ -1766,11 +1636,10 @@
 	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 20px 36px;
-	margin-top: 18px;
-	padding: clamp(20px, 3vw, 28px);
-	border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+	margin-top: var(--space-md);
+	padding: var(--space-md) var(--space-lg);
 	border-radius: var(--evo-card-radius);
-	background: var(--surface-tint);
+	background: var(--surface-soft);
 }
 
 .evo-composition-copy h3 {
@@ -1791,7 +1660,7 @@
 }
 
 .evo-composition .evo-disclosure {
-	margin-top: 4px;
+	margin-top: var(--space-2xs);
 	border-top: 0;
 }
 
@@ -1799,7 +1668,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: flex-end;
-	gap: 12px;
+	gap: var(--space-sm);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1808,7 +1677,7 @@
 .evo-composition-stack li {
 	display: flex;
 	align-items: flex-end;
-	gap: 12px;
+	gap: var(--space-sm);
 }
 
 .evo-composition-part {
@@ -1820,8 +1689,6 @@
 	color: var(--evo-muted-strong);
 	font-size: 0.75rem;
 	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
 }
 
 .evo-composition-plus {
@@ -1832,12 +1699,12 @@
 	font-weight: 700;
 }
 
-/* Sources */
-
+/* Sources: numbered hairline rows in two columns; notes, authors, and limitations in the panel. */
 .evo-source-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr));
-	gap: 14px;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+	align-items: start;
+	column-gap: var(--space-xl);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1846,14 +1713,26 @@
 .evo-source {
 	position: relative;
 	display: grid;
-	grid-template-columns: 34px minmax(0, 1fr);
-	gap: 14px;
+	grid-template-columns: 32px minmax(0, 1fr);
+	gap: var(--space-sm);
 	min-width: 0;
-	padding: 18px;
-	border: 1px solid var(--line);
-	border-radius: var(--evo-card-radius);
-	background: var(--surface);
+	padding: var(--space-sm) var(--space-xs);
+	border-bottom: var(--rule-hair) solid var(--line);
 	scroll-margin-top: var(--evo-scroll-offset);
+}
+
+.evo-source-notes-link,
+.evo-source-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: var(--space-2xs);
+	color: var(--accent);
+	font-family: var(--font-display);
+	font-size: var(--text-sm);
+	font-weight: 500;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 .evo-source-number {
@@ -1875,7 +1754,7 @@
 
 .evo-source-title {
 	margin-bottom: 6px;
-	font-size: 0.9375rem;
+	font-size: var(--text-md);
 	font-weight: 650;
 	line-height: 1.4;
 	overflow-wrap: anywhere;
@@ -1905,7 +1784,7 @@
 	align-items: center;
 	gap: 6px 10px;
 	color: var(--muted);
-	font-size: 0.8125rem;
+	font-size: var(--text-sm);
 	line-height: 1.5;
 }
 
@@ -1927,25 +1806,21 @@
 	color: var(--accent);
 }
 
-.evo-source-more {
-	margin-top: 10px;
-}
-
 .evo-source-byline {
-	margin-bottom: 8px;
+	margin-bottom: var(--space-xs);
 	color: var(--muted);
 	font-size: 0.8125rem;
 	line-height: 1.5;
 }
 
 .evo-source-notes {
-	margin-bottom: 8px;
+	margin-bottom: var(--space-xs);
 	font-size: 0.875rem;
 	line-height: 1.55;
 }
 
 .evo-source-limits {
-	margin-bottom: 8px;
+	margin-bottom: var(--space-xs);
 	color: var(--muted);
 	font-size: 0.8125rem;
 	line-height: 1.55;
@@ -1964,7 +1839,6 @@
 
 /* Anchor arrival: a ring that fades out, drawn on a composited layer. */
 
-.evo-movement.is-target::after,
 .evo-transition.is-target::after,
 .evo-source.is-target::after {
 	position: absolute;
@@ -2000,20 +1874,6 @@
 
 /* Responsive */
 
-@media (min-width: 900px) {
-	.evo-movement-period {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
-	}
-}
-
 @media (max-width: 1080px) {
 	.evo-map-layout {
 		grid-template-areas:
@@ -2040,7 +1900,7 @@
 
 	/* The bar runs edge to edge; the labels spread across it. */
 	.evo-section-nav {
-		gap: 8px;
+		gap: var(--space-xs);
 		margin-inline: calc(var(--evo-gutter) * -1);
 		padding-inline: calc(var(--evo-gutter) - 6px) calc(var(--evo-gutter) - 4px);
 	}
@@ -2063,41 +1923,6 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.evo-timeline-wrap {
-		--evo-year-col: 0px;
-		--evo-dot-col: 26px;
-	}
-
-	.evo-timeline-item {
-		grid-template-columns: var(--evo-dot-col) minmax(0, 1fr);
-	}
-
-	.evo-timeline-marker {
-		grid-column: 1;
-		grid-template-columns: var(--evo-dot-col);
-		padding-top: 26px;
-	}
-
-	.evo-timeline-year {
-		display: none;
-	}
-
-	.evo-movement {
-		grid-column: 2;
-	}
-
-	.evo-timeline-dot {
-		width: 12px;
-		height: 12px;
-	}
-
-	.evo-unplaced {
-		margin-left: 0;
-	}
-
-	.evo-transition-grid {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }
 
 @media (max-width: 720px) {
@@ -2122,9 +1947,9 @@
 		grid-template-areas:
 			"name label"
 			"track track";
-		gap: 4px 12px;
+		gap: var(--space-2xs) var(--space-sm);
 		min-height: 52px;
-		padding: 6px 8px;
+		padding: 6px var(--space-xs);
 	}
 
 	.evo-period-name {
@@ -2142,11 +1967,6 @@
 
 	.evo-periods-caption {
 		display: grid;
-	}
-
-	.evo-movement-columns,
-	.evo-movement-transitions {
-		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.evo-map-legend ul {
@@ -2200,13 +2020,7 @@
 	.evo-transition-route {
 		display: grid;
 		gap: 0;
-		padding-block: 4px;
-	}
-
-	.evo-route-step {
-		display: grid;
-		grid-template-columns: 2.75rem minmax(0, 1fr);
-		align-items: baseline;
+		padding-block: var(--space-2xs);
 	}
 
 	.evo-route-arrow {
@@ -2216,12 +2030,12 @@
 	.evo-map-row {
 		--evo-map-label-width: 46%;
 		min-height: 56px;
-		padding-block: 4px;
+		padding-block: var(--space-2xs);
 	}
 
 	/* Tighter labels leave room for the icon-only Expand all button. */
 	.evo-section-nav-list a {
-		padding-inline: 4px;
+		padding-inline: var(--space-2xs);
 	}
 
 	.evo-section-nav-list a::after {
@@ -2253,8 +2067,8 @@
 
 	.evo-source {
 		grid-template-columns: 32px minmax(0, 1fr);
-		gap: 12px;
-		padding: 16px 14px;
+		gap: var(--space-sm);
+		padding: var(--space-md) 14px;
 	}
 }
 
@@ -2264,7 +2078,7 @@
 	 * site nav tightens here too. Below 340px the list scrolls sideways.
 	 */
 	.evo-section-nav-list a {
-		padding-inline: 2px;
+		padding-inline: var(--space-3xs);
 		font-size: 0.78125rem;
 	}
 
@@ -2275,14 +2089,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.evo-rail-fill {
-		display: none;
-	}
 
 	.evo-question,
 	.evo-question-arrow,
 	.evo-route-arrow,
-	.evo-timeline-dot,
 	.evo-map-arc,
 	.evo-map-name,
 	.evo-map-dot,
@@ -2297,7 +2107,6 @@
 		transform: none;
 	}
 
-	.evo-movement.is-target::after,
 	.evo-transition.is-target::after,
 	.evo-source.is-target::after {
 		opacity: 1;
@@ -2313,7 +2122,6 @@
 		transform: none !important;
 	}
 
-	.evo-rail-fill,
 	.evo-section-nav {
 		display: none;
 	}

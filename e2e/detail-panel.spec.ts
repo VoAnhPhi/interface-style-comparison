@@ -93,7 +93,7 @@ test("a detail the dossier does not have is removed with a notice that does not 
   await openRoute(page, `${DOSSIER}?detail=fit:<script>`);
 
   await expect.poll(() => panelState(page)).toMatchObject({ search: "", open: false });
-  const notice = page.locator(".dossier-notice");
+  const notice = page.locator(".detail-notice");
   await expect(notice).toBeVisible();
   await expect(notice).not.toContainText("script");
 });

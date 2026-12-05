@@ -70,7 +70,7 @@ Owner decisions (2026-12-04):
 | 2 | [Hallmark redesign set-up and direction](./phase-02-visual-direction.md) | Completed 2026-12-04 ([Hum, approved](./visual-direction.md)) |
 | 3 | [Tokens, chrome, specimen freeze, detail mechanism](./phase-03-design-system.md) | Completed 2026-12-04 (chrome; detail mechanism moved to phase 4 step 0) |
 | 4 | [Dossier](./phase-04-dossier.md) | Completed 2026-12-05 (owner approved; 375 budget raised to 19) |
-| 5 | [Evolution and Methodology](./phase-05-evolution-methodology.md) | Pending |
+| 5 | [Evolution and Methodology](./phase-05-evolution-methodology.md) | Completed 2026-12-05 (owner approved; budgets raised to 7.5/20 and 7/18) |
 | 6 | [Compare and Finder](./phase-06-compare-finder.md) | Pending |
 | 7 | [Landing, Styles, Not Found, Ask](./phase-07-entry-pages.md) | Pending |
 | 8 | [Stretch](./phase-08-stretch.md) | Pending |

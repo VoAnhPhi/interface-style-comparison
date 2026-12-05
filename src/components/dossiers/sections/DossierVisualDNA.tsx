@@ -5,9 +5,10 @@ import {
   type VisualDNADimension,
 } from "../../../domain/research";
 import { DimensionMeter } from "../../research/LevelBadges";
-import type { DetailControls } from "../detail/useDetailParam";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { ClaimNote } from "./dossierParts";
-import { LevelStrip, ReadAllLink, ReadAllRecord } from "./LevelStrip";
+import { ReadAllLink, ReadAllRecord } from "../../research/detail/ReadAll";
+import { LevelStrip } from "./LevelStrip";
 
 /** One dimension's full record: its level and the reason for it. */
 export function DnaDetail({ dimension, researchStyle }: { dimension: VisualDNADimension; researchStyle: ResearchStyle }) {

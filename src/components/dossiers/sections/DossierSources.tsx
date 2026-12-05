@@ -11,9 +11,9 @@ import {
 import { getMethodologyRoute } from "../../../routing/routes";
 import { FontAwesomeIcon } from "../../icons/FontAwesomeIcon";
 import { getResearchStyleName } from "../detail/detailRecord";
-import type { DetailControls } from "../detail/useDetailParam";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { BreakableText, DetailList } from "./dossierParts";
-import { ReadAllLink, ReadAllRecord } from "./LevelStrip";
+import { ReadAllLink, ReadAllRecord } from "../../research/detail/ReadAll";
 
 /** Sources per review status, most common first (ties keep source order). */
 function countReviewStatuses(sources: readonly ResearchSource[]): [ReviewStatus, number][] {

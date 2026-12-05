@@ -13,10 +13,11 @@ import {
 } from "../../../domain/research";
 import { ComplexityBadge, EvaluationLevelBadge } from "../../research/LevelBadges";
 import { getOrderedEvaluations } from "../detail/detailRecord";
-import type { DetailControls } from "../detail/useDetailParam";
+import type { DetailControls } from "../../research/detail/useDetailParam";
 import { DetailList, MethodologyLink } from "./dossierParts";
 import { EvidenceTrail } from "./EvidenceTrail";
-import { LevelStrip, ReadAllLink, ReadAllRecord, RiskNote } from "./LevelStrip";
+import { ReadAllLink, ReadAllRecord } from "../../research/detail/ReadAll";
+import { LevelStrip, RiskNote } from "./LevelStrip";
 
 /** Levels that flag a weakness: their risks stay on the page. */
 const FLAGGED_LEVELS: ReadonlySet<EvaluationLevel> = new Set(["requires-care", "weak"]);

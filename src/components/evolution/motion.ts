@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type RefObject } from "react";
 import { useLocation, useNavigationType } from "react-router";
+import { withoutDetailParam } from "../../domain/research/detailParam";
 import { decodeHashId } from "../../routing/hash";
 import { revealInPageTarget } from "../../routing/revealInPageTarget";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
@@ -145,38 +146,6 @@ export function useEvolutionMotion(scope: RefObject<HTMLElement | null>) {
         }
       }
 
-      const timeline = q(".evo-timeline")[0];
-      const fill = q(".evo-rail-fill")[0];
-
-      if (timeline && fill) {
-        gsap.fromTo(fill, { scaleY: 0 }, {
-          ease: "none",
-          scaleY: 1,
-          scrollTrigger: {
-            end: "bottom 60%",
-            scrub: 0.4,
-            start: "top 60%",
-            trigger: timeline,
-          },
-        });
-      }
-
-      const items = q(".evo-timeline-item");
-
-      items.forEach((item) => {
-        ScrollTrigger.create({
-          end: "bottom 60%",
-          onEnter: () => item.classList.add("is-reached"),
-          onLeaveBack: () => item.classList.remove("is-reached"),
-          onToggle: (self) => item.classList.toggle("is-current", self.isActive),
-          start: "top 60%",
-          trigger: item,
-        });
-      });
-
-      return () => {
-        items.forEach((item) => item.classList.remove("is-current", "is-reached"));
-      };
     });
 
     let isActive = true;
@@ -213,12 +182,21 @@ export function useHashTarget() {
   // forward is then not the document's first load.
   const renderedBeforeRef = useRef(hasRenderedInDocument);
   const previousTargetRef = useRef<HTMLElement | null>(null);
+  const previousSearchRef = useRef(location.search);
 
   useEffect(() => {
     hasRenderedInDocument = true;
 
     const isInitial = location.key === initialKeyRef.current;
     const id = decodeHashId(location.hash);
+    // Opening, switching, or closing the detail panel changes only `?detail=`: the
+    // reader stays where they are, so nothing scrolls and no anchor lands again.
+    const previousSearch = previousSearchRef.current;
+    previousSearchRef.current = location.search;
+    if (!isInitial && previousSearch !== location.search
+      && withoutDetailParam(previousSearch) === withoutDetailParam(location.search)) {
+      return undefined;
+    }
 
     if (!id) {
       if (navigationType === "PUSH") {
@@ -290,5 +268,5 @@ export function useHashTarget() {
     }
 
     return () => cleanups.forEach((cleanup) => cleanup());
-  }, [location.hash, location.key, navigationType]);
+  }, [location.hash, location.key, location.search, navigationType]);
 }

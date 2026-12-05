@@ -73,7 +73,7 @@ function SectionFrame({ id, children }: { id: MethodologySectionId; children: Re
         <h2 id={titleId}>{section.title}</h2>
         <p className="methodology-section-summary">{section.summary}</p>
       </header>
-      {children}
+      <div className="methodology-section-body">{children}</div>
     </section>
   );
 }
