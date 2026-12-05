@@ -1,15 +1,17 @@
 /* Root landing page (route "/"): hero, the 13-style strip, the scope facts. Imported by LandingPage.tsx. */
+/* Hallmark · shape: kept (hero, strip, facts, footer; content unchanged by phase 1) · genre: playful · theme: Hum · redesign: full
+ * hero: Stage, the Claymorphism still · imagery: the product (renderer captures) · copy: verbatim · v2.0.0 */
 .landing-page {
-  --landing-accent: #135df5;
-  --landing-accent-dark: #0b48cf;
-  --landing-ink: #071735;
-  --landing-muted: #53627a;
-  --landing-line: #dce4f0;
-  --landing-soft: #f3f7fc;
-  --landing-canvas: #fbfdff;
-  --landing-radius: 18px;
+  --landing-accent: var(--color-accent-2);
+  --landing-accent-dark: var(--color-ink);
+  --landing-ink: var(--color-ink);
+  --landing-muted: var(--color-muted);
+  --landing-line: var(--color-rule);
+  --landing-soft: var(--color-paper-2);
+  --landing-canvas: var(--color-paper);
+  --landing-radius: var(--radius-card);
   /* Body text set over an image; darker than --landing-muted, which is too light on the hero's lavender. */
-  --landing-text-on-image: #34445e;
+  --landing-text-on-image: var(--color-ink-2);
   --landing-gutter: var(--site-gutter);
   /* Content edge shared by the hero copy, strip, facts, and footer: the site frame the header and every route use. */
   --landing-inset: max(var(--landing-gutter), (100% - var(--site-content-max)) / 2);
@@ -17,9 +19,14 @@
   flex-direction: column;
   width: 100%;
   overflow: clip;
-  background: var(--landing-canvas);
+  background: var(--grain), var(--landing-canvas);
   color: var(--landing-ink);
-  font-family: var(--font-space-grotesk), sans-serif;
+  font-family: var(--font-body);
+}
+
+.landing-page :is(h1, h2, h3),
+.landing-stats strong {
+  font-family: var(--font-display);
 }
 
 /* Base rules use :where() so component classes on links and buttons always win. */
@@ -52,30 +59,33 @@
   outline-offset: 3px;
 }
 
-/* Single call to action. Hover lifts with `translate` so a transform never fights it. */
+/* The one action of the page: pear card stock that presses down, with the spring Hum keeps for its primary. */
 .landing-button {
   display: inline-flex;
-  min-height: 48px;
+  min-height: 52px;
   align-items: center;
-  gap: 8px;
-  padding: 0 22px;
-  border-radius: 999px;
-  background: var(--landing-accent);
-  color: #ffffff;
-  font-size: 0.96rem;
+  gap: var(--space-xs);
+  padding: 0 var(--space-lg);
+  border-radius: var(--radius-stock);
+  background: var(--color-accent);
+  box-shadow: 0 5px 0 0 var(--color-accent-deep), 2px 9px 10px -3px color-mix(in oklab, var(--color-ink) 32%, transparent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-md);
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  transition: background-color 180ms ease, translate 180ms ease;
+  transition: translate var(--dur-micro) var(--ease-spring), box-shadow var(--dur-micro) var(--ease-spring);
 }
 
 .landing-button:hover {
-  background: var(--landing-accent-dark);
   translate: 0 -2px;
+  box-shadow: 0 7px 0 0 var(--color-accent-deep), 2px 11px 12px -3px color-mix(in oklab, var(--color-ink) 32%, transparent);
 }
 
 .landing-button:active {
-  translate: 0 0;
+  translate: 0 4px;
+  box-shadow: 0 1px 0 0 var(--color-accent-deep);
 }
 
 /* Hero: a full-bleed exhibit image with the headline in its empty left area. */
@@ -107,7 +117,7 @@
   z-index: 1;
   padding: 6px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.8);
+  background: color-mix(in oklch, var(--color-card) 85%, transparent);
   color: var(--landing-ink);
   font-size: 0.75rem;
   font-weight: 500;
@@ -119,7 +129,8 @@
 }
 
 .landing-hero h1 {
-  max-width: 13ch;
+  /* Chillax sets wider than the old face: 13ch broke "Interface styles," across two lines. */
+  max-width: 16ch;
   color: var(--landing-ink);
   font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.75rem);
   font-weight: 600;
@@ -160,7 +171,7 @@
   .landing-hero-media::after {
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, rgba(251, 253, 255, 0.78) 0%, rgba(251, 253, 255, 0.45) 38%, rgba(251, 253, 255, 0) 60%);
+    background: linear-gradient(90deg, color-mix(in oklch, var(--color-paper) 80%, transparent) 0%, color-mix(in oklch, var(--color-paper) 45%, transparent) 38%, transparent 60%);
     content: "";
   }
 
@@ -213,9 +224,9 @@
   height: 44px;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--landing-line);
-  border-radius: 999px;
-  background: #ffffff;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--radius-pill);
+  background: var(--color-card);
   color: var(--landing-ink);
   transition: background-color 160ms ease, border-color 160ms ease;
 }
@@ -365,12 +376,12 @@
   width: 32px;
   height: 32px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--radius-input);
   background: var(--landing-ink);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
 }
 
 .landing-footer-brand strong {

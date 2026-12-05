@@ -26,6 +26,31 @@
   are 1162px wide since phase 4, the committed cards are the old 682px captures (owner,
   2026-12-05).
 
+## Result (2026-12-05; owner approved the same day)
+
+Built (content and structure unchanged, as phase 1 decided):
+- Landing: the `--landing-*` set mapped onto Hum; Chillax heads, DM Sans text, grained paper;
+  "Explore styles" is pear card stock that presses down (the one spring on the page); the hero
+  wash over the Claymorphism still is paper, not blue-white; strip buttons with a muted-ink
+  edge; the headline measure widened to 16ch so "Interface styles," stays on one line.
+- Styles gallery: Hum tokens scoped to the gallery; display head; chosen classification in ink
+  with paper type; cards on the owner's 12px radius.
+- Search palette (moved here from phase 3): Hum tokens scoped to the overlay, 30 literal
+  colours replaced, category icons on the Hum accents, the sheet shadow and grain.
+- Not Found: every literal replaced by a Hum token, the primary action pear card stock,
+  tracked capitals removed, radii on the token scale; the route map kept.
+- Ask (dev only): already Hum through `.cmp-page` since phase 6; weights to 600.
+
+Thumbnails: regenerated with `scripts/capture-style-thumbnails.mjs` and compared pixel by
+pixel with the committed set: 0-2.9% of pixels differ, all sub-pixel text shifts, the same
+compositions. The committed cards were already 1162px captures (the script uses a 1920px
+viewport, where the old column was 1162px too); the phase 4 note saying 682px was wrong. The
+committed images stay.
+
+Checks on the build: Landing, Styles, Not Found at 320, 375, 768, 1024, 1440: no sideways
+scroll, no text under 12px. E2E landing, layout, contrast, dossier-navigation: 109 passed,
+6 skipped (existing WebKit tab-order skips); unit 362/362; tsc and eslint clean.
+
 ## Success criteria
 - `e2e/landing.spec.ts` green; Styles grid from 320 to 1440 with no sideways
   scroll; owner review.

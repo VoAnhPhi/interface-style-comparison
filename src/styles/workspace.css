@@ -155,7 +155,7 @@
 /* Explorer gallery (/styles without a slug): every style the filters keep as one image card. */
 .style-gallery-page {
 	scroll-margin-top: var(--workspace-header-height);
-	background: var(--bg);
+	background: var(--grain), var(--bg);
 }
 
 .style-gallery {
@@ -168,10 +168,11 @@
 
 .style-gallery-head h1 {
 	color: var(--text);
-	font-size: clamp(2rem, 4vw, 2.75rem);
-	font-weight: 800;
-	letter-spacing: -0.02em;
-	line-height: 1.15;
+	font-family: var(--font-display);
+	font-size: var(--text-display-s);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.04;
 }
 
 .style-gallery-count {
@@ -207,11 +208,12 @@
 	align-items: center;
 	min-height: 40px;
 	border: 1px solid var(--line);
-	border-radius: 999px;
+	border-radius: var(--radius-pill);
 	background: var(--surface);
 	color: var(--muted);
-	font-size: 0.84rem;
-	font-weight: 700;
+	font-family: var(--font-display);
+	font-size: var(--text-sm);
+	font-weight: 500;
 	line-height: 1.2;
 	padding: 0 16px;
 	transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
@@ -223,10 +225,11 @@
 	color: var(--text);
 }
 
+/* A chosen filter is ink with paper type, like the chosen tab. */
 .style-gallery-filter button.is-active {
-	border-color: var(--accent);
-	background: var(--accent-soft);
-	color: var(--accent);
+	border-color: var(--color-ink);
+	background: var(--color-ink);
+	color: var(--color-paper);
 }
 
 .style-gallery-clear {
