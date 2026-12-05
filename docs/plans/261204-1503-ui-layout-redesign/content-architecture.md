@@ -173,8 +173,8 @@ Measured with `e2e/metrics/page-metrics.mjs` on the build; today's value from
 | Dossier, rule B | 7 or fewer for the heaviest styles | 14 or fewer | the rule B column above | 1 [10] |
 | Evolution | 7.5 or fewer [15] (owner, 2026-12-05: was 6) | 20 or fewer [35.3] (owner, 2026-12-05: was 14) | 700 or fewer [1,613] | 1 per group |
 | Methodology | 7 or fewer [12.4] (owner, 2026-12-05: was 6) | 18 or fewer [19.8] (owner, 2026-12-05: was 12) | 700 or fewer [998] | |
-| Compare, 3 styles | 4 or fewer [5.6] | 9 or fewer [13.7] | US-019's 450, specimen text excluded [589] | 1 |
-| Finder, example | 3 or fewer [3.5] | 7 or fewer [9] | 450 or fewer [562] | |
+| Compare, 3 styles | 5 or fewer [5.6] (owner, 2026-12-05: was 4) | 15 or fewer [13.7] (owner, 2026-12-05: was 9) | US-019's 450, specimen text excluded [589] | 1 |
+| Finder, example | 3.5 or fewer [3.5] (owner, 2026-12-05: was 3) | 9 or fewer [9] (owner, 2026-12-05: was 7) | 450 or fewer [562] | |
 
 Plus, everywhere: reading text 16px or more, 65-75 characters per line, frame
 depth 1 outside renderers and specimens, no text under 12px, flagged risks

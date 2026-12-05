@@ -3,8 +3,30 @@
  * S3-CMP-004). /finder loads it too, for the tokens, hero, notice, selects,
  * toggles, cards, and text links.
  */
+/* Hallmark · shape: app screen (phase 6) · genre: playful · theme: Hum (palette, faces, radius only) · redesign: full · copy: verbatim
+ * Visual DNA and criteria as one kind of aligned matrix; reasons inline; specimens keep their own look · v2.0.0 */
+/* Hallmark · reworded the eight Visual DNA card headings (Depth, Decoration, ...) as the row headers of the Visual DNA matrix · same names, one table like the criteria */
+/* Hallmark · dismissed 54 · "Compare" and "Finder" above each h1 name the page in the site's own words (copy verbatim), not a decorative eyebrow */
+/* Hallmark · dismissed 40 on .cmp-toggle-box · the hidden check mark of an unchosen toggle, painted in the box colour on purpose */
 
 .cmp-page {
+	/* The page tokens this stylesheet and the shared parts read, set to Hum. */
+	--bg: var(--color-paper);
+	--surface: var(--color-card);
+	--surface-soft: var(--color-paper-2);
+	--surface-tint: var(--color-paper-2);
+	--text: var(--color-ink);
+	--muted: var(--color-muted);
+	--soft: var(--color-muted);
+	--line: var(--color-rule);
+	--line-soft: var(--color-rule);
+	--accent: var(--color-accent-2);
+	/* Blue text sits on this tint (Focus tags, an open Why): the sugar paper gave 4.25:1, this gives 4.5 or more. */
+	--accent-soft: var(--color-paper-2);
+	--radius: var(--radius-input);
+	--shadow: var(--shadow-card);
+	background: var(--grain), var(--color-paper);
+	font-family: var(--font-body);
 	--cmp-gutter: var(--site-gutter);
 	--cmp-ink-2: color-mix(in srgb, var(--text) 58%, var(--muted));
 	--cmp-green-ink: color-mix(in srgb, var(--green) 70%, var(--text));
@@ -14,7 +36,7 @@
 	--cmp-red-ink: color-mix(in srgb, var(--red) 82%, var(--text));
 	--cmp-red-soft: color-mix(in srgb, var(--red) 7%, var(--surface));
 	--cmp-focus-ring: 2px solid var(--accent);
-	--cmp-card-radius: calc(var(--radius) + 6px);
+	--cmp-card-radius: var(--radius-card);
 	/* Fallback until usePublishedHeight measures the sticky site header. */
 	--cmp-header-height: 64px;
 }
@@ -70,24 +92,22 @@
 }
 
 .cmp-kicker {
+	font-family: var(--font-display);
 	display: block;
 	color: var(--accent);
 	font-size: 0.75rem;
-	font-weight: 800;
-	letter-spacing: 0.09em;
+	font-weight: 600;
 	line-height: 1.3;
-	text-transform: uppercase;
 }
 
 .cmp-micro-label {
+	font-family: var(--font-display);
 	display: block;
 	margin: 0;
 	color: var(--cmp-ink-2);
 	font-size: 0.75rem;
-	font-weight: 750;
-	letter-spacing: 0.07em;
+	font-weight: 600;
 	line-height: 1.4;
-	text-transform: uppercase;
 }
 
 .cmp-text-link {
@@ -97,7 +117,7 @@
 	min-height: 40px;
 	color: var(--accent);
 	font-size: 0.9rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.3;
 	text-decoration: none;
 }
@@ -110,14 +130,14 @@
 .cmp-claim {
 	display: inline-flex;
 	align-items: center;
-	padding: 2px 8px;
+	padding: var(--space-3xs) var(--space-xs);
 	border: 1px dashed var(--line);
 	border-radius: 999px;
 	background: var(--surface);
 	color: var(--cmp-ink-2);
 	font-size: 0.75rem;
 	font-style: normal;
-	font-weight: 650;
+	font-weight: 600;
 	line-height: 1.5;
 	white-space: nowrap;
 }
@@ -130,12 +150,17 @@
 	gap: 10px;
 }
 
+.cmp-page :is(h1, h2, h3) {
+	font-family: var(--font-display);
+	text-wrap: balance;
+}
+
 .cmp-hero h1 {
 	color: var(--text);
-	font-size: clamp(2rem, 4vw, 3rem);
-	font-weight: 780;
-	letter-spacing: -0.035em;
-	line-height: 1.05;
+	font-size: var(--text-display-s);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.04;
 }
 
 .cmp-hero > p {
@@ -164,8 +189,8 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 12px;
-	padding: 12px 10px 12px 16px;
+	gap: var(--space-sm);
+	padding: var(--space-sm) 10px var(--space-sm) var(--space-md);
 	border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
 	border-radius: var(--cmp-card-radius);
 	background: var(--accent-soft);
@@ -188,11 +213,11 @@
 }
 
 .cmp-adjustment-title {
-	font-weight: 750;
+	font-weight: 600;
 }
 
 .cmp-adjustment-body ul {
-	margin: 4px 0 0;
+	margin: var(--space-2xs) 0 0;
 	padding-left: 18px;
 	color: var(--cmp-ink-2);
 	overflow-wrap: anywhere;
@@ -241,15 +266,14 @@
 }
 
 .cmp-field-label {
+	font-family: var(--font-display);
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	color: var(--text);
 	font-size: 0.78rem;
-	font-weight: 780;
-	letter-spacing: 0.07em;
+	font-weight: 600;
 	line-height: 1.3;
-	text-transform: uppercase;
 }
 
 .cmp-field-label > .fa-icon {
@@ -264,13 +288,14 @@
 	width: 100%;
 	min-height: 46px;
 	padding: 0 42px 0 14px;
-	border: 1px solid var(--line);
-	border-radius: 10px;
+	/* A Hum input: the muted ink edge stays findable (3:1 or more on the card). */
+	border: 1px solid var(--color-muted);
+	border-radius: var(--radius-input);
 	background: var(--surface);
 	color: var(--text);
 	font: inherit;
 	font-size: 0.95rem;
-	font-weight: 650;
+	font-weight: 600;
 	cursor: pointer;
 	appearance: none;
 }
@@ -291,7 +316,7 @@
 .cmp-context-brief {
 	display: grid;
 	gap: 10px;
-	padding: 12px 14px;
+	padding: var(--space-sm) 14px;
 	border-radius: 12px;
 	background: var(--surface-soft);
 	color: var(--cmp-ink-2);
@@ -304,17 +329,17 @@
 }
 
 .cmp-context-brief .cmp-claim {
-	margin-left: 4px;
+	margin-left: var(--space-2xs);
 	vertical-align: 1px;
 }
 
 /* Shared Disclosure, tuned for Compare's small type. */
 .cmp-disclosure > .disclosure-summary {
 	min-height: 36px;
-	padding: 4px 0;
+	padding: var(--space-2xs) 0;
 	color: var(--accent);
 	font-size: 0.84rem;
-	font-weight: 700;
+	font-weight: 600;
 }
 
 .cmp-disclosure > .disclosure-summary .disclosure-chevron {
@@ -323,8 +348,8 @@
 
 .cmp-disclosure > .disclosure-body {
 	display: grid;
-	gap: 8px;
-	padding-bottom: 4px;
+	gap: var(--space-xs);
+	padding-bottom: var(--space-2xs);
 	color: var(--cmp-ink-2);
 	font-size: 1rem;
 	line-height: 1.55;
@@ -358,7 +383,7 @@
 	background: var(--surface);
 	color: var(--cmp-ink-2);
 	font-size: 0.75rem;
-	font-weight: 650;
+	font-weight: 600;
 	line-height: 1.3;
 }
 
@@ -373,33 +398,35 @@
 	flex-wrap: wrap;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 6px 16px;
+	gap: 6px var(--space-md);
 }
 
 .cmp-count {
+	max-width: 65ch;
 	margin: 0;
 	color: var(--cmp-ink-2);
-	font-size: 0.86rem;
+	font-size: var(--text-md);
 	line-height: 1.5;
 }
 
 .cmp-count strong {
 	color: var(--text);
-	font-weight: 750;
+	font-weight: 600;
 }
 
 .cmp-limit {
+	max-width: 65ch;
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
-	padding: 10px 12px;
+	padding: 10px var(--space-sm);
 	border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
 	border-radius: 10px;
 	background: var(--accent-soft);
 	color: var(--text);
-	font-size: 0.86rem;
-	font-weight: 650;
+	font-size: var(--text-md);
+	font-weight: 600;
 	line-height: 1.4;
 }
 
@@ -410,7 +437,7 @@
 .cmp-toggle-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -428,7 +455,7 @@
 	gap: 10px;
 	min-width: 0;
 	min-height: 46px;
-	padding: 8px 12px;
+	padding: var(--space-xs) var(--space-sm);
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	background: var(--surface);
@@ -481,7 +508,7 @@
 
 .cmp-toggle-name {
 	font-size: 0.88rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.3;
 	overflow-wrap: anywhere;
 	text-wrap: balance;
@@ -491,7 +518,7 @@
 
 .cmp-empty {
 	display: grid;
-	gap: 16px;
+	gap: var(--space-md);
 	padding: clamp(20px, 3vw, 32px);
 	border: 1px dashed color-mix(in srgb, var(--accent) 38%, var(--line));
 	border-radius: calc(var(--cmp-card-radius) + 2px);
@@ -501,7 +528,7 @@
 .cmp-empty-intro {
 	display: flex;
 	align-items: flex-start;
-	gap: 16px;
+	gap: var(--space-md);
 }
 
 .cmp-empty-icon {
@@ -519,7 +546,7 @@
 .cmp-empty h2 {
 	color: var(--text);
 	font-size: clamp(1.2rem, 2vw, 1.5rem);
-	font-weight: 760;
+	font-weight: 600;
 	letter-spacing: -0.02em;
 	line-height: 1.25;
 }
@@ -553,7 +580,7 @@
 	align-content: start;
 	gap: 6px;
 	min-width: 0;
-	padding: 14px 42px 14px 16px;
+	padding: 14px 42px 14px var(--space-md);
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	background: var(--surface);
@@ -568,9 +595,9 @@
 
 .cmp-suggestion-names {
 	display: grid;
-	gap: 2px;
+	gap: var(--space-3xs);
 	font-size: 0.92rem;
-	font-weight: 750;
+	font-weight: 600;
 	line-height: 1.35;
 }
 
@@ -611,7 +638,7 @@
 	background: var(--surface);
 	color: var(--cmp-ink-2);
 	font-size: 0.84rem;
-	font-weight: 650;
+	font-weight: 600;
 	text-decoration: none;
 }
 
@@ -632,17 +659,17 @@
 	flex-wrap: wrap;
 	align-items: flex-end;
 	justify-content: space-between;
-	gap: 8px 40px;
+	gap: var(--space-xs) var(--space-xl);
 	padding-bottom: 14px;
 	border-bottom: 1px solid var(--line);
 }
 
 .cmp-section-heading h2 {
-	margin-top: 6px;
+	margin-top: var(--space-2xs);
 	color: var(--text);
-	font-size: clamp(1.45rem, 2.3vw, 1.95rem);
-	font-weight: 760;
-	letter-spacing: -0.025em;
+	font-size: var(--text-2xl);
+	font-weight: 600;
+	letter-spacing: -0.02em;
 	line-height: 1.15;
 }
 
@@ -656,7 +683,7 @@
 .cmp-columns {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 16px;
+	gap: var(--space-md);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -680,8 +707,9 @@
 }
 
 .cmp-footnote {
+	max-width: 65ch;
 	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
+	font-size: var(--text-md);
 	line-height: 1.55;
 }
 
@@ -694,10 +722,10 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	padding: 2px 8px;
+	padding: var(--space-3xs) var(--space-xs);
 	border-radius: 999px;
 	font-size: 0.75rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.45;
 }
 
@@ -710,8 +738,8 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 4px 10px;
-	margin-top: 8px;
+	gap: var(--space-2xs) 10px;
+	margin-top: var(--space-xs);
 }
 
 .cmp-row-status {
@@ -733,7 +761,7 @@
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 12px;
+	gap: var(--space-sm);
 }
 
 .cmp-glance-top .cmp-icon-button {
@@ -743,7 +771,7 @@
 .cmp-glance-name {
 	color: var(--text);
 	font-size: 1.3rem;
-	font-weight: 760;
+	font-weight: 600;
 	letter-spacing: -0.02em;
 	line-height: 1.2;
 }
@@ -797,7 +825,7 @@
 	background: var(--surface);
 	color: var(--text);
 	font-size: 0.76rem;
-	font-weight: 650;
+	font-weight: 600;
 	line-height: 1.3;
 }
 
@@ -837,7 +865,7 @@ a.cmp-pill:hover {
 .cmp-specimen-row {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: 16px;
+	gap: var(--space-md);
 	min-width: 0;
 }
 
@@ -852,10 +880,10 @@ a.cmp-pill:hover {
 .cmp-specimen figcaption {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	color: var(--text);
 	font-size: 0.86rem;
-	font-weight: 750;
+	font-weight: 600;
 	line-height: 1.3;
 }
 
@@ -875,16 +903,17 @@ a.cmp-pill:hover {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 10px 16px;
+	gap: 10px var(--space-md);
 }
 
 .cmp-legend {
+	max-width: 65ch;
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
+	font-size: var(--text-md);
 	line-height: 1.5;
 }
 
@@ -914,7 +943,7 @@ a.cmp-pill:hover {
 .cmp-page .cmp-matrix td {
 	position: static;
 	z-index: auto;
-	padding: 16px;
+	padding: var(--space-sm) var(--space-md);
 	border: 0;
 	border-bottom: 1px solid var(--line-soft);
 	background: transparent;
@@ -941,15 +970,14 @@ a.cmp-pill:hover {
 	background: var(--surface-soft);
 	color: var(--text);
 	font-size: 0.86rem;
-	font-weight: 750;
+	font-weight: 600;
 }
 
 .cmp-page .cmp-matrix thead th:first-child {
-	width: 23%;
+	font-family: var(--font-display);
+	width: 34%;
 	color: var(--cmp-ink-2);
 	font-size: 0.75rem;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
 }
 
 .cmp-page .cmp-matrix tbody tr.is-focus th {
@@ -967,6 +995,14 @@ a.cmp-pill:hover {
 	border-bottom: 0;
 }
 
+.cmp-criterion-name {
+	color: var(--text);
+	font-family: var(--font-display);
+	font-size: 0.95rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
 .cmp-criterion-link {
 	/* A row header, not a link inside a sentence: it keeps the 24px target floor. */
 	display: inline-flex;
@@ -974,7 +1010,7 @@ a.cmp-pill:hover {
 	min-height: 24px;
 	color: var(--text);
 	font-size: 0.95rem;
-	font-weight: 750;
+	font-weight: 600;
 	line-height: 1.35;
 	text-decoration: underline;
 	text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
@@ -998,26 +1034,30 @@ a.cmp-pill:hover {
 	min-width: 24px;
 	min-height: 32px;
 	margin-top: 6px;
-	padding: 0 10px 0 8px;
+	padding: 0 10px 0 var(--space-xs);
 	border: 1px solid var(--line);
 	border-radius: 999px;
 	background: var(--surface);
 	color: var(--accent);
 	font: inherit;
 	font-size: 0.78rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.2;
 	cursor: pointer;
 }
 
-/* Row header: markers on the left, the "Why" toggle at the end of the same line. */
+/* Row header: the name, its markers, and "Why" on one line where they fit. */
+.cmp-page .cmp-matrix tbody th:not(.cmp-row-detail th) {
+	vertical-align: middle;
+}
+
 .cmp-row-foot {
-	display: flex;
+	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 6px 10px;
-	margin-top: 6px;
+	gap: var(--space-2xs) var(--space-xs);
+	margin: 0 0 0 var(--space-sm);
+	vertical-align: middle;
 }
 
 .cmp-row-foot > .cmp-row-meta {
@@ -1047,18 +1087,18 @@ a.cmp-pill:hover {
 }
 
 .cmp-page .cmp-matrix .cmp-row-detail :is(th, td) {
-	padding-top: 4px;
+	padding-top: var(--space-2xs);
 	background: var(--surface-soft);
 	vertical-align: top;
 }
 
 .cmp-card-reason {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 }
 
 .cmp-row-detail td > * + * {
-	margin-top: 8px;
+	margin-top: var(--space-xs);
 }
 
 .cmp-cell-text {
@@ -1075,26 +1115,25 @@ a.cmp-pill:hover {
 
 .cmp-record-note {
 	color: var(--text);
-	font-weight: 700;
+	font-weight: 600;
 }
 
 .cmp-detail-list {
 	display: grid;
-	gap: 4px;
+	gap: var(--space-2xs);
 }
 
 .cmp-detail-list strong {
+	font-family: var(--font-display);
 	color: var(--text);
 	font-size: 0.75rem;
-	font-weight: 780;
-	letter-spacing: 0.06em;
+	font-weight: 600;
 	line-height: 1.4;
-	text-transform: uppercase;
 }
 
 .cmp-detail-list ul {
 	display: grid;
-	gap: 4px;
+	gap: var(--space-2xs);
 	margin: 0;
 	padding-left: 18px;
 	color: var(--cmp-ink-2);
@@ -1131,12 +1170,12 @@ a.cmp-pill:hover {
 	display: flex;
 	align-items: flex-start;
 	justify-content: space-between;
-	gap: 12px;
+	gap: var(--space-sm);
 }
 
 .cmp-criterion-card-head .cmp-why {
 	flex: none;
-	margin-top: 4px;
+	margin-top: var(--space-2xs);
 }
 
 .cmp-criterion-card-title {
@@ -1145,39 +1184,46 @@ a.cmp-pill:hover {
 }
 
 .cmp-criterion-card .cmp-row-meta {
-	margin-top: 2px;
+	margin-top: var(--space-3xs);
 }
 
 /* One line per style: name, then its badge. */
 .cmp-criterion-entries {
 	display: grid;
-	gap: 8px;
-	margin: 12px 0 0;
+	gap: var(--space-xs);
+	margin: var(--space-sm) 0 0;
 	padding: 10px 0 0;
 	border-top: 1px solid var(--line-soft);
 	list-style: none;
 }
 
+/* Narrow cards: shorter meter segments leave the style name room for its longest word. */
+@media (max-width: 400px) {
+	.cmp-criterion-entries .cmp-dna-bar {
+		grid-template-columns: repeat(5, 11px);
+	}
+}
+
+/* The level keeps its column; a long style name wraps instead of pushing the level down. */
 .cmp-criterion-entries > li {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	justify-content: space-between;
-	gap: 4px 12px;
+	gap: var(--space-2xs) var(--space-sm);
 }
 
 .cmp-entry-name {
 	min-width: 0;
 	color: var(--text);
 	font-size: 0.86rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.35;
 }
 
 .cmp-card-reasons {
 	gap: 14px;
-	margin-top: 12px;
-	padding-top: 12px;
+	margin-top: var(--space-sm);
+	padding-top: var(--space-sm);
 	border-top: 1px solid var(--line-soft);
 }
 
@@ -1196,102 +1242,7 @@ a.cmp-pill:hover {
 	}
 }
 
-/* Visual DNA */
-
-.cmp-dna-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-	gap: 12px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.cmp-dna-grid > li {
-	display: flex;
-	min-width: 0;
-}
-
-.cmp-dna-card {
-	display: grid;
-	flex: 1;
-	align-content: start;
-	gap: 14px;
-}
-
-.cmp-dna-card.is-focus {
-	border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-}
-
-.cmp-dna-head {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 6px 12px;
-}
-
-.cmp-dna-head h3 {
-	color: var(--text);
-	font-size: 1rem;
-	font-weight: 750;
-	line-height: 1.3;
-}
-
-.cmp-dna-head .cmp-row-meta {
-	margin-top: 0;
-}
-
-.cmp-dna-list {
-	display: grid;
-	gap: 10px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.cmp-dna-list li {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr);
-	align-items: center;
-	gap: 10px;
-}
-
 /* The styles are named once; each card row carries the style's number. */
-.cmp-dna-legend {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px 18px;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.cmp-dna-legend li {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	color: var(--text);
-	font-size: 0.86rem;
-	font-weight: 700;
-	line-height: 1.35;
-}
-
-.cmp-dna-key {
-	display: inline-grid;
-	width: 20px;
-	height: 20px;
-	flex: none;
-	place-items: center;
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	background: var(--surface-soft);
-	color: var(--cmp-ink-2);
-	font-size: 0.75rem;
-	font-variant-numeric: tabular-nums;
-	font-weight: 750;
-	line-height: 1;
-}
 
 .cmp-reason-list {
 	display: grid;
@@ -1302,11 +1253,11 @@ a.cmp-pill:hover {
 .cmp-reason-list dt {
 	color: var(--text);
 	font-size: 0.8rem;
-	font-weight: 750;
+	font-weight: 600;
 }
 
 .cmp-reason-list dd {
-	margin: 2px 0 0;
+	margin: var(--space-3xs) 0 0;
 	color: var(--cmp-ink-2);
 	font-size: 1rem;
 	line-height: 1.55;
@@ -1316,7 +1267,7 @@ a.cmp-pill:hover {
 
 .cmp-notices {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -1326,7 +1277,7 @@ a.cmp-pill:hover {
 	display: flex;
 	align-items: flex-start;
 	gap: 10px;
-	padding: 12px 14px;
+	padding: var(--space-sm) 14px;
 	border: 1px solid var(--line);
 	border-radius: 12px;
 	background: var(--surface);
@@ -1347,10 +1298,10 @@ a.cmp-pill:hover {
 .cmp-subheading {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	color: var(--text);
 	font-size: 1.05rem;
-	font-weight: 750;
+	font-weight: 600;
 	letter-spacing: -0.01em;
 	line-height: 1.3;
 }
@@ -1368,7 +1319,7 @@ a.cmp-pill:hover {
 .cmp-guidance-name {
 	color: var(--text);
 	font-size: 1.15rem;
-	font-weight: 760;
+	font-weight: 600;
 	letter-spacing: -0.015em;
 	line-height: 1.25;
 }
@@ -1381,37 +1332,20 @@ a.cmp-pill:hover {
 	list-style: none;
 }
 
+/* A statement is a line of text under its kind, not a box inside the card. */
 .cmp-statement {
 	display: grid;
-	gap: 6px;
-	padding: 12px 14px;
-	border: 1px solid var(--line-soft);
-	border-left-width: 3px;
-	border-radius: 10px;
-	background: var(--surface-soft);
-}
-
-.cmp-statement--choose {
-	border-left-color: var(--green);
-}
-
-.cmp-statement--use-selectively {
-	border-left-color: var(--accent);
-}
-
-.cmp-statement--avoid-full-system {
-	border-left-color: var(--orange);
+	gap: var(--space-2xs);
 }
 
 .cmp-statement-kind {
+	font-family: var(--font-display);
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
 	font-size: 0.75rem;
-	font-weight: 800;
-	letter-spacing: 0.07em;
+	font-weight: 600;
 	line-height: 1.3;
-	text-transform: uppercase;
 }
 
 .cmp-statement--choose .cmp-statement-kind {
@@ -1437,19 +1371,19 @@ a.cmp-pill:hover {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 8px;
+	gap: 6px var(--space-xs);
 	color: var(--cmp-ink-2);
 	font-size: 0.8rem;
 	line-height: 1.5;
 }
 
 .cmp-basis-label {
-	font-weight: 650;
+	font-weight: 600;
 }
 
 .cmp-guidance-head {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 }
 
 /* The conditions sit at the card foot, so cards in a row line up. */
@@ -1461,7 +1395,7 @@ a.cmp-pill:hover {
 .cmp-decision-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px;
+	gap: var(--space-md);
 	align-items: start;
 }
 
@@ -1472,30 +1406,44 @@ a.cmp-pill:hover {
 .cmp-decision-block {
 	display: grid;
 	align-content: start;
-	gap: 12px;
+	gap: var(--space-sm);
+}
+
+/* The trade-offs and missing-data blocks sit on the page, not in cards of their own. */
+.cmp-decision-block.cmp-card {
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
 }
 
 .cmp-block-note {
+	max-width: 65ch;
 	color: var(--cmp-ink-2);
-	font-size: 0.84rem;
+	font-size: var(--text-md);
 	line-height: 1.5;
 }
 
 .cmp-tradeoffs,
 .cmp-missing {
 	display: grid;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
+/* Trade-offs read side by side, each at a comfortable line length. */
+.cmp-tradeoffs {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+	column-gap: var(--space-xl);
+}
+
 .cmp-tradeoffs li {
 	display: grid;
-	gap: 4px;
-	padding: 12px 14px;
-	border-radius: 10px;
-	background: var(--surface-soft);
+	gap: var(--space-2xs);
+	padding: var(--space-sm) 0;
+	border-bottom: var(--rule-hair) solid var(--line);
 }
 
 .cmp-tradeoff-plus {
@@ -1505,15 +1453,14 @@ a.cmp-pill:hover {
 
 /* Each name is one flex item: a wrap falls between names, never inside one, and "+" leads the second. */
 .cmp-tradeoff-pair {
+	font-family: var(--font-display);
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 6px;
 	color: var(--cmp-ink-2);
 	font-size: 0.75rem;
-	font-weight: 780;
-	letter-spacing: 0.05em;
+	font-weight: 600;
 	line-height: 1.4;
-	text-transform: uppercase;
 }
 
 .cmp-tradeoffs p {
@@ -1524,8 +1471,8 @@ a.cmp-pill:hover {
 
 .cmp-missing li {
 	display: grid;
-	gap: 2px;
-	padding: 10px 12px;
+	gap: var(--space-3xs);
+	padding: 10px var(--space-sm);
 	border: 1px dashed var(--line);
 	border-radius: 10px;
 	color: var(--cmp-ink-2);
@@ -1535,12 +1482,13 @@ a.cmp-pill:hover {
 
 .cmp-missing strong {
 	color: var(--text);
-	font-weight: 720;
+	font-weight: 600;
 }
 
 .cmp-empty-note {
+	max-width: 65ch;
 	color: var(--cmp-ink-2);
-	font-size: 0.88rem;
+	font-size: var(--text-md);
 	line-height: 1.55;
 }
 
@@ -1554,7 +1502,7 @@ a.cmp-pill:hover {
 .cmp-decision-note {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	margin: 0 0 0 auto;
 	font-size: 0.84rem;
 }
@@ -1566,7 +1514,7 @@ a.cmp-pill:hover {
 .cmp-button {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
+	gap: var(--space-xs);
 	min-height: 44px;
 	padding: 0 18px;
 	border: 1px solid var(--text);
@@ -1574,7 +1522,7 @@ a.cmp-pill:hover {
 	background: var(--text);
 	color: var(--surface);
 	font-size: 0.9rem;
-	font-weight: 700;
+	font-weight: 600;
 	line-height: 1.2;
 	text-decoration: none;
 }
@@ -1658,11 +1606,11 @@ a.cmp-pill:hover {
 @media (max-width: 719px) {
 	.cmp-setup-context,
 	.cmp-setup-directions {
-		padding: 16px;
+		padding: var(--space-md);
 	}
 
 	.cmp-card {
-		padding: 16px;
+		padding: var(--space-md);
 	}
 
 	.cmp-disclosure > .disclosure-summary {
@@ -1686,7 +1634,7 @@ a.cmp-pill:hover {
 		margin-bottom: -8px;
 		color: var(--cmp-ink-2);
 		font-size: 0.8rem;
-		font-weight: 650;
+		font-weight: 600;
 		line-height: 1.3;
 	}
 
@@ -1696,7 +1644,7 @@ a.cmp-pill:hover {
 		grid-auto-columns: minmax(280px, 86%);
 		grid-auto-flow: column;
 		margin-inline: calc(-1 * var(--cmp-gutter));
-		padding: 2px var(--cmp-gutter) 14px;
+		padding: var(--space-3xs) var(--cmp-gutter) 14px;
 		overflow-x: auto;
 		overscroll-behavior-x: contain;
 		scroll-padding-inline: var(--cmp-gutter);
@@ -1708,7 +1656,7 @@ a.cmp-pill:hover {
 	}
 
 	.cmp-section-heading {
-		gap: 8px;
+		gap: var(--space-xs);
 	}
 }
 
@@ -1722,7 +1670,7 @@ a.cmp-pill:hover {
 	.cmp-toggle {
 		min-height: 44px;
 		gap: 6px;
-		padding: 8px;
+		padding: var(--space-xs);
 	}
 
 	.cmp-toggle-name {
@@ -1731,49 +1679,6 @@ a.cmp-pill:hover {
 
 	.cmp-empty-intro {
 		flex-direction: column;
-		gap: 12px;
-	}
-}
-
-/* Phones: Visual DNA in two columns, each style's number beside its meter. */
-@media (min-width: 360px) and (max-width: 719px) {
-	.cmp-dna-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
-	}
-
-	.cmp-dna-card {
-		gap: 10px;
-		padding: 12px;
-	}
-
-	.cmp-dna-head {
-		display: grid;
-		gap: 4px;
-	}
-
-	.cmp-dna-head h3 {
-		font-size: 0.92rem;
-	}
-
-	.cmp-dna-list li {
-		gap: 8px;
-	}
-
-	/* A half-width card is narrower than the full meter: the level label moves under the bar, whose segments may give way.
-	   Scoped to the card, so it beats levels.css in any load order and leaves Finder's full-width meters alone. */
-	.cmp-dna-card .cmp-dna-value {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: 2px;
-	}
-
-	.cmp-dna-card .cmp-dna-level {
-		min-width: 0;
-	}
-
-	.cmp-dna-card .cmp-dna-bar {
-		grid-template-columns: repeat(5, minmax(0, 16px));
-		gap: 2px;
+		gap: var(--space-sm);
 	}
 }

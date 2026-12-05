@@ -11,13 +11,14 @@ import {
 
 test.describe("compare (J3)", () => {
   for (const width of [1440, 1024, 720]) {
+    // Visual DNA is a matrix too since the layout redesign (phase 6); these checks are about the criteria one.
     test(`the criteria matrix header row sticks under the measured site header at ${width}px`, { tag: width === 1440 ? "@smoke" : [] }, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await openRoute(page, COMPARE_WITH_THREE_STYLES);
-      await expect(page.locator(".cmp-matrix")).toBeVisible();
+      await expect(page.locator("#criteria .cmp-matrix")).toBeVisible();
 
       await page.evaluate(() => {
-        const matrix = document.querySelector(".cmp-matrix");
+        const matrix = document.querySelector("#criteria .cmp-matrix");
         if (!matrix) throw new Error("The criteria matrix is missing");
         const box = matrix.getBoundingClientRect();
         window.scrollTo({ behavior: "instant", left: 0, top: box.top + window.scrollY + box.height / 2 });
@@ -25,7 +26,7 @@ test.describe("compare (J3)", () => {
 
       await expect.poll(() => page.evaluate(() => {
         const header = document.querySelector(".site-header")?.getBoundingClientRect();
-        const headerCell = document.querySelector(".cmp-matrix thead th")?.getBoundingClientRect();
+        const headerCell = document.querySelector("#criteria .cmp-matrix thead th")?.getBoundingClientRect();
         if (!header || !headerCell) return "missing header or header row";
         if (Math.abs(header.top) > 0.5) return `the site header is not pinned (top ${header.top})`;
         const gap = headerCell.top - header.bottom;
@@ -49,7 +50,7 @@ test.describe("compare (J3)", () => {
           const focused = document.activeElement;
           if (!(focused instanceof HTMLElement) || !focused.closest("#criteria")) return null;
           const box = focused.getBoundingClientRect();
-          const chrome = [document.querySelector(".site-header"), focused.closest("thead") ? null : document.querySelector(".cmp-matrix thead")]
+          const chrome = [document.querySelector(".site-header"), focused.closest("thead") ? null : document.querySelector("#criteria .cmp-matrix thead")]
             .filter((element): element is Element => element !== null)
             .map((element) => element.getBoundingClientRect())
             .filter((rect) => rect.height > 0);
