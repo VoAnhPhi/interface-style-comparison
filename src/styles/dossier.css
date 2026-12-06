@@ -1055,12 +1055,24 @@
 	}
 }
 
-/* Wide screens: the overview lists and scenario columns sit side by side. */
-@media (min-width: 900px) {
+/*
+ * The overview lists and the scenario columns sit side by side only where the
+ * block that holds them is wide enough, not where the viewport is: from 1100px
+ * the scenarios sit in a 22rem column beside the specimen, where three columns
+ * of 107px made their words overlap.
+ */
+.normalized-card,
+.dossier-rows {
+	container: record-block / inline-size;
+}
+
+@container record-block (min-width: 30rem) {
 	.dossier-overview-lists {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+}
 
+@container record-block (min-width: 36rem) {
 	.dossier-scenario-columns {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
