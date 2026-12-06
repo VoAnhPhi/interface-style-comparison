@@ -191,7 +191,7 @@ test.describe("landing (J5)", () => {
   test("the hero call to action lifts on hover", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openRoute(page, "/");
-    const cta = page.locator(".landing-hero .landing-button");
+    const cta = page.locator(".landing-hero .landing-button--primary");
 
     const resting = await cta.boundingBox();
     expect(resting).not.toBeNull();
