@@ -52,7 +52,11 @@ type SiteHeaderProps = {
   navClassName?: string;
   /** Pass a link only when its target exists on the page, or it moves nowhere. */
   skipLinks?: readonly SkipLinkTarget[];
-  /** Route controls after the navigation, such as the Explorer search. */
+  /**
+   * Route controls after the navigation, such as the Explorer search. Left
+   * out, the header shows its "Explore styles" call to action, as on the
+   * landing, so every route has the same header.
+   */
   actions?: ReactNode;
   onBrandClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
@@ -90,7 +94,9 @@ export function SiteHeader({
         <strong>Interface Style Research</strong>
       </Link>
       <SiteNav className={navClassName} />
-      {actions ? <div className="site-header-actions">{actions}</div> : null}
+      <div className="site-header-actions">
+        {actions ?? <Link className="site-header-cta" to={APP_ROUTES.explorer}>Explore styles</Link>}
+      </div>
     </header>
   );
 }

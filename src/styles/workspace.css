@@ -16,6 +16,7 @@
 /* Desktop order: brand, navigation, then the search box, which takes what is left up to 360px. */
 .app-header .site-header-actions {
 	flex: 0 1 360px;
+	width: min(360px, 100%);
 	min-width: 0;
 	margin-left: auto;
 }
