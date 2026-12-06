@@ -78,7 +78,7 @@ LandingPage -> LandingHero (head, actions, five-style arc) -> LandingFeatures (f
 | --- | --- |
 | Unit | 362 passed |
 | Integration | `npm run typecheck`, `npm run lint` clean |
-| E2E | `landing`, `layout`, `contrast`, `dossier-navigation`: 109 passed, 6 skipped (existing skips); the full suite runs again with the follow-ups |
+| E2E | `landing`, `layout`, `contrast`, `dossier-navigation`: 109 passed, 6 skipped (existing skips); full suite on `68ff03d2` (this story plus the scenario-column fix): 248 passed, 10 skipped, the same skips as `US-025` |
 | Platform | Hallmark sloplint 0 FAIL (waivers and dismissals recorded in the `landing.css` stamp); header measured on six routes at 721, 780, 781, 900 and 1440px: 64px, one row, nothing past the edge |
 | Release | Fast-forwarded into `developer` and pushed on 2026-12-06 at the owner's request |
 
