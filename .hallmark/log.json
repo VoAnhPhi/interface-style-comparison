@@ -1,0 +1,26 @@
+[
+ {
+  "shape": "stage-pinned-morph",
+  "theme": "hum",
+  "axes": "light/rounded-sans/chromatic-yellow",
+  "hero": "stage, sticky track, scrubbed clip-path wipe through 13 live specimens",
+  "nav": "kept",
+  "footer": "kept",
+  "imagery": "product",
+  "photos": 0,
+  "entry": "landing",
+  "fingerprint": "hero-morph/split/strip/facts/footer",
+  "sections": [
+   "hero",
+   "split",
+   "strip",
+   "facts",
+   "footer"
+  ],
+  "signature": "one dashboard in thirteen styles, scrubbed by scroll",
+  "waived": [],
+  "prompt": "new GSAP landing: one dashboard, 13 styles",
+  "date": "2026-12-06",
+  "mode": "build"
+ }
+]

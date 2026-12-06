@@ -1,7 +1,7 @@
 ---
 title: "UI layout redesign of all eight pages"
 description: "Rebuild the reading layout and the visual system so each page gives its key insight at a glance and the full research text on demand."
-status: pending
+status: completed
 priority: P1
 effort: 140h
 branch: feat/layout-redesign
