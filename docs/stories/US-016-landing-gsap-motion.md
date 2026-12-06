@@ -2,7 +2,8 @@
 
 ## Status
 
-implemented
+changed (2026-12-06): the landing was rebuilt and no longer uses ScrollTrigger; see
+`US-026-light-saas-landing.md`.
 
 ## Lane
 
