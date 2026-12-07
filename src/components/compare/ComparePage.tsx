@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useNavigationType } from "react-router"
 import {
   COMPARE_MIN_STYLES,
   METHODOLOGY_SECTION_IDS,
+  PRODUCT_TYPE_LABELS,
   buildComparison,
   normalizedResearchStyles,
   parseCompareQuery,
@@ -18,6 +19,7 @@ import { decodeHashId } from "../../routing/hash";
 import { isRestoringDocumentLoad } from "../../routing/scrollRestoration";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
 import { useOptimisticSearch } from "../../routing/useOptimisticSearch";
+import { AskAboutLink } from "../ask/AskAboutLink";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { LinkAdjustmentNotice } from "../research/LinkAdjustmentNotice";
 import { SiteHeader } from "../SiteHeader";
@@ -275,6 +277,15 @@ export default function ComparePage() {
             How comparison works
             <FontAwesomeIcon name="arrow-right" size={14} />
           </Link>
+          {import.meta.env.DEV && selectedStyles.length >= COMPARE_MIN_STYLES ? (
+            <AskAboutLink
+              question={`How do ${selectedStyles.map(({ name }) => name).join(" and ")} differ${
+                context === "general" ? "" : ` for a ${PRODUCT_TYPE_LABELS[context]}`
+              }, and what does each one trade off?`}
+            >
+              Ask AI about this comparison
+            </AskAboutLink>
+          ) : null}
         </header>
 
         <LinkAdjustmentNotice

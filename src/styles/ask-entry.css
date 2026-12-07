@@ -1,0 +1,74 @@
+/*
+ * Entries to the local AI trial (S3-AI-002): the header's "Ask AI" pill and
+ * the "Ask AI about ..." links. main.tsx loads this file on the dev server
+ * only, so the production build carries none of it.
+ */
+
+/* The local AI trial's entry (dev server only): a quiet outlined pill beside the call to action. */
+.site-header-ask {
+	display: inline-flex;
+	min-height: 40px;
+	align-items: center;
+	padding: 0 var(--space-md);
+	border-radius: var(--radius-pill);
+	box-shadow: inset 0 0 0 1px var(--color-rule);
+	color: var(--color-ink);
+	font-size: var(--text-sm);
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color var(--dur-micro) var(--ease-snap);
+}
+
+.site-header-ask:hover {
+	background: var(--color-paper-3);
+}
+
+.site-header-ask:focus-visible,
+.ask-about:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* "Ask AI about ..." on the dossier, Compare and the Finder (dev server only). */
+.ask-about {
+	display: inline-flex;
+	min-height: 36px;
+	align-items: center;
+	gap: var(--space-xs);
+	padding: 0 var(--space-sm) 0 var(--space-2xs);
+	border-radius: var(--radius-pill);
+	box-shadow: inset 0 0 0 1px var(--color-rule);
+	background: var(--color-card);
+	color: var(--color-ink);
+	font-family: var(--font-inter);
+	font-size: var(--text-sm);
+	font-weight: 550;
+	line-height: 1;
+	text-decoration: none;
+	transition: box-shadow var(--dur-micro) var(--ease-snap);
+}
+
+.ask-about:hover {
+	box-shadow: inset 0 0 0 1px var(--color-cta);
+}
+
+.ask-about-mark {
+	display: grid;
+	width: 28px;
+	height: 28px;
+	place-items: center;
+	border-radius: var(--radius-pill);
+	background: var(--color-cta);
+	color: var(--color-cta-ink);
+	font-size: 11px;
+	font-weight: 700;
+}
+
+/* The dev-only "Ask AI" entry needs the room the links leave from 1001px; below it, the in-page links remain. */
+@media (max-width: 1000px) {
+	.site-header-ask {
+		display: none;
+	}
+}

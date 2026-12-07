@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
+import { AskAboutLink } from "../ask/AskAboutLink";
 import type { DesignStyle } from "../../data/designStyles";
 import {
   evolutionDataset,
@@ -167,6 +168,11 @@ export function ResearchDossier({
             <Link className="dossier-action" to={getEvolutionRoute(historicalMovement?.id)}>
               {historicalMovement ? "Historical context" : "Visual history"}
             </Link>
+            {import.meta.env.DEV ? (
+              <AskAboutLink question={`Where does ${style.name} work well, where does it struggle, and why?`}>
+                {`Ask AI about ${style.name}`}
+              </AskAboutLink>
+            ) : null}
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import { Link } from "react-router";
+import { AskAboutLink } from "../ask/AskAboutLink";
 import {
   CLAIM_TYPE_LABELS,
   CRITERION_LABELS,
@@ -451,6 +452,13 @@ export function FinderResults({ result, headingRef }: FinderResultsProps) {
             Compare these directions
             <FontAwesomeIcon name="arrow-right" size={14} />
           </Link>
+        ) : null}
+        {import.meta.env.DEV && recommendations.length > 0 ? (
+          <AskAboutLink
+            question={`For a ${productName}, what does each of ${joinList(recommendations.slice(0, 3).map(({ name }) => formatStyleName(name)))} trade off?`}
+          >
+            Ask AI about these directions
+          </AskAboutLink>
         ) : null}
         {compared.length > 1 ? (
           <p className="fnd-compare-names" id="fnd-compare-names">

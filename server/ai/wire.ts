@@ -12,10 +12,17 @@ export type AskRequest = {
   question: string;
 };
 
+/** What a cited id is, so the page can group and word its link. */
+export type CitationKind = "source" | "claim" | "evaluation" | "fit" | "relationship";
+
 /** A citation id resolved to something a reader can recognise. */
 export type CitationLabel = {
+  kind: CitationKind;
   label: string;
+  /** A source's own page, outside the site. */
   url?: string;
+  /** Where the record lives in the product: a dossier, opened on the cited item where it has one. */
+  href?: string;
 };
 
 /** What one request cost, for the trial only; the research pages never show numbers like these. */

@@ -1,6 +1,7 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Link, NavLink } from "react-router";
 import { APP_ROUTES, PRIMARY_LINKS } from "../routing/routes";
+import { getAskRoute } from "./ask/askRoute";
 
 /** Height of the sticky header pinned at the top of the viewport, if any. */
 function getStickyHeaderHeight() {
@@ -95,6 +96,8 @@ export function SiteHeader({
       </Link>
       <SiteNav className={navClassName} />
       <div className="site-header-actions">
+        {/* The local AI trial: dev server only; the build folds this branch away. */}
+        {import.meta.env.DEV ? <Link className="site-header-ask" to={getAskRoute()}>Ask AI</Link> : null}
         {actions ?? <Link className="site-header-cta" to={APP_ROUTES.explorer}>Explore styles</Link>}
       </div>
     </header>

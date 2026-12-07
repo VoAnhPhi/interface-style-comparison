@@ -17,7 +17,8 @@ import {
   PRODUCT_TYPE_LABELS,
   RELATIONSHIP_TYPE_LABELS,
 } from "../../src/domain/research/labels";
-import { normalizedResearchStyles } from "../../src/domain/research";
+import { formatDetailParam, normalizedResearchStyles, type DetailRef } from "../../src/domain/research";
+import { getStyleRoute } from "../../src/routing/routes";
 import { callStructured, type CallUsage, type ReasoningEffort } from "./openai";
 import { estimateCostUsd } from "./pricing";
 import type { AskResponse, AskUsage, CitationLabel } from "./wire";
@@ -67,10 +68,18 @@ function prepare(): Prepared {
   // Production would use approved records only (ADR 0011); every record is approved since 2026-12-01.
   const context = buildGroundingContext(normalizedResearchStyles, { minimumStatus: "approved" });
   const styleNames = Object.fromEntries(context.styles.map(({ id, name }) => [id, name]));
+  const slugs = new Map(normalizedResearchStyles.map(({ id, slug }) => [id, slug]));
+  /** The style's dossier, opened on one detail item when the dossier has that kind (ids from `getDossierDetailIds`). */
+  const dossierHref = (styleId: string, detail?: DetailRef) => {
+    const slug = slugs.get(styleId);
+    if (!slug) return undefined;
+    return detail ? `${getStyleRoute(slug)}?detail=${formatDetailParam(detail)}` : getStyleRoute(slug);
+  };
   const citations: Record<string, CitationLabel> = {};
 
   for (const source of context.sources) {
     citations[source.id] = {
+      kind: "source",
       label: shorten(source.publisher ? `${source.title} (${source.publisher})` : source.title),
       url: source.url,
     };
@@ -78,20 +87,26 @@ function prepare(): Prepared {
 
   for (const style of context.styles) {
     for (const claim of style.claims) {
-      citations[claim.id] = { label: shorten(`${style.name}: ${claim.statement}`) };
+      citations[claim.id] = { kind: "claim", label: shorten(`${style.name}: ${claim.statement}`), href: dossierHref(style.id) };
     }
     for (const evaluation of style.evaluations) {
       citations[evaluation.id] = {
+        kind: "evaluation",
         label: `${style.name}: ${CRITERION_LABELS[evaluation.criterion]} (${levelLabel(evaluation.level)})`,
+        href: dossierHref(style.id, { kind: "evaluation", id: evaluation.criterion }),
       };
     }
     for (const fit of style.productFit) {
       citations[fit.id] = {
+        kind: "fit",
+        href: dossierHref(style.id, { kind: "fit", id: fit.productType }),
         label: `${style.name}: fit for ${PRODUCT_TYPE_LABELS[fit.productType]} (${PRODUCT_FIT_LEVEL_LABELS[fit.level]})`,
       };
     }
     for (const relationship of style.relationships) {
       citations[relationship.id] = {
+        kind: "relationship",
+        href: dossierHref(style.id, { kind: "relation", id: relationship.id }),
         label: `${style.name} ${RELATIONSHIP_TYPE_LABELS[relationship.type].toLowerCase()} ${styleNames[relationship.targetStyleId] ?? relationship.targetStyleId}`,
       };
     }

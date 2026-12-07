@@ -1,16 +1,27 @@
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Link, useSearchParams } from "react-router";
 import { MAX_RESEARCH_QUESTION_LENGTH } from "../../domain/ai/types";
+import { normalizedResearchStyles } from "../../domain/research";
 import { RESEARCH_STATUS_LABELS } from "../../domain/research/researchStatus";
+import { getStyleRoute } from "../../routing/routes";
 import { useDocumentTitle } from "../../routing/useDocumentTitle";
-import { ASK_ENDPOINT, type AskResponse, type AskUsage } from "../../../server/ai/wire";
+import {
+  ASK_ENDPOINT,
+  type AskResponse,
+  type AskUsage,
+  type CitationKind,
+  type CitationLabel,
+} from "../../../server/ai/wire";
 import { FontAwesomeIcon } from "../icons/FontAwesomeIcon";
 import { SiteHeader } from "../SiteHeader";
-import "../../styles/compare.css";
+import { ASK_QUESTION_PARAM } from "./askRoute";
 import "../../styles/ask.css";
 
 /*
  * /ask: the local AI trial (S3-AI-002). App.tsx registers it only on the dev
  * server, so the production build has neither this page nor an endpoint.
+ * Other pages link here with a question in `?q=`; it fills the field and
+ * waits for the reader to send it, because every question is billed.
  */
 
 const EXAMPLES = [
@@ -18,6 +29,16 @@ const EXAMPLES = [
   "What accessibility risks does Glassmorphism carry, and when do they apply?",
   "How do Neumorphism and Skeuomorphism differ in how they show depth?",
 ] as const;
+
+const KIND_LABELS: Record<CitationKind, string> = {
+  source: "Source",
+  claim: "Claim",
+  evaluation: "Evaluation",
+  fit: "Product fit",
+  relationship: "Relationship",
+};
+
+const SLUGS = new Map(normalizedResearchStyles.map(({ id, slug }) => [id, slug]));
 
 type Entry = {
   id: number;
@@ -28,23 +49,42 @@ type Entry = {
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 });
 const count = new Intl.NumberFormat("en-US");
 
-function UsageLine({ usage }: { usage: AskUsage }) {
+function UsageDetails({ usage }: { usage: AskUsage }) {
   return (
-    <dl className="ask-usage">
-      <div><dt>Model</dt><dd>{usage.model}</dd></div>
-      <div><dt>Input tokens</dt><dd>{count.format(usage.inputTokens)} ({count.format(usage.cachedInputTokens)} cached)</dd></div>
-      <div><dt>Output tokens</dt><dd>{count.format(usage.outputTokens)} ({count.format(usage.reasoningTokens)} reasoning)</dd></div>
-      <div><dt>Estimated cost</dt><dd>{usd.format(usage.estimatedCostUsd)}</dd></div>
-      <div><dt>Time</dt><dd>{(usage.durationMs / 1000).toFixed(1)} s</dd></div>
-    </dl>
+    <details className="ask-usage">
+      <summary>Cost and tokens</summary>
+      <dl>
+        <div><dt>Model</dt><dd>{usage.model}</dd></div>
+        <div><dt>Input tokens</dt><dd>{count.format(usage.inputTokens)} ({count.format(usage.cachedInputTokens)} cached)</dd></div>
+        <div><dt>Output tokens</dt><dd>{count.format(usage.outputTokens)} ({count.format(usage.reasoningTokens)} reasoning)</dd></div>
+        <div><dt>Estimated cost</dt><dd>{usd.format(usage.estimatedCostUsd)}</dd></div>
+        <div><dt>Time</dt><dd>{(usage.durationMs / 1000).toFixed(1)} s</dd></div>
+      </dl>
+    </details>
   );
+}
+
+/** One cited record: its kind, its label, and a link into the product (or out to the source). */
+function CitationChip({ id, citation }: { id: string; citation: CitationLabel | undefined }) {
+  const kind = citation ? KIND_LABELS[citation.kind] : "Record";
+  const body = (
+    <>
+      <span className="ask-cite-kind">{kind}</span>
+      <span className="ask-cite-label">{citation?.label ?? id}</span>
+      {citation?.url ? <FontAwesomeIcon name="arrow-up-right-from-square" size={11} /> : null}
+    </>
+  );
+
+  if (citation?.href) return <Link className="ask-cite" to={citation.href}>{body}</Link>;
+  if (citation?.url) return <a className="ask-cite" href={citation.url} rel="noreferrer" target="_blank">{body}</a>;
+  return <span className="ask-cite ask-cite--plain">{body}</span>;
 }
 
 function AnswerCard({ entry }: { entry: Entry }) {
   const { response } = entry;
 
   return (
-    <article className="cmp-card ask-entry">
+    <article className="ask-entry">
       <h2 className="ask-question">{entry.question}</h2>
       {!response.ok ? (
         <div className="ask-error" role="alert">
@@ -66,37 +106,34 @@ function AnswerCard({ entry }: { entry: Entry }) {
             {response.answer.answer.map((part, index) => (
               <div className="ask-part" key={`${index}-${part.text.slice(0, 24)}`}>
                 <p>{part.text}</p>
-                <ul className="ask-citations" aria-label="Cited records">
-                  {part.citations.map(({ id }) => {
-                    const citation = response.citations[id];
-                    const label = citation?.label ?? id;
-
-                    return (
-                      <li key={id}>
-                        {citation?.url ? (
-                          <a href={citation.url} rel="noreferrer" target="_blank">{label}</a>
-                        ) : (
-                          <span>{label}</span>
-                        )}
-                      </li>
-                    );
-                  })}
+                <ul aria-label="Cited records" className="ask-citations">
+                  {part.citations.map(({ id }) => (
+                    <li key={id}><CitationChip citation={response.citations[id]} id={id} /></li>
+                  ))}
                 </ul>
               </div>
             ))}
           </div>
           {response.answer.styles.length > 0 ? (
-            <p className="ask-styles">
-              Draws on:{" "}
-              {response.answer.styles
-                .map(({ styleId, researchStatus }) =>
-                  `${response.styleNames[styleId] ?? styleId} (${RESEARCH_STATUS_LABELS[researchStatus]})`)
-                .join(", ")}
-            </p>
+            <div className="ask-styles">
+              <span>Draws on</span>
+              <ul>
+                {response.answer.styles.map(({ styleId, researchStatus }) => {
+                  const slug = SLUGS.get(styleId);
+                  const name = response.styleNames[styleId] ?? styleId;
+                  return (
+                    <li key={styleId}>
+                      {slug ? <Link to={getStyleRoute(slug)}>{name}</Link> : <span>{name}</span>}
+                      <span className="ask-status-label">{RESEARCH_STATUS_LABELS[researchStatus]}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ) : null}
         </>
       )}
-      {response.usage ? <UsageLine usage={response.usage} /> : null}
+      {response.usage ? <UsageDetails usage={response.usage} /> : null}
     </article>
   );
 }
@@ -104,13 +141,23 @@ function AnswerCard({ entry }: { entry: Entry }) {
 export default function AskPage() {
   const fieldId = useId();
   const counterId = useId();
-  const [question, setQuestion] = useState("");
+  const [searchParams] = useSearchParams();
+  const initialQuestion = (searchParams.get(ASK_QUESTION_PARAM) ?? "").slice(0, MAX_RESEARCH_QUESTION_LENGTH);
+  const [question, setQuestion] = useState(initialQuestion);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [pending, setPending] = useState<string | null>(null);
   const nextId = useRef(1);
   const controller = useRef<AbortController | null>(null);
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   useDocumentTitle("Ask the research");
+
+  // A question brought from another page is ready to send: put the caret at its end.
+  useEffect(() => {
+    if (!initialQuestion || !fieldRef.current) return;
+    fieldRef.current.focus();
+    fieldRef.current.setSelectionRange(initialQuestion.length, initialQuestion.length);
+  }, [initialQuestion]);
 
   const trimmed = question.trim();
   const totalCost = entries.reduce((total, { response }) => total + (response.usage?.estimatedCostUsd ?? 0), 0);
@@ -150,19 +197,17 @@ export default function AskPage() {
   };
 
   return (
-    <div className="site-page cmp-page ask-page">
+    <div className="site-page ask-page">
       <SiteHeader />
-      <main className="cmp-main" id="main">
-        <header className="cmp-hero">
-          <span className="cmp-kicker">Local trial</span>
+      <main className="ask-main" id="main">
+        <div aria-hidden="true" className="ask-wash" />
+        <header className="ask-hero">
+          <span className="ask-badge">Local trial</span>
           <h1>Ask the research</h1>
-          <p>
-            Answers come only from the approved research records and cite them. This page exists only on
-            the dev server, and each question is billed to your OpenAI key.
-          </p>
+          <p>Answers come only from the approved research records, and every line cites them.</p>
         </header>
 
-        <form className="cmp-card ask-form" onSubmit={handleSubmit}>
+        <form className="ask-form" onSubmit={handleSubmit}>
           <label className="ask-label" htmlFor={fieldId}>Your question</label>
           <textarea
             aria-describedby={counterId}
@@ -175,50 +220,60 @@ export default function AskPage() {
                 void ask(trimmed);
               }
             }}
+            placeholder="Ask about a style, a comparison, or the product you are building"
+            ref={fieldRef}
             rows={3}
             value={question}
           />
           <div className="ask-form-row">
             <span className="ask-counter" id={counterId}>
-              {question.length} / {MAX_RESEARCH_QUESTION_LENGTH} characters. Ctrl+Enter sends.
+              {question.length} / {MAX_RESEARCH_QUESTION_LENGTH}. Ctrl+Enter sends. Each question is billed to your OpenAI key.
             </span>
             <div className="ask-actions">
               {pending ? (
-                <button className="cmp-button cmp-button--quiet" onClick={() => controller.current?.abort()} type="button">
+                <button className="ask-button ask-button--quiet" onClick={() => controller.current?.abort()} type="button">
                   Stop
                 </button>
               ) : null}
-              <button className="cmp-button" disabled={pending !== null || trimmed.length === 0} type="submit">
+              <button className="ask-button" disabled={pending !== null || trimmed.length === 0} type="submit">
                 Ask
-                <FontAwesomeIcon name="arrow-right" size={14} />
               </button>
             </div>
           </div>
-          <div className="ask-examples">
-            <span>Try:</span>
-            <ul>
-              {EXAMPLES.map((example) => (
-                <li key={example}>
-                  <button className="ask-example" disabled={pending !== null} onClick={() => setQuestion(example)} type="button">
-                    {example}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
         </form>
 
+        <div className="ask-examples">
+          <span>Try</span>
+          <ul>
+            {EXAMPLES.map((example) => (
+              <li key={example}>
+                <button className="ask-example" disabled={pending !== null} onClick={() => setQuestion(example)} type="button">
+                  {example}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <p aria-live="polite" className="ask-status" role="status">
-          {pending ? "Asking the model. A first question can take a while." : ""}
+          {pending ? "Reading the research records. A first question can take a while." : ""}
         </p>
+
+        {pending ? (
+          <article aria-hidden="true" className="ask-entry ask-entry--pending">
+            <h2 className="ask-question">{pending}</h2>
+            <span className="ask-skeleton" />
+            <span className="ask-skeleton ask-skeleton--short" />
+          </article>
+        ) : null}
 
         {entries.length > 0 ? (
           <section aria-label="Answers" className="ask-list">
+            {entries.map((entry) => <AnswerCard entry={entry} key={entry.id} />)}
             <p className="ask-total">
               {entries.length} {entries.length === 1 ? "question" : "questions"} this session, estimated{" "}
               {usd.format(totalCost)} in total.
             </p>
-            {entries.map((entry) => <AnswerCard entry={entry} key={entry.id} />)}
           </section>
         ) : null}
       </main>

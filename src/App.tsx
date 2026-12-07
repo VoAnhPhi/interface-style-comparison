@@ -2,6 +2,7 @@ import { lazy, Suspense, type ReactNode } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import { NotFoundPage } from "./components/NotFoundPage";
 import { RouteErrorBoundary } from "./components/RouteErrorBoundary";
+import { ASK_ROUTE } from "./components/ask/askRoute";
 import { APP_ROUTES } from "./routing/routes";
 import { useScrollRestoration } from "./routing/scrollRestoration";
 
@@ -16,7 +17,6 @@ const EvolutionPage = lazy(() => import("./components/evolution/EvolutionPage"))
 const MethodologyPage = lazy(() => import("./components/methodology/MethodologyPage"));
 // The local AI trial exists only on the dev server; the build folds this to null and drops the chunk.
 const AskPage = import.meta.env.DEV ? lazy(() => import("./components/ask/AskPage")) : null;
-const ASK_ROUTE = "/ask";
 
 function LazyRoute({ children, quiet = false }: { children: ReactNode; quiet?: boolean }) {
   const fallback = quiet
