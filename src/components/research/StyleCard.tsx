@@ -8,6 +8,8 @@ type StyleCardProps = {
   label: string;
   image: StyleImage;
   loading?: "lazy" | "eager";
+  /** The kind of entry when it is not a base style, shown over the image. */
+  kind?: string;
 };
 
 /**
@@ -15,7 +17,7 @@ type StyleCardProps = {
  * The image is decorative (the name is in the link), and its intrinsic size
  * reserves the box before it loads.
  */
-export function StyleCard({ href, name, label, image, loading = "lazy" }: StyleCardProps) {
+export function StyleCard({ href, name, label, image, loading = "lazy", kind }: StyleCardProps) {
   return (
     <Link className="style-card" to={href}>
       <span className="style-card-media">
@@ -27,6 +29,7 @@ export function StyleCard({ href, name, label, image, loading = "lazy" }: StyleC
           src={image.src}
           width={image.width}
         />
+        {kind ? <span className="style-card-kind">{kind}</span> : null}
       </span>
       <span className="style-card-name">{name}</span>
       <span className="style-card-label">{label}</span>

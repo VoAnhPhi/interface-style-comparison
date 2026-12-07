@@ -19,6 +19,7 @@ export const DASHBOARD_SPECIMEN_STYLE_IDS = [
   "claymorphism",
   "dark-futuristic",
   "web20-gloss",
+  "ibm-carbon",
 ] as const;
 
 export type DashboardSpecimenStyleId = (typeof DASHBOARD_SPECIMEN_STYLE_IDS)[number];

@@ -18,6 +18,7 @@ import { EditorialPortfolioDossier } from "./styles/EditorialPortfolioDossier";
 import { EnterpriseAdminDossier } from "./styles/EnterpriseAdminDossier";
 import { FlatDesignDossier } from "./styles/FlatDesignDossier";
 import { GlassmorphismDossier } from "./styles/GlassmorphismDossier";
+import { IbmCarbonDossier } from "./styles/IbmCarbonDossier";
 import { MaterialFluentDossier } from "./styles/MaterialFluentDossier";
 import { MinimalCleanDossier } from "./styles/MinimalCleanDossier";
 import { ModernSaaSDossier } from "./styles/ModernSaaSDossier";
@@ -64,6 +65,7 @@ const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
   claymorphism: ClaymorphismDossier,
   "dark-futuristic": DarkFuturisticDossier,
   "web20-gloss": Web20GlossDossier,
+  "ibm-carbon": IbmCarbonDossier,
 };
 
 function renderSectionContent(

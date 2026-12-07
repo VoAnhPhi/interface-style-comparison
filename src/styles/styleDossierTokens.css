@@ -201,3 +201,19 @@
   --dossier-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 10px 24px rgba(0, 174, 239, 0.22);
   --dossier-motion: 180ms ease-out;
 }
+
+.dossier-style-ibm-carbon {
+  --dossier-font: var(--font-ibm-plex);
+  --dossier-display: var(--font-ibm-plex);
+  --dossier-mono: var(--font-ibm-mono);
+  --dossier-bg: #f4f4f4;
+  --dossier-surface: #ffffff;
+  --dossier-ink: #161616;
+  --dossier-muted: #525252;
+  --dossier-accent: #0f62fe;
+  --dossier-line: #c6c6c6;
+  --dossier-secondary: #8d8d8d;
+  --dossier-radius: 0px;
+  --dossier-shadow: none;
+  --dossier-motion: 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}

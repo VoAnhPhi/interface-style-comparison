@@ -10,9 +10,10 @@ import { skeuomorphismResearchStyle } from "./styles/skeuomorphism";
 import { claymorphismResearchStyle } from "./styles/claymorphism";
 import { darkFuturisticResearchStyle } from "./styles/dark-futuristic";
 import { web20GlossResearchStyle } from "./styles/web20-gloss";
+import { ibmCarbonResearchStyle } from "./styles/ibm-carbon";
 import type { ResearchStyle } from "../style";
 
-/** The twelve records migrated after Modern SaaS, in catalog order. */
+/** The records after Modern SaaS, in catalog order: the twelve base migrations, then the ADR 0012 entries. */
 export const migratedResearchStyles: readonly ResearchStyle[] = [
   minimalCleanResearchStyle,
   enterpriseAdminResearchStyle,
@@ -26,6 +27,7 @@ export const migratedResearchStyles: readonly ResearchStyle[] = [
   claymorphismResearchStyle,
   darkFuturisticResearchStyle,
   web20GlossResearchStyle,
+  ibmCarbonResearchStyle,
 ];
 
 export const migratedResearchStyleIds = new Set(

@@ -26,6 +26,25 @@
 	background: var(--style-card-soft, var(--surface-soft));
 }
 
+.style-card-media {
+	position: relative;
+}
+
+/* The kind badge sits on the image's top-left corner, on an opaque chip so any thumbnail behind it stays legible. */
+.style-card-kind {
+	position: absolute;
+	top: 10px;
+	left: 10px;
+	border: 1px solid var(--style-card-line, var(--line));
+	border-radius: 999px;
+	background: var(--style-card-surface, #ffffff);
+	color: var(--style-card-ink, var(--text));
+	padding: 3px 10px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
 .style-card-media img {
 	display: block;
 	width: 100%;

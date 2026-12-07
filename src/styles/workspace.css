@@ -12,6 +12,7 @@
 @import "./renderers/skeuomorphism.css";
 @import "./renderers/flat-design.css";
 @import "./renderers/glassmorphism.css";
+@import "./renderers/ibm-carbon.css";
 
 /* Desktop order: brand, navigation, then the search box, which takes what is left up to 360px. */
 .app-header .site-header-actions {

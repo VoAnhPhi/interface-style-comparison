@@ -35,6 +35,7 @@ export const STYLE_IMAGES: Readonly<Record<StyleId, StyleImage>> = {
   claymorphism: thumbnail("claymorphism"),
   "dark-futuristic": thumbnail("dark-futuristic"),
   "web20-gloss": thumbnail("web20-gloss"),
+  "ibm-carbon": thumbnail("ibm-carbon"),
 };
 
 /**
@@ -56,4 +57,5 @@ export const STYLE_CARD_LABELS: Readonly<Record<StyleId, string>> = {
   claymorphism: "Playful soft 3D",
   "dark-futuristic": "Technical signal",
   "web20-gloss": "Optimistic gloss",
+  "ibm-carbon": "Productive layers",
 };

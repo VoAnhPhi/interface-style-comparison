@@ -654,6 +654,14 @@
 		0 8px 18px rgba(0, 174, 239, 0.18);
 }
 
+.preview-ibm-carbon {
+	color: #0f62fe;
+	background: #f4f4f4;
+	border-color: #c6c6c6;
+	border-radius: 0;
+	box-shadow: none;
+}
+
 /* Title on its own row so long single-word names never break mid-word; tags and actions follow. */
 
 .tag-cloud span {

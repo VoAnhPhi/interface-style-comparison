@@ -65,7 +65,7 @@ function levelLabel(level: string): string {
 function prepare(): Prepared {
   if (prepared) return prepared;
 
-  // Production would use approved records only (ADR 0011); every record is approved since 2026-12-01.
+  // Approved records only (ADR 0011): a record still awaiting the owner is left out.
   const context = buildGroundingContext(normalizedResearchStyles, { minimumStatus: "approved" });
   const styleNames = Object.fromEntries(context.styles.map(({ id, name }) => [id, name]));
   const slugs = new Map(normalizedResearchStyles.map(({ id, slug }) => [id, slug]));

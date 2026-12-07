@@ -24,11 +24,15 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
     ).toEqual([]);
   });
 
-  it("validates all 13 normalized records and keeps their review status honest", () => {
+  it("validates every normalized record and keeps their review status honest", () => {
     const normalizedStyles: readonly ResearchStyle[] = [modernSaasResearchStyle, ...migratedResearchStyles];
+    // The 13 base records and the ADR 0012 entries added so far, one record per id.
+    const adr0012Ids = ["ibm-carbon"];
+    // ADR 0012 entries still awaiting the owner; an id leaves this list when approved.
+    const awaitingOwner: readonly string[] = [];
 
-    expect(migratedResearchStyles).toHaveLength(12);
-    expect(new Set(normalizedStyles.map(({ id }) => id)).size).toBe(13);
+    expect(migratedResearchStyles).toHaveLength(12 + adr0012Ids.length);
+    expect(new Set(normalizedStyles.map(({ id }) => id)).size).toBe(13 + adr0012Ids.length);
     expect(
       validateResearchDataset(
         normalizedStyles,
@@ -38,12 +42,20 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
     ).toEqual([]);
 
     for (const style of normalizedStyles) {
-      // The project owner approved every record on 2026-12-01 (S3-RES-002).
+      expect(style.review.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(style.sources.some(({ url }) => url?.startsWith("https://"))).toBe(true);
+
+      // ADR 0012 entries stay research-reviewed until the owner approves them.
+      if (awaitingOwner.includes(style.id)) {
+        expect(style.review.contentStatus).toBe("under-review");
+        expect(style.review.reviewStatus).toBe("research-reviewed");
+        continue;
+      }
+
+      // The owner approved every base record on 2026-12-01 (S3-RES-002) and IBM Carbon on 2026-12-07.
       expect(style.review.contentStatus).toBe("published");
       expect(style.review.reviewStatus).toBe("approved");
       expect(style.review.reviewedBy).toBe("project-owner");
-      expect(style.review.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(style.sources.some(({ url }) => url?.startsWith("https://"))).toBe(true);
     }
   });
 

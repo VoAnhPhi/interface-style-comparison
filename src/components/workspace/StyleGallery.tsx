@@ -113,6 +113,7 @@ export function StyleGallery({
               <StyleCard
                 href={{ pathname: style.href, search }}
                 image={style.image}
+                kind={style.kind}
                 label={style.label}
                 loading={index < 4 ? "eager" : "lazy"}
                 name={style.name}

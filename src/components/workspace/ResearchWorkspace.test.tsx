@@ -2,6 +2,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { normalizedResearchStyles } from "../../domain/research";
 import { APP_ROUTES } from "../../routing/routes";
 import ResearchWorkspace from "./ResearchWorkspace";
 
@@ -95,13 +96,19 @@ describe("ResearchWorkspace routes", () => {
     expect(notice?.textContent).not.toContain("script");
   });
 
-  it("reads All 13 styles in the gallery and links every style when no filter is applied", () => {
+  it("reads the catalog count in the gallery and links every style when no filter is applied", () => {
     renderWorkspaceAt(APP_ROUTES.explorer);
 
+    // Base styles and design languages (ADR 0012): the 13 base records plus IBM Carbon so far.
+    const count = normalizedResearchStyles.length;
+    expect(count).toBe(14);
     const gallery = screen.getByRole("region", { name: "Styles" });
     expect(within(gallery).getByRole("heading", { level: 1, name: "Styles" })).toBeTruthy();
-    expect(within(gallery).getByText("All 13 styles")).toBeTruthy();
-    expect(within(gallery).getAllByRole("link")).toHaveLength(13);
+    expect(within(gallery).getByText(`All ${count} styles`)).toBeTruthy();
+    expect(within(gallery).getAllByRole("link")).toHaveLength(count);
+    const languageCards = within(gallery).getAllByText("Design language", { selector: ".style-card-kind" })
+      .map((badge) => badge.closest("a")?.querySelector(".style-card-name")?.textContent);
+    expect(languageCards).toEqual(["Material / Fluent-like", "IBM Carbon"]);
     expect(currentLocation()).toBe("/styles");
   });
 });

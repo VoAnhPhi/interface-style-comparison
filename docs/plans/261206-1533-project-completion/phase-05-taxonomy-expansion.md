@@ -85,14 +85,18 @@
 6. Owner review of each record (the `US-022` approval flow), then publish.
 
 ## Todo
-- [ ] Owner decisions: record shape, first entries, placement
-- [ ] ADR 0012 written, decision row added, approved
-- [ ] `PatternRecord` model and validation
-- [ ] Research: IBM Carbon, Bento Grid (batch 1); Apple HIG / Liquid Glass,
-      Corporate Memphis, Aurora / Mesh Gradient, Monochrome / Swiss (batch 2)
-- [ ] Renderers, specimens, thumbnails
-- [ ] Gallery, `/patterns`, dossier links, Methodology section
-- [ ] Owner approval; stories `US-030`, `US-031`
+- [x] Owner decisions: record shape, first entries, placement (2026-12-07)
+- [x] ADR 0012 written, decision row added, approved (2026-12-07)
+- [x] ~~`PatternRecord` model~~ not needed: the owner chose one record shape
+- [x] IBM Carbon record, renderer, specimen, thumbnail, gallery label
+      (`US-029`); approved by the owner 2026-12-07, existing Classification
+      filter kept instead of a second kind filter
+- [ ] Research: Apple HIG / Liquid Glass, Bento Grid, Corporate Memphis,
+      Aurora / Mesh Gradient, Monochrome / Swiss (after the owner reviews
+      IBM Carbon)
+- [ ] `/patterns`, "Patterns that layer onto this style", Methodology section
+      (with the first pattern)
+- [ ] Owner approval of each record
 
 ## Success criteria
 - A reader can tell from any page whether an entry is a base style, a design

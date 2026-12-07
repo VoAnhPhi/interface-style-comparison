@@ -10,6 +10,8 @@ export type GalleryStyle = {
   label: string;
   image: StyleImage;
   href: string;
+  /** "Design language" for a design-system language (ADR 0012); undefined for a base style. */
+  kind?: string;
 };
 
 /**
@@ -27,6 +29,7 @@ export function getGalleryStyles(styles: readonly ResearchStyle[]): GalleryStyle
           label: STYLE_CARD_LABELS[style.id] ?? "",
           image,
           href: getStyleRoute(style.slug),
+          ...(style.classifications.includes("design-language") ? { kind: "Design language" } : {}),
         }]
       : [];
   });
