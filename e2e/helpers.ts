@@ -363,7 +363,56 @@ type ContrastItem = {
  * those pixels and compared with WCAG relative luminance. A run fails when its
  * 2nd-percentile ratio across the sampled pixels is below `minimumRatio`.
  */
+/**
+ * Loads every image now (a full-page screenshot would otherwise load the lazy
+ * ones mid-capture) and waits until the page height holds still for three
+ * frames, so what is measured is what gets captured.
+ */
+async function waitForStableLayout(page: Page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    for (const image of Array.from(document.images)) image.loading = "eager";
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images).filter((image) => !image.complete).map((image) => new Promise((resolve) => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    })));
+    let last = -1;
+    let still = 0;
+    for (let tries = 0; tries < 120 && still < 3; tries += 1) {
+      await frame();
+      const height = document.documentElement.scrollHeight;
+      still = height === last ? still + 1 : 0;
+      last = height;
+    }
+  });
+}
+
+/** Where the audited root sits, to tell whether the layout moved between measuring and capturing. */
+async function readRootBox(page: Page, rootSelector: string): Promise<string> {
+  return page.evaluate((selector) => {
+    const box = document.querySelector(selector)?.getBoundingClientRect();
+    return box ? [box.top + window.scrollY, box.height, document.documentElement.scrollHeight].map(Math.round).join(",") : "";
+  }, rootSelector);
+}
+
+/**
+ * Text in `rootSelector` whose contrast against the pixels behind it falls
+ * below `minimumRatio`. The text rects are measured, the text is made
+ * transparent, and the background is captured; if the layout moved in between
+ * (a late image or chunk), the pass is repeated, since rects from one layout
+ * sampled on another report nonsense such as a heading at 1.00:1.
+ */
 export async function findLowContrastText(page: Page, rootSelector: string, minimumRatio: number): Promise<string[]> {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await waitForStableLayout(page);
+    const result = await sampleContrast(page, rootSelector, minimumRatio);
+    if (result) return result;
+  }
+  throw new Error(`The layout of ${rootSelector} kept moving while its contrast was sampled`);
+}
+
+async function sampleContrast(page: Page, rootSelector: string, minimumRatio: number): Promise<string[] | null> {
   await installTextProbes(page);
   const { clip, items } = await page.evaluate((selector) => {
     window.scrollTo({ behavior: "instant", left: 0, top: 0 });
@@ -421,12 +470,16 @@ export async function findLowContrastText(page: Page, rootSelector: string, mini
     };
   }, rootSelector);
 
+  const measured = await readRootBox(page, rootSelector);
   let png: Buffer;
+  let captured: string;
   try {
     png = await page.screenshot({ animations: "disabled", caret: "hide", clip, fullPage: true });
+    captured = await readRootBox(page, rootSelector);
   } finally {
     await page.evaluate(() => document.getElementById("e2e-transparent-text")?.remove());
   }
+  if (captured !== measured) return null;
 
   const image = decodePng(png);
   const luminance = (red: number, green: number, blue: number) => {

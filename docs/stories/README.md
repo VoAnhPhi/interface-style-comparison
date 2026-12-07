@@ -3,8 +3,8 @@
 Stories are work packets. They turn product intent into bounded implementation
 and validation work.
 
-Story packets live in this folder (`US-001` to `US-027`); the latest is
-`US-027-ai-in-the-product-local.md`.
+Story packets live in this folder (`US-001` to `US-028`); the latest is
+`US-028-contrast-sampler-and-touch-targets.md`.
 
 ## Normal Story
 

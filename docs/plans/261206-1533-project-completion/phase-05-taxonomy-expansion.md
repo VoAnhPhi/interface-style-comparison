@@ -20,7 +20,19 @@
   without pretending a pattern is a style: a reader should see what kind of
   decision each one is.
 
-## Owner decisions (before starting)
+## Owner decisions, 2026-12-07 (these replace the recommendations below)
+
+- Record shape: **all six are full research records**, like the 13 styles
+  (Visual DNA, ten evaluations, ten product fits, sources, claims, a
+  renderer). No lighter `PatternRecord`; patterns are classified
+  `interface-pattern` and evaluated like any style.
+- Scope: **all six in this round** (IBM Carbon, Apple HIG / Liquid Glass,
+  Bento Grid, Corporate Memphis, Aurora / Mesh Gradient, Monochrome / Swiss).
+- Placement: design languages join the Styles gallery with a label and a
+  filter; patterns get `/patterns` and `/patterns/:slug`, and each dossier
+  lists the patterns that layer onto it.
+
+## Owner decisions (as first proposed)
 1. Record shape. Recommended:
    - **Design-system languages** (Apple HIG / Liquid Glass, IBM Carbon) are
      full research records like Material / Fluent-like: definition, Visual DNA,

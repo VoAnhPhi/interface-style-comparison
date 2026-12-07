@@ -136,3 +136,58 @@ p {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/*
+ * Touch targets on coarse pointers (phase 6 of
+ * docs/plans/261206-1533-project-completion, measured at 390 x 844 and
+ * 768 x 1024 with touch emulation). Links under 24px that sit close to another
+ * target (WCAG 2.5.8) get a 24px hit area; inline ones grow by padding, which
+ * widens the hit area without moving the line, and their lists get room
+ * between lines so the areas never overlap. A mouse sees no change.
+ */
+@media (pointer: coarse) {
+	/* Evolution: the links in a relationship's meta line, "Sources: A, B, C" among them (16px, side by side). */
+	.evo-relation-meta {
+		line-height: 2;
+	}
+
+	.evo-relation-meta a {
+		padding-block: 4px;
+	}
+
+	/* Evolution: each source's title link (crowded at tablet widths). */
+	.evo-source-title {
+		line-height: 1.9;
+	}
+
+	.evo-source-title a {
+		padding-block: 4px;
+	}
+
+	/* Evolution: the "Notes" link beside each source title (20px). */
+	.evo-source-notes-link {
+		min-height: 28px;
+	}
+
+	/* "Read all ..." under a group of rows (21px). */
+	.read-all-link {
+		display: inline-block;
+		padding-block: 4px;
+	}
+
+	/* Dossier: the method links in a claim's note and in the "updated" line (19px). */
+	:is(.normalized-claim-note, .dossier-updated) {
+		line-height: 2;
+	}
+
+	:is(.normalized-claim-note, .dossier-updated) .normalized-method-link {
+		padding-block: 4px;
+	}
+
+	/* Finder: the stacked links under a direction (18px). */
+	.fnd-row-links .fnd-inline-link {
+		display: inline-flex;
+		min-height: 28px;
+		align-items: center;
+	}
+}

@@ -30,9 +30,11 @@ the light landing with the shared header shipped as `US-026` (pushed to
 
 Two findings from the codebase scan change the shape of the plan:
 
-1. **The site is not deployed.** The repo has no host configuration (no
-   Vercel, Netlify, Cloudflare, or GitHub Actions files). Both the AI endpoint
-   and analytics need a production host, so hosting becomes its own phase.
+1. **Hosting.** The repo has no host configuration, which first read as "not
+   deployed". The owner corrected this on 2026-12-07: the site has been on
+   Vercel from the start (connected in the Vercel dashboard). Phase 02 is not
+   needed; phases 03 and 04 use Vercel (Web Analytics, Functions, a KV store)
+   instead of Cloudflare when they are taken up.
 2. **The "touch-point cursor" the backlog names is gone.** No custom cursor
    or drag-to-scroll code remains (drag-to-scroll was dropped in `US-025`), so
    that item becomes a measured touch QA pass, not a feature.
@@ -41,12 +43,12 @@ Two findings from the codebase scan change the shape of the plan:
 
 | # | Phase | Effort | Depends on | Owner decision needed first | Status |
 | --- | --- | --- | --- | --- | --- |
-| 01 | [Housekeeping](phase-01-housekeeping.md) | 3h | none | `.hallmark/log.json`; the global rule | pending |
-| 02 | [Production hosting](phase-02-production-hosting.md) | 8h | 01 | Host, domain | pending |
-| 03 | [Analytics](phase-03-analytics.md) | 14h | 02 | Provider, consent model | pending |
-| 04 | [AI Q&A online (`S3-AI-003`)](phase-04-ai-online.md) | 20h | 02 | Monthly cap, per-visitor limit, bot check | pending |
-| 05 | [Taxonomy expansion](phase-05-taxonomy-expansion.md) | 52h | 01 | ADR 0012 scope, which six entries, UI depth | pending |
-| 06 | [Touch and pointer QA](phase-06-touch-pointer-qa.md) | 7h | 01 | none | pending |
+| 01 | [Housekeeping](phase-01-housekeeping.md) | 3h | none | `.hallmark/log.json`; the global rule | completed 2026-12-07 |
+| 02 | [Production hosting](phase-02-production-hosting.md) | 8h | 01 | Host, domain | not needed: on Vercel since the start |
+| 03 | [Analytics](phase-03-analytics.md) | 14h | Vercel | Provider, consent model | deferred (owner: local first) |
+| 04 | [AI Q&A online (`S3-AI-003`)](phase-04-ai-online.md) | 20h | Vercel | Monthly cap, per-visitor limit, bot check | deferred (owner: local first) |
+| 05 | [Taxonomy expansion](phase-05-taxonomy-expansion.md) | 52h+ | 01 | decided 2026-12-07 (see the phase file) | in progress |
+| 06 | [Touch and pointer QA](phase-06-touch-pointer-qa.md) | 7h | 01 | none | completed 2026-12-07 (real-device pass open) |
 
 Owner, 2026-12-07: make the AI work inside the product locally first, then
 Cloudflare or analytics. Done as `US-027` (in-product entries and a redesigned

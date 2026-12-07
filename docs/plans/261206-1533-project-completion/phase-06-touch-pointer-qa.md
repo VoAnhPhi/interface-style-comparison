@@ -41,11 +41,11 @@
 5. Close the backlog row with the measured result.
 
 ## Todo
-- [ ] `/ux` touch matrix run and findings logged
-- [ ] Hover-only and target-size probe
-- [ ] Fixes, re-measured
+- [x] Touch probe on seven routes at 390 x 844 and 768 x 1024 (`hasTouch`, `isMobile`); findings in `US-028`
+- [x] Hover-only and target-size probe: no hover-only rule; crowded links under 24px: 61 at 390 before fixes, 22 at 768 after the first fix
+- [x] Fixes in `base.css` (`pointer: coarse`), re-measured: 0 and 0. 40px controls kept (pass 2.5.8; 44px would break the sticky header offsets)
 - [ ] Real device pass on preview
-- [ ] Backlog row closed; story `US-032`
+- [x] Backlog row closed; story `US-028`
 
 ## Success criteria
 - Zero primary controls under 44 px on coarse pointers; zero hover-only

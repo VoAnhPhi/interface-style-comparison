@@ -41,10 +41,10 @@
    2026-12-05/06 before the owner gave references.
 
 ## Todo
-- [ ] Reproduce and log the flaky case
-- [ ] Fix the wait; 20 repeats and two full runs green
-- [ ] `.hallmark/log.json` committed or ignored (owner choice)
-- [ ] Global rule added or declined (owner choice)
+- [x] Reproduce and log the flaky case: 2 of 20 failed (`--repeat-each=20 --workers=4`)
+- [x] Fix: `findLowContrastText` loads lazy images, waits for a still layout, and repeats the pass if the root moved between measuring and capturing; 20 of 20 and the whole spec x3 (39 of 39) green
+- [x] `.hallmark/log.json` committed (`21213826`, owner: commit)
+- [x] Global rule added to `claude.md` (owner: yes, 2026-12-07)
 
 ## Success criteria
 - `--repeat-each=20` and two full suites: 0 contrast failures.
