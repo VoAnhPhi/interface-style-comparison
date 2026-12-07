@@ -48,7 +48,11 @@ Two findings from the codebase scan change the shape of the plan:
 | 05 | [Taxonomy expansion](phase-05-taxonomy-expansion.md) | 52h | 01 | ADR 0012 scope, which six entries, UI depth | pending |
 | 06 | [Touch and pointer QA](phase-06-touch-pointer-qa.md) | 7h | 01 | none | pending |
 
-Recommended order: 01, 06, 02, 03, 04, 05. Small and unblocked work first;
+Owner, 2026-12-07: make the AI work inside the product locally first, then
+Cloudflare or analytics. Done as `US-027` (in-product entries and a redesigned
+`/ask`, dev server only); phase 04 later takes the same page online.
+
+Recommended order before that decision: 01, 06, 02, 03, 04, 05. Small and unblocked work first;
 hosting before anything that needs a server; the taxonomy last because it is
 the largest and needs the most owner review. Phases 03, 04 and 05 are
 independent of each other once 02 is done, and can swap.
