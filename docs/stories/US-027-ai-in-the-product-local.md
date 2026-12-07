@@ -2,7 +2,7 @@
 
 ## Status
 
-implemented (2026-12-07), on `feat/ai-in-product`
+implemented (2026-12-07); merged into `developer` and pushed
 
 ## Lane
 
@@ -62,7 +62,7 @@ dossier / Compare / Finder -> AskAboutLink -> /ask?q=<question> (filled, not sen
 | Integration | `npm run typecheck`, `npm run lint` clean |
 | E2E | Full suite on the build: 248 passed, 10 skipped (existing skips) |
 | Platform | Dev server, with a canned answer (no question billed): `?q=` fills the field and focuses it; three citations render as two dossier links and one source link; the evaluation citation opens the Glassmorphism dossier on "Accessibility"; `/ask` at 390px is 390 wide; header 64px at 781 to 1440px on `/finder` and `/styles`. Build grep: none of the strings above |
-| Release | Not merged; awaiting the owner |
+| Release | Committed on `feat/ai-in-product` (`7da29fa8`, `bc9518a4`), fast-forwarded into `developer` and pushed on 2026-12-07 at the owner's request |
 
 ## Not Verified
 
