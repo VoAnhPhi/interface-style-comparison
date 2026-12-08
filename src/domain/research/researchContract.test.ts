@@ -21,7 +21,7 @@ const CATALOG_IDS: ReadonlySet<string> = new Set(normalizedResearchStyles.map(({
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EM_DASH = String.fromCharCode(0x2014);
 /** ADR 0012 records researched but not yet approved by the owner; an id leaves this set when the owner approves it. */
-const AWAITING_OWNER_REVIEW: ReadonlySet<string> = new Set<string>();
+const AWAITING_OWNER_REVIEW: ReadonlySet<string> = new Set<string>([]);
 
 const IMPLIES_CAUSATION = {
   "influenced-by": true,

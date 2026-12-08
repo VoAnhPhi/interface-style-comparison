@@ -654,6 +654,14 @@
 		0 8px 18px rgba(0, 174, 239, 0.18);
 }
 
+.preview-apple-hig {
+	color: #0066cc;
+	background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(242, 242, 247, 0.75)), linear-gradient(150deg, #2b2c6e, #f07a5a);
+	border-color: rgba(255, 255, 255, 0.7);
+	border-radius: 999px;
+	box-shadow: 0 6px 18px rgba(10, 20, 40, 0.14);
+}
+
 .preview-ibm-carbon {
 	color: #0f62fe;
 	background: #f4f4f4;

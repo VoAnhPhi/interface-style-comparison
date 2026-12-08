@@ -91,9 +91,12 @@
 - [x] IBM Carbon record, renderer, specimen, thumbnail, gallery label
       (`US-029`); approved by the owner 2026-12-07, existing Classification
       filter kept instead of a second kind filter
-- [ ] Research: Apple HIG / Liquid Glass, Bento Grid, Corporate Memphis,
-      Aurora / Mesh Gradient, Monochrome / Swiss (after the owner reviews
-      IBM Carbon)
+- [x] Apple HIG / Liquid Glass record, renderer, specimen, thumbnail, Evolution
+      link (`US-030`); approved by the owner 2026-12-08, Compare chips kept
+      ungrouped
+- [ ] Research: Bento Grid, Corporate Memphis,
+      Aurora / Mesh Gradient, Monochrome / Swiss (one at a time, each
+      reviewed by the owner before the next)
 - [ ] `/patterns`, "Patterns that layer onto this style", Methodology section
       (with the first pattern)
 - [ ] Owner approval of each record

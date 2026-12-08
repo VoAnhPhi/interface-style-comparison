@@ -344,8 +344,8 @@ describe("Compare interpretation wording across the catalog", () => {
   it("covers every ordered pair and every triple of the catalog in all eleven contexts", () => {
     const count = normalizedResearchStyles.length;
 
-    // The 13 base records plus the ADR 0012 entries added so far (IBM Carbon).
-    expect(count).toBe(14);
+    // The 13 base records plus the ADR 0012 entries added so far (IBM Carbon, Apple HIG).
+    expect(count).toBe(15);
     expect(COMPARISON_CONTEXTS).toHaveLength(11);
     expect(SWEEP).toHaveLength(
       11 * (count * (count - 1) + (count * (count - 1) * (count - 2)) / 6),

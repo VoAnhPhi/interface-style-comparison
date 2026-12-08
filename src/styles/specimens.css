@@ -2265,3 +2265,95 @@
     background: #e8e8e8;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* 15. Apple HIG / Liquid Glass: system type, capsules, glass header.   */
+/* ------------------------------------------------------------------ */
+
+.dash-specimen[data-style="apple-hig"] {
+  --ds-font: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --ds-display: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --ds-mono: ui-monospace, "SF Mono", var(--font-ibm-mono);
+  --ds-ink: #1c1c1e;
+  --ds-muted: #5c5c63;
+  --ds-focus: #0066cc;
+  --ds-frame-bg: #f2f2f7;
+  --ds-frame-border: 1px solid rgba(60, 60, 67, 0.12);
+  --ds-frame-radius: 28px;
+  --ds-frame-shadow: none;
+  --ds-title-size: clamp(1.375rem, 1.1rem + 2cqi, 2.125rem);
+  --ds-title-weight: 700;
+  --ds-title-tracking: -0.02em;
+  --ds-label-size: 0.8125rem;
+  --ds-label-weight: 400;
+  --ds-section-size: 1.25rem;
+  --ds-section-weight: 700;
+  --ds-section-tracking: -0.01em;
+  --ds-kpi-bg: #ffffff;
+  --ds-kpi-border: 0;
+  --ds-kpi-radius: 16px;
+  --ds-kpi-shadow: none;
+  --ds-kpi-pad: 14px 16px;
+  --ds-value-size: clamp(1.375rem, 1.1rem + 1.8cqi, 1.875rem);
+  --ds-value-weight: 700;
+  --ds-value-tracking: -0.02em;
+  --ds-control-height: 44px;
+  --ds-control-bg: rgba(255, 255, 255, 0.72);
+  /* A field's edge keeps 3:1 against the grouped background (WCAG 1.4.11). */
+  --ds-control-border: 1px solid #7c7c80;
+  --ds-control-radius: 999px;
+  --ds-control-shadow: 0 4px 14px rgba(10, 20, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --ds-button-radius: 999px;
+  --ds-button-weight: 600;
+  --ds-button-tracking: -0.01em;
+  --ds-primary-bg: #0066cc;
+  --ds-primary-border: 1px solid #0066cc;
+  --ds-secondary-bg: rgba(255, 255, 255, 0.72);
+  --ds-secondary-ink: #0066cc;
+  --ds-secondary-border: 1px solid rgba(60, 60, 67, 0.18);
+  --ds-secondary-shadow: 0 4px 14px rgba(10, 20, 40, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --ds-panel-bg: #ffffff;
+  --ds-panel-border: 0;
+  --ds-panel-radius: 16px;
+  --ds-panel-shadow: none;
+  --ds-head-bg: transparent;
+  --ds-head-ink: #5c5c63;
+  --ds-row-line: 1px solid rgba(60, 60, 67, 0.16);
+  --ds-row-hover: #f2f2f7;
+  --ds-cell-pad-y: 12px;
+  --ds-cell-pad-x: 16px;
+  --ds-status-radius: 999px;
+  --ds-status-weight: 600;
+  --ds-paid-bg: #e3f5e8;
+  --ds-paid-ink: #1e6b34;
+  --ds-pending-bg: #fff2dc;
+  --ds-pending-ink: #8a4b00;
+  --ds-refunded-bg: #ececf1;
+  --ds-refunded-ink: #3a3a40;
+  --ds-failed-bg: #ffe5e3;
+  --ds-failed-ink: #b3261e;
+  --ds-motion: 250ms;
+  --ds-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The header floats on regular glass over the frame, the specimen's functional layer. */
+.dash-specimen[data-style="apple-hig"] .dash-specimen-header {
+  margin: calc(var(--ds-pad) * -1) calc(var(--ds-pad) * -1) 0;
+  border-bottom: 1px solid rgba(60, 60, 67, 0.12);
+  border-radius: 27px 27px 0 0;
+  background: rgba(250, 250, 252, 0.8);
+  padding: var(--ds-pad);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+@media (hover: hover) {
+  .dash-specimen[data-style="apple-hig"] .dash-specimen-button.is-primary:hover {
+    background: #0059b3;
+  }
+
+  .dash-specimen[data-style="apple-hig"] .dash-specimen-button.is-secondary:hover,
+  .dash-specimen[data-style="apple-hig"] .dash-specimen-select:hover {
+    background: #ffffff;
+  }
+}

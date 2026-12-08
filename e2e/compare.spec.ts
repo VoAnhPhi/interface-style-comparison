@@ -98,11 +98,12 @@ test.describe("compare (J3)", () => {
   });
 
   for (const width of [360, 390]) {
-    test(`the direction chips stay within seven rows at ${width}px`, { tag: "@smoke" }, async ({ page }) => {
+    // Two chips per row on a phone; the row count grows with the catalog (ADR 0012).
+    test(`the direction chips sit two to a row at ${width}px`, { tag: "@smoke" }, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await openRoute(page, "/compare");
       await expect(page.locator(".cmp-toggle-grid > li")).toHaveCount(STYLE_SLUGS.length);
-      expect(await countRows(page, ".cmp-toggle-grid > li")).toBeLessThanOrEqual(7);
+      expect(await countRows(page, ".cmp-toggle-grid > li")).toBeLessThanOrEqual(Math.ceil(STYLE_SLUGS.length / 2));
     });
   }
 });

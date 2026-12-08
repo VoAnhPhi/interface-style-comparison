@@ -11,6 +11,7 @@ import { claymorphismResearchStyle } from "./styles/claymorphism";
 import { darkFuturisticResearchStyle } from "./styles/dark-futuristic";
 import { web20GlossResearchStyle } from "./styles/web20-gloss";
 import { ibmCarbonResearchStyle } from "./styles/ibm-carbon";
+import { appleHigResearchStyle } from "./styles/apple-hig";
 import type { ResearchStyle } from "../style";
 
 /** The records after Modern SaaS, in catalog order: the twelve base migrations, then the ADR 0012 entries. */
@@ -28,6 +29,7 @@ export const migratedResearchStyles: readonly ResearchStyle[] = [
   darkFuturisticResearchStyle,
   web20GlossResearchStyle,
   ibmCarbonResearchStyle,
+  appleHigResearchStyle,
 ];
 
 export const migratedResearchStyleIds = new Set(

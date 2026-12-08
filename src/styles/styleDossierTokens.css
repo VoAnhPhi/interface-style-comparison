@@ -217,3 +217,19 @@
   --dossier-shadow: none;
   --dossier-motion: 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
+
+.dossier-style-apple-hig {
+  --dossier-font: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --dossier-display: -apple-system, BlinkMacSystemFont, var(--font-inter);
+  --dossier-mono: ui-monospace, "SF Mono", var(--font-ibm-mono);
+  --dossier-bg: #f5f5f7;
+  --dossier-surface: #ffffff;
+  --dossier-ink: #1c1c1e;
+  --dossier-muted: #5c5c63;
+  --dossier-accent: #0066cc;
+  --dossier-line: rgba(60, 60, 67, 0.18);
+  --dossier-secondary: #8e8e93;
+  --dossier-radius: 20px;
+  --dossier-shadow: 0 8px 30px rgba(10, 20, 40, 0.12);
+  --dossier-motion: 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}

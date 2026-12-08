@@ -27,7 +27,7 @@ describe("Spec 3 normalized dataset and runtime migration", () => {
   it("validates every normalized record and keeps their review status honest", () => {
     const normalizedStyles: readonly ResearchStyle[] = [modernSaasResearchStyle, ...migratedResearchStyles];
     // The 13 base records and the ADR 0012 entries added so far, one record per id.
-    const adr0012Ids = ["ibm-carbon"];
+    const adr0012Ids = ["ibm-carbon", "apple-hig"];
     // ADR 0012 entries still awaiting the owner; an id leaves this list when approved.
     const awaitingOwner: readonly string[] = [];
 

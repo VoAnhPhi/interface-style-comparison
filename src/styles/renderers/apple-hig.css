@@ -1,0 +1,1077 @@
+/* Hallmark · check: the Apple HIG / Liquid Glass dossier renderer, restyled in place · built: the project · redesign: polish · scope: component · genre: modern-minimal · theme: custom, from the owner's Liquid Glass references · light: one key light at the upper left · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the three glass groups share one wallpaper; the light model ties them into one scene */
+/* Hallmark · waive 39b · .hig-tile 64px circles and the 36px .hig-segmented buttons inside a 44px well · they draw an iOS Control Center and segmented control at device scale, an app mock rather than marketing controls */
+/* Hallmark · dismissed 40 · the render tier reads the border-box rim gradient as the ground; pixel sampling with the text hidden at 1280 gives white labels a 5th-percentile ratio of 4.78 to 8.65 on their dimmed glass, and 5.93 for the status time over its scrim */
+/* Hallmark · dismissed 72, F19 · div.dossier-content and the 800/900 weights belong to the shared dossier page, not this renderer, which uses 500, 600 and 700 */
+
+/* apple-hig renderer: Liquid Glass over rich backgrounds, in CSS and inline SVG.
+
+   Light model. One key light sits at the upper left of the scene, so:
+   - every glass rim is brightest at its top-left edge and carries a weaker internal reflection at
+     the bottom-right;
+   - the sheen inside each surface sits at its upper left;
+   - inner highlights are lit at the top-left and dimmer at the bottom-right;
+   - lit discs, slider fills, and switch thumbs shade from light at the top-left to slightly
+     darker at the bottom-right;
+   - every cast shadow (surfaces, the phone, glyphs, text) falls down and to the right.
+
+   All colours are tokens on [data-theme="apple-hig"]; [data-mode="tinted"] swaps the glass
+   fills. In Chromium the #hig-refraction SVG filter also bends the backdrop near the edge
+   (data-refraction). Sizes are px: the phone is a fixed-scale device. */
+
+[data-theme="apple-hig"] {
+	--hig-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", Inter, "Helvetica Neue", sans-serif;
+	--hig-spring: cubic-bezier(0.32, 0.72, 0, 1);
+
+	/* Ink */
+	--hig-ink-light: #ffffff;
+	--hig-ink-dark: #1c1c1e;
+	--hig-ink-active: #c4122f;
+	--hig-focus: #4da3ff;
+
+	/* The key light, from the upper left */
+	--hig-light-edge: rgba(255, 255, 255, 0.95);
+	--hig-light-mid: rgba(255, 255, 255, 0.3);
+	--hig-light-faint: rgba(255, 255, 255, 0.06);
+	--hig-light-reflect: rgba(255, 255, 255, 0.34);
+	--hig-light-sheen: rgba(255, 255, 255, 0.3);
+	--hig-light-glow: rgba(255, 255, 255, 0.12);
+	--hig-light-none: rgba(255, 255, 255, 0);
+
+	/* Shadows, cast down and to the right */
+	--hig-shadow-soft: rgba(0, 0, 0, 0.2);
+	--hig-shadow-contact: rgba(0, 0, 0, 0.1);
+	--hig-shadow-deep: rgba(0, 0, 0, 0.42);
+	--hig-shadow-glyph: rgba(0, 0, 0, 0.3);
+	--hig-shadow-caption: rgba(0, 0, 0, 0.5);
+
+	/* Glass fills (clear look) */
+	--hig-fill: rgba(255, 255, 255, 0.1);
+	--hig-fill-dark: rgba(10, 12, 16, 0.52);
+	--hig-fill-light: rgba(255, 255, 255, 0.55);
+	--hig-fill-control: rgba(255, 255, 255, 0.16);
+	--hig-fill-well: rgba(0, 0, 0, 0.22);
+	--hig-fill-switch: rgba(255, 255, 255, 0.28);
+	--hig-fill-track: rgba(255, 255, 255, 0.22);
+	--hig-blur: blur(5px) saturate(170%) brightness(1.08);
+	--hig-blur-menu: blur(16px) saturate(180%);
+
+	/* Lit discs: an enabled tile, the slider fill, the Focus moon, a switch thumb */
+	--hig-disc-lit: #ffffff;
+	--hig-disc-shade: #e4e4ea;
+
+	/* Opaque fallbacks and contrast */
+	--hig-solid-dark: #3a3a3e;
+	--hig-solid-light: #f2f2f7;
+	--hig-solid-edge-dark: rgba(255, 255, 255, 0.12);
+	--hig-solid-edge-light: rgba(60, 60, 67, 0.15);
+	--hig-contrast-fill: rgba(0, 0, 0, 0.42);
+	--hig-contrast-fill-dark: rgba(0, 0, 0, 0.62);
+	--hig-contrast-fill-light: rgba(255, 255, 255, 0.9);
+	--hig-contrast-edge: rgba(255, 255, 255, 0.85);
+	--hig-contrast-edge-dark: rgba(0, 0, 0, 0.7);
+	--hig-contrast-edge-black: #111114;
+
+	/* Separators */
+	--hig-rule-light: rgba(255, 255, 255, 0.35);
+	--hig-rule-dark: rgba(60, 60, 67, 0.2);
+	--hig-dim: rgba(0, 0, 0, 0.36);
+	--hig-status-scrim: rgba(0, 0, 0, 0.3);
+
+	/* System tints */
+	--hig-tint-orange: #c25400;
+	--hig-tint-green: #1f7a35;
+	--hig-tint-blue: #0a63d6;
+	--hig-tint-focus: #5b4fd6;
+	--hig-tint-switch: #248a3d;
+
+	/* Stage and phone */
+	--hig-stage: #0a3236;
+	--hig-caption-band: rgba(6, 30, 33, 0.82);
+	--hig-frame-lit: #55555a;
+	--hig-frame-mid: #1c1c1e;
+	--hig-frame-shade: #2c2c2e;
+	--hig-frame-band: #6a6a6e;
+	--hig-frame-inner: #121214;
+	--hig-island: #0a0a0c;
+
+	/* Lock-screen wallpaper: aerial foliage */
+	--hig-leaf-cream: #f7d6b6;
+	--hig-leaf-orange: #e0743f;
+	--hig-leaf-sage: #a7c6be;
+	--hig-leaf-rust: #b9471f;
+	--hig-leaf-mist: #dfe9e4;
+	--hig-leaf-peach: #f2a46b;
+	--hig-leaf-teal: #6b938c;
+	--hig-leaf-ground-1: #a9c4bc;
+	--hig-leaf-ground-2: #e39a6c;
+	--hig-leaf-ground-3: #87a99f;
+
+	/* Cover art */
+	--hig-cover-sun: #ffd27a;
+	--hig-cover-sea-1: #134e52;
+	--hig-cover-sea-2: #0c3a3e;
+	--hig-cover-sky-1: #f6b26b;
+	--hig-cover-sky-2: #e0623f;
+	--hig-cover-sky-3: #8c2f2a;
+
+	/* Pale backdrop: a wall and a potted plant */
+	--hig-pale-leaf-1: #7f9c86;
+	--hig-pale-leaf-2: #93b09a;
+	--hig-pale-leaf-3: #6f8c78;
+	--hig-pale-pot: #7aa6d8;
+	--hig-pale-wall-1: #cfd8e3;
+	--hig-pale-wall-2: #e2e8ef;
+
+	/* Vivid backdrop: a sharp swirl */
+	--hig-vivid-1: #d4204f;
+	--hig-vivid-2: #ff8a5c;
+	--hig-vivid-3: #ffd1c2;
+	--hig-vivid-4: #f06a8f;
+	--hig-vivid-5: #b8173a;
+	--hig-vivid-6: #ff5a5f;
+	--hig-vivid-7: #ffb38a;
+
+	/* Widget */
+	--hig-progress-1: #2bb3a8;
+	--hig-progress-2: #a8f0e6;
+	--hig-person-a: #b4532a;
+	--hig-person-b: #2f6f8f;
+	--hig-person-c: #6a4c9c;
+	--hig-person-d: #3d7a4f;
+	--hig-person-edge: rgba(255, 255, 255, 0.7);
+
+	/* Reference tabs below the scene */
+	--hig-page-surface: #ffffff;
+	--hig-page-ink: #1c1c1e;
+	--hig-page-rule: rgba(60, 60, 67, 0.16);
+
+	/* Composite light tokens */
+	--hig-rim: linear-gradient(
+		135deg,
+		var(--hig-light-edge) 0%,
+		var(--hig-light-mid) 26%,
+		var(--hig-light-faint) 54%,
+		var(--hig-light-faint) 72%,
+		var(--hig-light-reflect) 100%
+	);
+	--hig-shine:
+		inset 1.5px 1.5px 1px -0.5px var(--hig-light-edge),
+		inset -1px -1px 1px -0.5px var(--hig-light-reflect),
+		inset 0 0 18px var(--hig-light-glow);
+	--hig-lift: 8px 14px 30px var(--hig-shadow-soft), 1px 2px 3px var(--hig-shadow-contact);
+	--hig-lift-small: 3px 5px 12px var(--hig-shadow-soft), 0.5px 1px 2px var(--hig-shadow-contact);
+	--hig-glyph-shadow: drop-shadow(0.5px 1px 1.5px var(--hig-shadow-glyph));
+	--hig-text-shadow: 0.5px 1px 2px var(--hig-shadow-glyph);
+	--hig-disc: linear-gradient(135deg, var(--hig-disc-lit) 35%, var(--hig-disc-shade));
+	--hig-tone-light: linear-gradient(135deg, var(--hig-light-mid), var(--hig-light-none) 50%, var(--hig-shadow-contact));
+}
+
+/* Tinted look: more opaque glass, for people who want more separation from content. */
+[data-theme="apple-hig"][data-mode="tinted"] {
+	--hig-fill: rgba(255, 255, 255, 0.3);
+	--hig-fill-dark: rgba(10, 12, 16, 0.64);
+	--hig-fill-light: rgba(255, 255, 255, 0.78);
+	--hig-blur: blur(14px) saturate(160%) brightness(1.04);
+}
+
+.hig-dossier-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 24px;
+	margin-top: 28px;
+}
+
+.hig-filter-defs {
+	position: absolute;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+}
+
+.hig-scene {
+	position: relative;
+	overflow: hidden;
+	color: var(--hig-ink-light);
+	font-family: var(--hig-font);
+	font-size: 15px;
+	line-height: 1.3;
+	letter-spacing: -0.011em;
+	-webkit-font-smoothing: antialiased;
+}
+
+.hig-scene *,
+.hig-scene *::before,
+.hig-scene *::after {
+	box-sizing: border-box;
+}
+
+.hig-scene :is(button, input) {
+	margin: 0;
+	font: inherit;
+	letter-spacing: inherit;
+}
+
+.hig-scene button {
+	cursor: pointer;
+}
+
+.hig-scene :is(button, input):disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.hig-scene :is(button, input, [tabindex]):focus-visible {
+	outline: 3px solid var(--hig-focus);
+	outline-offset: 2px;
+}
+
+.hig-scene :is(p, figure, ul) {
+	margin: 0;
+}
+
+.hig-scene ul {
+	padding: 0;
+	list-style: none;
+}
+
+.hig-icon {
+	display: block;
+	flex: none;
+}
+
+/* Liquid Glass. */
+
+.hig-glass {
+	position: relative;
+	isolation: isolate;
+	border: 1px solid transparent;
+	background:
+		linear-gradient(var(--hig-fill), var(--hig-fill)) padding-box,
+		var(--hig-rim) border-box;
+	box-shadow: var(--hig-lift), var(--hig-shine);
+	color: var(--hig-ink-light);
+	-webkit-backdrop-filter: var(--hig-blur);
+	backdrop-filter: var(--hig-blur);
+}
+
+/* The sheen sits where the key light enters: the upper left. */
+.hig-glass::after {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	background: radial-gradient(120% 75% at 18% -12%, var(--hig-light-sheen), var(--hig-light-none) 62%);
+	content: "";
+	pointer-events: none;
+}
+
+/* Chromium: bend the backdrop at the edge, then blur and saturate it. */
+.hig-scene[data-refraction] .hig-glass {
+	-webkit-backdrop-filter: url(#hig-refraction) var(--hig-blur);
+	backdrop-filter: url(#hig-refraction) var(--hig-blur);
+}
+
+/* Text and glyphs on clear glass cast a faint shadow away from the light. */
+.hig-glass :is(strong, span, p) {
+	text-shadow: var(--hig-text-shadow);
+}
+
+.hig-glass .hig-icon {
+	filter: var(--hig-glyph-shadow);
+}
+
+/* Stage: a flowing wallpaper behind everything. */
+
+.hig-stage {
+	display: grid;
+	grid-template-columns: 360px minmax(0, 1fr);
+	gap: 40px;
+	align-items: start;
+	border-radius: 32px;
+	background: var(--hig-stage);
+	padding: 40px;
+}
+
+.hig-wallpaper {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.hig-device,
+.hig-side {
+	position: relative;
+}
+
+.hig-device {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	gap: 16px;
+}
+
+.hig-scene figcaption {
+	max-width: 340px;
+	color: var(--hig-ink-light);
+	font-size: 13px;
+	line-height: 1.4;
+	text-align: center;
+	text-shadow: 0.5px 1px 2px var(--hig-shadow-caption);
+}
+
+/* Phone. The frame is lit at its upper-left corner and casts down-right. The screen keeps the
+   393 x 852 point ratio of a 6.1-inch iPhone. */
+
+.hig-phone {
+	width: 100%;
+	border-radius: 58px;
+	background: linear-gradient(135deg, var(--hig-frame-lit), var(--hig-frame-mid) 38%, var(--hig-frame-shade));
+	box-shadow:
+		18px 30px 60px var(--hig-shadow-deep),
+		inset 1.5px 1.5px 0 var(--hig-frame-band),
+		inset -1px -1px 0 var(--hig-frame-shade),
+		inset 0 0 0 4px var(--hig-frame-inner);
+	padding: 12px;
+}
+
+/* The lock-screen wallpaper: soft overlapping clumps in warm and sage tones stand in for an
+   aerial photo of autumn trees, the kind of detail that makes the glass edge visible. */
+.hig-screen {
+	position: relative;
+	aspect-ratio: 393 / 852;
+	overflow: hidden;
+	border-radius: 46px;
+	background:
+		radial-gradient(circle, var(--hig-leaf-cream) 0 12%, transparent 34%) 23px 41px / 67px 61px,
+		radial-gradient(circle, var(--hig-leaf-orange) 0 16%, transparent 40%) 0 0 / 97px 89px,
+		radial-gradient(circle, var(--hig-leaf-sage) 0 18%, transparent 42%) 51px 17px / 113px 103px,
+		radial-gradient(circle, var(--hig-leaf-rust) 0 14%, transparent 38%) 71px 63px / 131px 127px,
+		radial-gradient(circle, var(--hig-leaf-mist) 0 14%, transparent 38%) 9px 87px / 79px 109px,
+		radial-gradient(circle, var(--hig-leaf-peach) 0 18%, transparent 44%) 97px 29px / 149px 119px,
+		radial-gradient(circle, var(--hig-leaf-teal) 0 18%, transparent 44%) 37px 101px / 107px 151px,
+		linear-gradient(160deg, var(--hig-leaf-ground-1), var(--hig-leaf-ground-2) 45%, var(--hig-leaf-ground-3));
+}
+
+/* Control Center dims the wallpaper behind its controls. */
+.hig-screen::before {
+	position: absolute;
+	inset: 0;
+	background: var(--hig-dim);
+	content: "";
+}
+
+.hig-status {
+	position: absolute;
+	inset: 0 0 auto;
+	z-index: 2;
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	height: 56px;
+	padding: 0 24px 0 32px;
+	color: var(--hig-ink-light);
+	filter: var(--hig-glyph-shadow);
+}
+
+/* A soft scrim under the status bar keeps the time legible over a bright wallpaper. */
+.hig-status::before {
+	position: absolute;
+	inset: 0 0 -16px;
+	z-index: -1;
+	background: linear-gradient(var(--hig-status-scrim), var(--hig-light-none));
+	content: "";
+}
+
+.hig-status-time {
+	justify-self: start;
+	font-size: 16px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.hig-island {
+	width: 108px;
+	height: 31px;
+	border-radius: 20px;
+	background: var(--hig-island);
+}
+
+.hig-status-icons {
+	display: flex;
+	justify-self: end;
+	align-items: center;
+	gap: 4px;
+}
+
+/* Control grid: 4 columns of circles. */
+
+.hig-control-grid {
+	position: absolute;
+	inset: 96px 20px auto;
+	z-index: 1;
+	display: grid;
+	grid-template-areas:
+		"radio radio media media"
+		"radio radio media media"
+		"rot bell light sound"
+		"focus focus light sound"
+		"torch timer cam rec";
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: 64px;
+	gap: 12px;
+}
+
+.hig-round {
+	display: grid;
+	place-items: center;
+	border-radius: 999px;
+	padding: 0;
+	transition: background-color 300ms var(--hig-spring), color 300ms var(--hig-spring), transform 300ms var(--hig-spring);
+}
+
+.hig-tile {
+	width: 100%;
+	aspect-ratio: 1;
+}
+
+.hig-scene .hig-round:active {
+	transform: scale(1.08);
+}
+
+/* An enabled tile becomes a lit disc: bright at the upper left, a touch darker at the lower right. */
+.hig-tile[aria-pressed="true"] {
+	background:
+		var(--hig-disc) padding-box,
+		var(--hig-rim) border-box;
+	color: var(--hig-ink-active);
+}
+
+.hig-tile[aria-pressed="true"] .hig-icon {
+	filter: none;
+}
+
+.hig-platter {
+	border-radius: 34px;
+}
+
+.hig-radios {
+	grid-area: radio;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 12px;
+}
+
+.hig-radios .hig-round {
+	border: 0;
+	background: var(--hig-fill-control);
+	box-shadow: inset 1px 1px 0 var(--hig-light-mid);
+	color: var(--hig-ink-light);
+}
+
+.hig-radios .hig-round[aria-pressed="true"] .hig-icon {
+	filter: none;
+}
+
+/* Tinted discs keep the light model: a lift toward the upper left, a shade toward the lower right. */
+.hig-radios .is-orange[aria-pressed="true"] { background: var(--hig-tone-light), var(--hig-tint-orange); }
+.hig-radios .is-green[aria-pressed="true"] { background: var(--hig-tone-light), var(--hig-tint-green); }
+.hig-radios .is-blue[aria-pressed="true"] { background: var(--hig-tone-light), var(--hig-tint-blue); }
+
+.hig-media {
+	grid-area: media;
+	display: grid;
+	grid-template-rows: auto auto 1fr;
+	gap: 4px;
+	padding: 12px 12px 8px;
+}
+
+/* Cover art: crisp drawn shapes, with its sun on the side the key light comes from. */
+.hig-cover {
+	width: 44px;
+	height: 44px;
+	border-radius: 10px;
+	background:
+		radial-gradient(circle at 32% 34%, var(--hig-cover-sun) 0 18%, transparent 19%),
+		linear-gradient(transparent 58%, var(--hig-cover-sea-1) 58% 70%, var(--hig-cover-sea-2) 70%),
+		linear-gradient(170deg, var(--hig-cover-sky-1), var(--hig-cover-sky-2) 55%, var(--hig-cover-sky-3));
+	box-shadow: var(--hig-lift-small);
+}
+
+.hig-media-text {
+	display: grid;
+	min-width: 0;
+}
+
+.hig-media-text :is(strong, span) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hig-media-text strong {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.hig-media-text span {
+	font-size: 13px;
+	opacity: 0.85;
+}
+
+.hig-media-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.hig-media-controls button {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	padding: 0;
+}
+
+/* Tall sliders: the lit fill rises from the bottom. The native range input lies on top with a
+   transparent track and thumb, so it takes the pointer and the keyboard and stays visible
+   without a script. */
+.hig-slider {
+	display: grid;
+	place-items: end center;
+	overflow: hidden;
+	border-radius: 999px;
+	padding-bottom: 16px;
+}
+
+.hig-slider-fill {
+	position: absolute;
+	inset: auto 0 0;
+	z-index: -1;
+	background: var(--hig-disc);
+}
+
+.hig-slider .hig-icon {
+	position: relative;
+	color: var(--hig-ink-dark);
+	filter: none;
+}
+
+.hig-slider input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	appearance: none;
+	background: transparent;
+	cursor: ns-resize;
+	writing-mode: vertical-lr;
+	direction: rtl;
+}
+
+.hig-slider input::-webkit-slider-runnable-track {
+	background: transparent;
+}
+
+.hig-slider input::-webkit-slider-thumb {
+	width: 1px;
+	height: 1px;
+	appearance: none;
+	background: transparent;
+}
+
+.hig-slider input::-moz-range-track {
+	background: transparent;
+}
+
+.hig-slider input::-moz-range-thumb {
+	width: 1px;
+	height: 1px;
+	border: 0;
+	background: transparent;
+}
+
+.hig-slider input:focus-visible {
+	outline: none;
+}
+
+.hig-slider:has(input:focus-visible) {
+	outline: 3px solid var(--hig-focus);
+	outline-offset: 2px;
+}
+
+.hig-focus {
+	grid-area: focus;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	border-radius: 999px;
+	padding: 0 12px 0 8px;
+	font-size: 15px;
+	font-weight: 600;
+	text-align: left;
+}
+
+.hig-focus > span:nth-child(2) {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.hig-focus-moon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 999px;
+	background: var(--hig-disc);
+	box-shadow: var(--hig-lift-small);
+	color: var(--hig-ink-dark);
+	transition: background-color 300ms var(--hig-spring), color 300ms var(--hig-spring);
+}
+
+.hig-focus-moon .hig-icon {
+	filter: none;
+}
+
+.hig-focus[aria-pressed="true"] .hig-focus-moon {
+	background: var(--hig-tone-light), var(--hig-tint-focus);
+	color: var(--hig-ink-light);
+}
+
+/* Side column. */
+
+.hig-side {
+	display: grid;
+	gap: 24px;
+	min-width: 0;
+}
+
+.hig-pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0;
+	overflow: hidden;
+	border-radius: 28px;
+	box-shadow: 12px 20px 48px var(--hig-shadow-deep);
+}
+
+.hig-pair figcaption {
+	grid-column: 1 / -1;
+	max-width: none;
+	background: var(--hig-caption-band);
+	padding: 8px 16px 12px;
+}
+
+.hig-backdrop {
+	display: grid;
+	place-items: center;
+	min-height: 260px;
+	padding: 28px 20px;
+}
+
+/* A pale scene: a wall lit from the left, a potted plant drawn from ellipses. */
+.hig-backdrop.is-pale {
+	background:
+		radial-gradient(ellipse 10% 26% at 18% 34%, var(--hig-pale-leaf-1) 0 60%, transparent 62%),
+		radial-gradient(ellipse 8% 22% at 28% 26%, var(--hig-pale-leaf-2) 0 60%, transparent 62%),
+		radial-gradient(ellipse 7% 20% at 10% 28%, var(--hig-pale-leaf-3) 0 60%, transparent 62%),
+		radial-gradient(ellipse 22% 16% at 18% 92%, var(--hig-pale-pot) 0 70%, transparent 72%),
+		linear-gradient(90deg, var(--hig-pale-wall-2) 0 62%, var(--hig-pale-wall-1) 62%);
+}
+
+/* A vivid scene: a sharp-edged swirl. */
+.hig-backdrop.is-vivid {
+	background:
+		radial-gradient(ellipse 60% 40% at 80% 90%, var(--hig-vivid-7) 0 40%, transparent 70%),
+		conic-gradient(from 210deg at 35% 55%, var(--hig-vivid-1), var(--hig-vivid-2) 20%, var(--hig-vivid-3) 32%, var(--hig-vivid-4) 45%, var(--hig-vivid-5) 62%, var(--hig-vivid-6) 80%, var(--hig-vivid-1));
+}
+
+.hig-scene .hig-menu {
+	display: grid;
+	width: min(100%, 232px);
+	border-radius: 26px;
+	padding: 4px 16px;
+}
+
+.hig-menu li {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	padding: 8px 0;
+	font-size: 15px;
+	font-weight: 500;
+}
+
+.hig-menu li + li {
+	border-top: 1px solid var(--hig-rule-light);
+}
+
+.hig-menu.is-light {
+	--hig-fill: var(--hig-fill-light);
+	color: var(--hig-ink-dark);
+	-webkit-backdrop-filter: var(--hig-blur-menu);
+	backdrop-filter: var(--hig-blur-menu);
+}
+
+.hig-menu.is-light :is(.hig-icon, span) {
+	filter: none;
+	text-shadow: none;
+}
+
+.hig-menu.is-light li + li {
+	border-top-color: var(--hig-rule-dark);
+}
+
+.hig-menu.is-dark {
+	--hig-fill: var(--hig-fill-dark);
+	-webkit-backdrop-filter: var(--hig-blur-menu);
+	backdrop-filter: var(--hig-blur-menu);
+}
+
+.hig-scene[data-refraction] .hig-menu {
+	-webkit-backdrop-filter: url(#hig-refraction) var(--hig-blur-menu);
+	backdrop-filter: url(#hig-refraction) var(--hig-blur-menu);
+}
+
+/* Clear glass that carries text gets the dimming layer HIG asks for over bright content, so
+   white labels keep 4.5:1. Icon-only circles stay fully clear. */
+.hig-media,
+.hig-focus,
+.hig-widget,
+.hig-settings {
+	--hig-fill: var(--hig-fill-dark);
+}
+
+/* Widget over the flowing wallpaper. */
+
+.hig-widget {
+	display: grid;
+	gap: 16px;
+	border-radius: 28px;
+	padding: 20px;
+}
+
+.hig-widget-head {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr);
+	align-items: center;
+	gap: 16px;
+}
+
+.hig-app-mark {
+	display: grid;
+	place-items: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 16px;
+	--hig-lift: var(--hig-lift-small);
+}
+
+.hig-widget-progress {
+	display: grid;
+	gap: 8px;
+}
+
+.hig-widget p {
+	font-size: 14px;
+}
+
+.hig-widget-progress strong {
+	margin-right: 4px;
+	font-size: 22px;
+	font-weight: 600;
+}
+
+/* The track is a groove: shaded along its upper-left inner edge, lit along the lower right. */
+.hig-track {
+	display: block;
+	height: 8px;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--hig-fill-track);
+	box-shadow: inset 1px 1px 2px var(--hig-shadow-glyph), inset -0.5px -0.5px 0 var(--hig-light-reflect);
+}
+
+.hig-track span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, var(--hig-progress-1), var(--hig-progress-2));
+}
+
+.hig-widget-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.hig-widget-foot p {
+	margin-bottom: 8px;
+}
+
+.hig-people {
+	display: flex;
+	gap: 8px;
+}
+
+.hig-people li {
+	display: grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border: 2px solid var(--hig-person-edge);
+	border-radius: 10px;
+	box-shadow: var(--hig-lift-small);
+	color: var(--hig-ink-light);
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.hig-people .is-a { background: var(--hig-person-a); }
+.hig-people .is-b { background: var(--hig-person-b); }
+.hig-people .is-c { background: var(--hig-person-c); }
+.hig-people .is-d { background: var(--hig-person-d); }
+
+.hig-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	border: 0;
+	background: transparent;
+	color: var(--hig-ink-light);
+	padding: 0 4px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Settings bar for the whole scene. */
+
+.hig-settings {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 24px;
+	border-radius: 28px;
+	padding: 12px 20px;
+}
+
+/* The segmented well is a recess: shaded at its upper-left inner edge. */
+.hig-segmented {
+	display: flex;
+	border-radius: 999px;
+	background: var(--hig-fill-well);
+	box-shadow: inset 1px 1px 2px var(--hig-shadow-glyph);
+	padding: 4px;
+}
+
+.hig-segmented button {
+	min-height: 36px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--hig-ink-light);
+	padding: 0 16px;
+	font-size: 14px;
+	font-weight: 600;
+	transition: background-color 250ms var(--hig-spring), color 250ms var(--hig-spring);
+}
+
+.hig-segmented button[aria-pressed="true"] {
+	background: var(--hig-disc);
+	box-shadow: var(--hig-lift-small);
+	color: var(--hig-ink-dark);
+	text-shadow: none;
+}
+
+.hig-toggle {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* iOS 26 switch: a wide recessed track with a lit capsule thumb. */
+.hig-switch {
+	position: relative;
+	flex: none;
+	width: 63px;
+	height: 28px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--hig-fill-switch);
+	box-shadow: inset 1px 1px 2px var(--hig-shadow-contact);
+	padding: 0;
+	transition: background-color 250ms var(--hig-spring);
+}
+
+.hig-switch span {
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 37px;
+	height: 24px;
+	border-radius: 999px;
+	background: var(--hig-disc);
+	box-shadow: 1px 2px 5px var(--hig-shadow-soft);
+	transition: transform 300ms var(--hig-spring);
+}
+
+.hig-switch[aria-checked="true"] {
+	background: var(--hig-tone-light), var(--hig-tint-switch);
+}
+
+.hig-switch[aria-checked="true"] span {
+	transform: translateX(22px);
+}
+
+/* Reduce Transparency: every glass surface becomes opaque and frosted; nothing bends. The
+   cast shadow stays, so the light direction holds. */
+.hig-scene[data-reduced-transparency] .hig-glass {
+	border-color: var(--hig-solid-edge-dark);
+	background: var(--hig-solid-dark);
+	box-shadow: var(--hig-lift);
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+.hig-scene[data-reduced-transparency] .hig-glass::after {
+	display: none;
+}
+
+.hig-scene[data-reduced-transparency] .hig-menu.is-light {
+	border-color: var(--hig-solid-edge-light);
+	background: var(--hig-solid-light);
+}
+
+.hig-scene[data-reduced-transparency] .hig-tile[aria-pressed="true"] {
+	background: var(--hig-disc);
+}
+
+/* Increase Contrast: solid edges and darker fills. */
+.hig-scene[data-contrast] .hig-glass {
+	border-color: var(--hig-contrast-edge);
+	background-clip: padding-box;
+	--hig-fill: var(--hig-contrast-fill);
+	--hig-fill-dark: var(--hig-contrast-fill-dark);
+}
+
+.hig-scene[data-contrast] .hig-menu.is-light {
+	--hig-fill: var(--hig-contrast-fill-light);
+	border-color: var(--hig-contrast-edge-dark);
+}
+
+.hig-scene[data-contrast] .hig-tile[aria-pressed="true"] {
+	background: var(--hig-disc);
+	border-color: var(--hig-contrast-edge-black);
+}
+
+/* The reference tabs below the scene stay on the page's own surface. */
+.dossier-content-hig {
+	border: 1px solid var(--hig-page-rule);
+	border-radius: 20px;
+	background: var(--hig-page-surface);
+	color: var(--dossier-ink, var(--hig-page-ink));
+	padding: 20px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hig-scene * {
+		transition: none !important;
+	}
+
+	.hig-scene .hig-round:active {
+		transform: none;
+	}
+}
+
+@container dossier (max-width: 820px) {
+	.hig-stage {
+		grid-template-columns: minmax(0, 1fr);
+		justify-items: center;
+		padding: 28px 20px;
+	}
+
+	.hig-device {
+		width: min(100%, 360px);
+	}
+
+	.hig-side {
+		width: 100%;
+		max-width: 560px;
+	}
+}
+
+@container dossier (max-width: 420px) {
+	.hig-stage {
+		border-radius: 24px;
+		padding: 20px 12px;
+	}
+
+	.hig-phone {
+		border-radius: 52px;
+		padding: 8px;
+	}
+
+	.hig-screen {
+		border-radius: 44px;
+	}
+
+	.hig-status {
+		padding: 0 20px 0 28px;
+	}
+
+	.hig-status-time {
+		font-size: 15px;
+	}
+
+	.hig-island {
+		width: 92px;
+		height: 28px;
+	}
+
+	.hig-control-grid {
+		inset: 84px 16px auto;
+		gap: 12px;
+		grid-auto-rows: 56px;
+	}
+
+	/* Two 56px rows leave the media platter 124px: a smaller cover and controls keep it inside. */
+	.hig-media {
+		padding: 8px 12px 4px;
+	}
+
+	.hig-cover {
+		width: 32px;
+		height: 32px;
+		border-radius: 8px;
+	}
+
+	.hig-media-controls button {
+		width: 28px;
+		height: 28px;
+	}
+
+	.hig-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.hig-backdrop {
+		min-height: 220px;
+	}
+}

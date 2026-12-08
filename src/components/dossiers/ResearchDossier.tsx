@@ -11,6 +11,7 @@ import {
   type ResearchStyle,
 } from "../../domain/research";
 import { getCompareRoute, getEvolutionRoute } from "../../routing/routes";
+import { AppleHigDossier } from "./styles/AppleHigDossier";
 import { ClaymorphismDossier } from "./styles/ClaymorphismDossier";
 import { DefaultDossier } from "./styles/DefaultDossier";
 import { DarkFuturisticDossier } from "./styles/DarkFuturisticDossier";
@@ -66,6 +67,7 @@ const styleRendererMap: Partial<Record<string, DossierRenderer>> = {
   "dark-futuristic": DarkFuturisticDossier,
   "web20-gloss": Web20GlossDossier,
   "ibm-carbon": IbmCarbonDossier,
+  "apple-hig": AppleHigDossier,
 };
 
 function renderSectionContent(

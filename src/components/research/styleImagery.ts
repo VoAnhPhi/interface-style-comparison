@@ -36,6 +36,7 @@ export const STYLE_IMAGES: Readonly<Record<StyleId, StyleImage>> = {
   "dark-futuristic": thumbnail("dark-futuristic"),
   "web20-gloss": thumbnail("web20-gloss"),
   "ibm-carbon": thumbnail("ibm-carbon"),
+  "apple-hig": thumbnail("apple-hig"),
 };
 
 /**
@@ -58,4 +59,5 @@ export const STYLE_CARD_LABELS: Readonly<Record<StyleId, string>> = {
   "dark-futuristic": "Technical signal",
   "web20-gloss": "Optimistic gloss",
   "ibm-carbon": "Productive layers",
+  "apple-hig": "Glass over content",
 };

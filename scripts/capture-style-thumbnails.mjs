@@ -31,6 +31,7 @@ const SLUGS = [
   "dark-futuristic",
   "web20-gloss",
   "ibm-carbon",
+  "apple-hig",
 ];
 
 // Where the renderer's first section is not the scene: a variant switcher sits

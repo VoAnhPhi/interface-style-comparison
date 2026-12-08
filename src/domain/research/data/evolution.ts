@@ -659,7 +659,7 @@ const movements: readonly EvolutionMovement[] = [
   {
     id: "liquid-glass",
     name: "Apple Liquid Glass",
-    styleIds: [],
+    styleIds: ["apple-hig"],
     period: { start: 2025, label: "2025+" },
     context: "Apple introduced Liquid Glass on June 9, 2025, as its \"broadest software design update ever\": a translucent material that \"reflects and refracts its surroundings\" while transforming to bring focus to content, across iOS 26, iPadOS 26, macOS Tahoe 26, watchOS 26, and tvOS 26. Apple says the design was inspired by the depth and dimensionality of visionOS.",
     characteristics: [
@@ -677,7 +677,7 @@ const movements: readonly EvolutionMovement[] = [
       claimType: "historical-interpretation",
       sourceIds: ["apple-liquid-glass-2025", "nngroup-glassmorphism-2024"],
       evidenceStrength: "primary",
-      interpretationNote: "The announcement, the material behavior, and the platforms are documented by Apple. The limitations are inferred from NN/g's glassmorphism guidance, not from a study of Liquid Glass. No catalog style represents it yet.",
+      interpretationNote: "The announcement, the material behavior, and the platforms are documented by Apple. The limitations are inferred from NN/g's glassmorphism guidance, not from a study of Liquid Glass. The Apple HIG / Liquid Glass record represents it in the catalog.",
     },
   },
 ];

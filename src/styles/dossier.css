@@ -224,6 +224,7 @@
 	letter-spacing: var(--tracking-display);
 	line-height: 1.04;
 	overflow-wrap: anywhere;
+	text-wrap: balance;
 }
 
 .dossier-header h1:focus-visible {
